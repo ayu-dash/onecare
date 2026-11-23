@@ -1,0 +1,67 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap");
+@import "tailwindcss";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+
+@theme {
+    --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+
+    /* Primary (#4A6B57) */
+    --color-primary: #4a6b57;
+    --color-primary-50: #f3f7f4;
+    --color-primary-100: #dceadd;
+    --color-primary-200: #b9d5c0;
+    --color-primary-300: #93ba9e;
+    --color-primary-400: #6d957a;
+    --color-primary-500: #4a6b57;
+    --color-primary-600: #3c5747;
+    --color-primary-700: #304639;
+    --color-primary-800: #23342a;
+    --color-primary-900: #16221b;
+    --color-primary-950: #09130d;
+
+    /* Secondary (#1F2125) */
+    --color-secondary: #1f2125;
+    --color-secondary-50: #f4f5f6;
+    --color-secondary-100: #e3e4e8;
+    --color-secondary-200: #c5c7ce;
+    --color-secondary-300: #9fa2ac;
+    --color-secondary-400: #787b86;
+    --color-secondary-500: #555861;
+    --color-secondary-600: #3c3e45;
+    --color-secondary-700: #2b2d32;
+    --color-secondary-800: #1f2125;
+    --color-secondary-900: #141518;
+    --color-secondary-950: #0a0a0c;
+
+    /* Tertiary (#7A9A85) */
+    --color-tertiary: #7a9a85;
+    --color-tertiary-50: #f4f8f5;
+    --color-tertiary-100: #e1ede5;
+    --color-tertiary-200: #c3dbcc;
+    --color-tertiary-300: #9ec1ab;
+    --color-tertiary-400: #7a9a85;
+    --color-tertiary-500: #5e7e69;
+    --color-tertiary-600: #486352;
+    --color-tertiary-700: #384e40;
+    --color-tertiary-800: #293a2f;
+    --color-tertiary-900: #1a261e;
+    --color-tertiary-950: #0c140f;
+
+    /* Neutral (#E9E8E2) */
+    --color-neutral: #e9e8e2;
+    --color-neutral-50: #f9f9f7;
+    --color-neutral-100: #e9e8e2;
+    --color-neutral-200: #d5d3ca;
+    --color-neutral-300: #bcb9ae;
+    --color-neutral-400: #9e9b8f;
+    --color-neutral-500: #817e73;
+    --color-neutral-600: #66645b;
+    --color-neutral-700: #4e4c45;
+    --color-neutral-800: #373631;
+    --color-neutral-900: #21201d;
+    --color-neutral-950: #11100e;
+}
