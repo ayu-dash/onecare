@@ -4,8 +4,36 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/login', function () {
     return view('login');
-});
+})->name('login');
 
 Route::get('/admin', function () {
     return view('admin.dashboard');
-});
+})->name('dashboard');
+
+Route::get('/keluhan', function () {
+    return view('placeholder', ['title' => 'Keluhan']);
+})->name('keluhan.index');
+
+Route::get('/tenant', function () {
+    return view('placeholder', ['title' => 'Tenant']);
+})->name('tenant.index');
+
+Route::get('/unit', function () {
+    return view('placeholder', ['title' => 'Unit']);
+})->name('unit.index');
+
+Route::get('/teknisi', function () {
+    return view('placeholder', ['title' => 'Teknisi']);
+})->name('teknisi.index');
+
+Route::get('/pengaturan', function () {
+    return view('placeholder', ['title' => 'Pengaturan']);
+})->name('pengaturan.index');
+
+Route::get('/profile', function () {
+    return view('placeholder', ['title' => 'Profil']);
+})->name('profile.index');
+
+Route::post('/logout', function () {
+    return redirect()->route('login');
+})->name('logout');
