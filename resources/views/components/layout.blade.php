@@ -9,8 +9,8 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans bg-neutral text-secondary min-h-screen flex flex-col">
-    <main class="container mx-auto flex-grow p-6">
+<body class="font-sans bg-neutral-50 text-secondary">
+    <main class="container mx-auto">
         {{ $slot }}
     </main>
 </body>
