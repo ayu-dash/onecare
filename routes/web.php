@@ -37,7 +37,7 @@ Route::get('/unit', function () {
 })->name('unit.index');
 
 Route::get('/teknisi', function () {
-    return view('placeholder', ['title' => 'Teknisi']);
+    return view('admin.teknisi', ['title' => 'Teknisi']);
 })->name('teknisi.index');
 
 Route::get('/pengaturan', function () {
