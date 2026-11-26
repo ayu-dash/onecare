@@ -38,8 +38,10 @@
     @endphp
 
     {{-- main container --}}
-    <div class="min-h-screen flex flex-col gap-6 px-4 pb-28 pt-6 sm:pb-6 sm:pl-24">
+    <div class="min-h-screen flex flex-col gap-6 px-4 pb-28 sm:pb-6 sm:pl-24">
         <x-tenant-navbar></x-tenant-navbar>
+
+        <x-header></x-header>
 
         {{-- bento grid --}}
         <section class="grid gap-4 grid-cols-2 lg:grid-cols-4">
@@ -56,17 +58,17 @@
                     <p class="mt-2 max-w-sm text-sm leading-relaxed text-white/85">
                         Sampaikan keluhan fasilitas atau teknis unit Anda. Tim teknisi dan pengelola gedung siap membantu secepatnya.
                     </p>
-                    <a href="#"
-                       class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90">
+                    <button type="button" onclick="document.getElementById('modal-buat-keluhan').showModal()"
+                            class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90">
                         <span class="material-symbols-outlined text-[18px]!">add</span> Buat Keluhan
-                    </a>
+                    </button>
                 </div>
             </div>
 
             <x-stat-card label="Total Keluhan" value="12" icon="assignment" icon-class="bg-primary-50 text-primary " />
             <x-stat-card label="Menunggu" value="1" icon="hourglass_top" icon-class="bg-amber-100 text-amber-600 " />
             <x-stat-card label="Diproses" value="2" icon="engineering" icon-class="bg-primary-50 text-primary " />
-            
+
              {{-- selesai --}}
             <div class="rounded-3xl bg-linear-to-br from-tertiary to-primary-700 p-5 text-white shadow-sm">
                 <div class="flex items-start justify-between">
@@ -179,4 +181,6 @@
 
         </section>
     </div>
+
+    <x-modal-buat-keluhan />
 </x-layout>
