@@ -11,7 +11,7 @@ Route::get('/admin', function () {
 })->name('dashboard');
 
 Route::get('/keluhan', function () {
-    return view('placeholder', ['title' => 'Keluhan']);
+    return view('admin.keluhan', ['title' => 'Keluhan']);
 })->name('keluhan.index');
 
 Route::get('/tenant', function () {
