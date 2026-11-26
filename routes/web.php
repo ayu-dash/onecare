@@ -22,7 +22,7 @@ Route::get('/keluhan/{id}', function ($id) {
 })->name('keluhan.show');
 
 Route::get('/tenant', function () {
-    return view('placeholder', ['title' => 'Tenant']);
+    return view('admin.tenant', ['title' => 'Tenant']);
 })->name('tenant.index');
 
 Route::get('/unit', function () {

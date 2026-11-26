@@ -319,6 +319,7 @@
                             </label>
                         @endforeach
                     </div>
+
                 </div>
 
                 {{-- footer --}}
