@@ -70,14 +70,15 @@
 
             {{-- ================= KELOLA TENANT ================= --}}
             @php
+                // 'unit_kode' harus sama dengan value di <option> modal, 'mulai_iso' & 'akhir_iso' format Y-m-d untuk input date
                 $tenants = [
-                    ['nama' => 'Siti Rahmawati',      'hp' => '+62 812-9842-1102', 'email' => 'siti.rahma@megaindo.co.id',       'usaha' => 'PT Mega Kreasi Indonesia',   'tipe' => null,          'unit' => 'Tower B – 0502', 'lantai' => 'Lt. 5',     'ikon' => 'apartment',  'mulai' => '01 Jan 2024', 'akhir' => '31 Des 2026', 'status' => 'Aktif',    'segera' => false, 'foto' => asset('images/tenant/siti.jpg')],
-                    ['nama' => 'Hendro Kusumo',       'hp' => '+62 821-3310-9941', 'email' => 'hendro.k@cendanagroup.id',        'usaha' => 'Cendana Tech Hub',           'tipe' => null,          'unit' => 'Tower A – 1201', 'lantai' => 'Lt. 12',    'ikon' => 'apartment',  'mulai' => '15 Mar 2023', 'akhir' => '14 Mar 2025', 'status' => 'Aktif',    'segera' => true,  'foto' => asset('images/tenant/hendro.jpg')],
-                    ['nama' => 'Dewi Lestari',        'hp' => '+62 878-5541-0231', 'email' => 'dewi.lestari@gmail.com',          'usaha' => null,                         'tipe' => 'Residensial', 'unit' => 'Tower B – 0701', 'lantai' => 'Lt. 8',     'ikon' => 'home',       'mulai' => '01 Jun 2024', 'akhir' => '31 Mei 2026', 'status' => 'Aktif',    'segera' => false, 'foto' => null],
-                    ['nama' => 'Budi Santoso',        'hp' => '+62 811-2099-4411', 'email' => 'contact@arthamedia.co.id',        'usaha' => 'PT Artha Graha Mediatama',   'tipe' => null,          'unit' => 'Ruko Blok C-08', 'lantai' => null,        'ikon' => 'storefront', 'mulai' => '01 Feb 2022', 'akhir' => '31 Jan 2027', 'status' => 'Aktif',    'segera' => false, 'foto' => asset('images/tenant/budi.jpg')],
-                    ['nama' => 'Kevin Wijaya',        'hp' => '+62 813-7740-9283', 'email' => 'kevin.wijaya@outlook.com',        'usaha' => null,                         'tipe' => 'Residensial', 'unit' => 'Tower A – 0310', 'lantai' => 'Lt. 3',     'ikon' => 'home',       'mulai' => '10 Okt 2024', 'akhir' => '09 Okt 2025', 'status' => 'Nonaktif', 'segera' => false, 'foto' => null],
-                    ['nama' => 'Nadia Pratama',       'hp' => '+62 856-1188-3012', 'email' => 'nadia@kopinusantara.id',          'usaha' => 'CV Kopi Nusantara Sejahtera', 'tipe' => null,         'unit' => 'Ruko Blok A-02', 'lantai' => 'Ground',    'ikon' => 'local_cafe', 'mulai' => '01 Agu 2023', 'akhir' => '31 Jul 2026', 'status' => 'Aktif',    'segera' => false, 'foto' => null],
-                    ['nama' => 'Ir. Bambang Suryono', 'hp' => '+62 815-4422-9010', 'email' => 'bambang.s@mitrakonstruksi.com', 'usaha' => 'Mitra Solusi Konstruksi',   'tipe' => null,          'unit' => 'Tower B – 1505', 'lantai' => 'Lt. 15',    'ikon' => 'apartment',  'mulai' => '01 Jan 2025', 'akhir' => '31 Des 2025', 'status' => 'Aktif',    'segera' => false, 'foto' => null],
+                    ['id' => 1, 'nama' => 'Siti Rahmawati',      'hp' => '+62 812-9842-1102', 'email' => 'siti.rahma@megaindo.co.id',       'usaha' => 'PT Mega Kreasi Indonesia',   'tipe' => null,          'unit' => 'Tower B – 0502', 'unit_kode' => 'B-0502', 'lantai' => 'Lt. 5',     'ikon' => 'apartment',  'mulai' => '01 Jan 2024', 'mulai_iso' => '2024-01-01', 'akhir' => '31 Des 2026', 'akhir_iso' => '2026-12-31', 'status' => 'Aktif',    'segera' => false, 'foto' => asset('images/tenant/siti.jpg')],
+                    ['id' => 2, 'nama' => 'Hendro Kusumo',       'hp' => '+62 821-3310-9941', 'email' => 'hendro.k@cendanagroup.id',        'usaha' => 'Cendana Tech Hub',           'tipe' => null,          'unit' => 'Tower A – 1201', 'unit_kode' => 'A-1201', 'lantai' => 'Lt. 12',    'ikon' => 'apartment',  'mulai' => '15 Mar 2023', 'mulai_iso' => '2023-03-15', 'akhir' => '14 Mar 2025', 'akhir_iso' => '2025-03-14', 'status' => 'Aktif',    'segera' => true,  'foto' => asset('images/tenant/hendro.jpg')],
+                    ['id' => 3, 'nama' => 'Dewi Lestari',        'hp' => '+62 878-5541-0231', 'email' => 'dewi.lestari@gmail.com',          'usaha' => null,                         'tipe' => 'Residensial', 'unit' => 'Tower B – 0701', 'unit_kode' => 'B-0701', 'lantai' => 'Lt. 8',     'ikon' => 'home',       'mulai' => '01 Jun 2024', 'mulai_iso' => '2024-06-01', 'akhir' => '31 Mei 2026', 'akhir_iso' => '2026-05-31', 'status' => 'Aktif',    'segera' => false, 'foto' => null],
+                    ['id' => 4, 'nama' => 'Budi Santoso',        'hp' => '+62 811-2099-4411', 'email' => 'contact@arthamedia.co.id',        'usaha' => 'PT Artha Graha Mediatama',   'tipe' => null,          'unit' => 'Ruko Blok C-08', 'unit_kode' => 'RK-C08', 'lantai' => null,        'ikon' => 'storefront', 'mulai' => '01 Feb 2022', 'mulai_iso' => '2022-02-01', 'akhir' => '31 Jan 2027', 'akhir_iso' => '2027-01-31', 'status' => 'Aktif',    'segera' => false, 'foto' => asset('images/tenant/budi.jpg')],
+                    ['id' => 5, 'nama' => 'Kevin Wijaya',        'hp' => '+62 813-7740-9283', 'email' => 'kevin.wijaya@outlook.com',        'usaha' => null,                         'tipe' => 'Residensial', 'unit' => 'Tower A – 0310', 'unit_kode' => 'A-0310', 'lantai' => 'Lt. 3',     'ikon' => 'home',       'mulai' => '10 Okt 2024', 'mulai_iso' => '2024-10-10', 'akhir' => '09 Okt 2025', 'akhir_iso' => '2025-10-09', 'status' => 'Nonaktif', 'segera' => false, 'foto' => null],
+                    ['id' => 6, 'nama' => 'Nadia Pratama',       'hp' => '+62 856-1188-3012', 'email' => 'nadia@kopinusantara.id',          'usaha' => 'CV Kopi Nusantara Sejahtera', 'tipe' => null,         'unit' => 'Ruko Blok A-02', 'unit_kode' => 'RK-A02', 'lantai' => 'Ground',    'ikon' => 'local_cafe', 'mulai' => '01 Agu 2023', 'mulai_iso' => '2023-08-01', 'akhir' => '31 Jul 2026', 'akhir_iso' => '2026-07-31', 'status' => 'Aktif',    'segera' => false, 'foto' => null],
+                    ['id' => 7, 'nama' => 'Ir. Bambang Suryono', 'hp' => '+62 815-4422-9010', 'email' => 'bambang.s@mitrakonstruksi.com', 'usaha' => 'Mitra Solusi Konstruksi',   'tipe' => null,          'unit' => 'Tower B – 1505', 'unit_kode' => 'B-1505', 'lantai' => 'Lt. 15',    'ikon' => 'apartment',  'mulai' => '01 Jan 2025', 'mulai_iso' => '2025-01-01', 'akhir' => '31 Des 2025', 'akhir_iso' => '2025-12-31', 'status' => 'Aktif',    'segera' => false, 'foto' => null],
                 ];
 
                 $statusClass = [
@@ -91,7 +92,7 @@
                 $td = 'px-3 py-4 text-sm text-gray-800 align-middle';
                 $aksiBtn = 'grid size-8 place-items-center rounded-full transition';
 
-                // style field untuk modal tambah tenant
+                // style field untuk modal tambah / edit tenant
                 $label     = 'mb-1.5 block text-xs font-medium text-gray-700';
                 $fieldWrap = 'relative';
                 $fieldIcon = 'material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px]! text-gray-400';
@@ -160,7 +161,22 @@
 
                         <tbody class="divide-y divide-gray-100">
                             @foreach ($tenants as $t)
-                                @php $nonaktif = $t['status'] === 'Nonaktif'; @endphp
+                                @php
+                                    $nonaktif = $t['status'] === 'Nonaktif';
+
+                                    // data yang dikirim ke modal edit
+                                    $payload = [
+                                        'nama'       => $t['nama'],
+                                        'email'      => $t['email'],
+                                        'hp'         => $t['hp'],
+                                        'usaha'      => $t['usaha'],
+                                        'unit'       => $t['unit_kode'],
+                                        'mulai'      => $t['mulai_iso'],
+                                        'akhir'      => $t['akhir_iso'],
+                                        'foto'       => $t['foto'],
+                                        'update_url' => '#', // ganti: route('tenant.update', $t['id'])
+                                    ];
+                                @endphp
                                 <tr class="transition hover:bg-gray-50 {{ $t['segera'] ? 'bg-amber-50/40' : '' }} {{ $nonaktif ? 'opacity-60' : '' }}">
                                     {{-- nama, email & kontak --}}
                                     <td class="{{ $td }}">
@@ -224,9 +240,10 @@
                                             <a href="{{ route('tenant.show', $loop->iteration) }}" class="{{ $aksiBtn }} text-gray-500 hover:bg-gray-100" aria-label="Lihat">
                                                 <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                             </a>
-                                            <a href="#" class="{{ $aksiBtn }} text-primary hover:bg-primary-50" aria-label="Ubah">
+                                            <button type="button" data-edit-tenant data-tenant="{{ json_encode($payload) }}"
+                                                    class="{{ $aksiBtn }} text-primary hover:bg-primary-50" aria-label="Ubah">
                                                 <span class="material-symbols-outlined text-[18px]!">edit</span>
-                                            </a>
+                                            </button>
                                             <button type="button" class="{{ $aksiBtn }} text-red-500 hover:bg-red-50" aria-label="Hapus">
                                                 <span class="material-symbols-outlined text-[18px]!">delete</span>
                                             </button>
@@ -263,21 +280,26 @@
         </section>
     </div>
 
-    {{-- ================= MODAL TAMBAH TENANT ================= --}}
-    <dialog id="modal-tambah-tenant"
+    {{-- ================= MODAL TAMBAH / EDIT TENANT ================= --}}
+    <dialog id="modal-tenant"
             class="m-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-3xl bg-white p-0 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">
-        <form method="POST" action="#" enctype="multipart/form-data" id="form-tambah-tenant"
+        <form method="POST" action="#" enctype="multipart/form-data" id="form-tenant"
+              data-store-action="#"
               class="flex max-h-[90vh] flex-col">
             @csrf
+            {{-- aktif hanya saat mode edit --}}
+            <input type="hidden" name="_method" value="PUT" id="form-method" disabled>
+            {{-- 1 = foto lama dihapus --}}
+            <input type="hidden" name="hapus_foto" value="0" id="hapus-foto">
 
             {{-- header modal --}}
             <div class="flex items-center gap-4 border-b border-gray-100 px-6 py-5">
                 <div class="grid size-12 shrink-0 place-items-center rounded-full bg-primary-50 text-primary">
-                    <span class="material-symbols-outlined">person_add</span>
+                    <span class="material-symbols-outlined" id="modal-ikon">person_add</span>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <h3 class="text-lg font-bold">Tambah Tenant Baru</h3>
-                    <p class="text-xs text-gray-500">Daftarkan tenant baru dan hubungkan langsung dengan unit gedung</p>
+                    <h3 class="text-lg font-bold" id="modal-judul">Tambah Tenant Baru</h3>
+                    <p class="text-xs text-gray-500" id="modal-sub">Daftarkan tenant baru dan hubungkan langsung dengan unit gedung</p>
                 </div>
                 <button type="button" data-tutup-modal
                         class="grid size-9 shrink-0 place-items-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200"
@@ -292,7 +314,7 @@
                 {{-- foto profil --}}
                 <div class="flex items-center gap-4">
                     <img id="foto-preview"
-                         src="https://api.dicebear.com/9.x/initials/svg?seed=Tenant"
+                         src="https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Tenant"
                          alt="Foto profil"
                          class="size-20 shrink-0 rounded-full bg-gray-100 object-cover">
 
@@ -387,10 +409,13 @@
                     </div>
                 </div>
 
-                {{-- password awal --}}
+                {{-- password --}}
                 <div>
                     <div class="mb-1.5 flex items-center justify-between">
-                        <label for="tenant-password" class="text-xs font-medium text-gray-700">Password Awal Akun <span class="text-red-500">*</span></label>
+                        <label for="tenant-password" class="text-xs font-medium text-gray-700">
+                            <span id="password-label">Password Awal Akun</span>
+                            <span id="password-wajib" class="text-red-500">*</span>
+                        </label>
                         <button type="button" id="btn-generate-password"
                                 class="inline-flex items-center gap-1 text-xs font-semibold text-primary transition hover:opacity-80">
                             <span class="material-symbols-outlined text-[16px]!">auto_fix_high</span> Buat Otomatis
@@ -417,7 +442,8 @@
                 </button>
                 <button type="submit"
                         class="inline-flex h-11 items-center gap-2 rounded-full bg-tertiary px-6 text-sm font-semibold text-white transition hover:opacity-90">
-                    <span class="material-symbols-outlined text-[18px]!">check_circle</span> Simpan Tenant
+                    <span class="material-symbols-outlined text-[18px]!" id="submit-ikon">check_circle</span>
+                    <span id="submit-label">Simpan Tenant</span>
                 </button>
             </div>
         </form>
@@ -425,17 +451,23 @@
 
     <script>
         (() => {
-            const modal       = document.getElementById('modal-tambah-tenant');
-            const form        = document.getElementById('form-tambah-tenant');
-            const btnBuka     = document.getElementById('btn-tambah-tenant');
+            const modal       = document.getElementById('modal-tenant');
+            const form        = document.getElementById('form-tenant');
+            const methodInput = document.getElementById('form-method');
+            const hapusInput  = document.getElementById('hapus-foto');
             const namaInput   = document.getElementById('tenant-nama');
             const fotoInput   = document.getElementById('foto-input');
             const fotoPreview = document.getElementById('foto-preview');
             const fotoHapus   = document.getElementById('foto-hapus');
             const pwInput     = document.getElementById('tenant-password');
+            const pwLabel     = document.getElementById('password-label');
+            const pwWajib     = document.getElementById('password-wajib');
             const btnGenerate = document.getElementById('btn-generate-password');
             const btnToggle   = document.getElementById('btn-toggle-password');
+            const el = (id) => document.getElementById(id);
+
             let objectUrl = null;
+            let fotoAsli  = null; // url foto yang sudah tersimpan (mode edit)
 
             // ---------- avatar (DiceBear sebagai fallback) ----------
             const dicebear = (seed) =>
@@ -444,7 +476,7 @@
             const resetAvatar = () => { fotoPreview.src = dicebear(namaInput.value.trim()); };
 
             namaInput.addEventListener('input', () => {
-                if (!fotoInput.files.length) resetAvatar();
+                if (!fotoInput.files.length && !fotoAsli) resetAvatar();
             });
 
             fotoInput.addEventListener('change', () => {
@@ -460,11 +492,14 @@
                 if (objectUrl) URL.revokeObjectURL(objectUrl);
                 objectUrl = URL.createObjectURL(file);
                 fotoPreview.src = objectUrl;
+                hapusInput.value = '0';
                 fotoHapus.classList.remove('hidden');
             });
 
             fotoHapus.addEventListener('click', () => {
                 fotoInput.value = '';
+                if (fotoAsli) hapusInput.value = '1';
+                fotoAsli = null;
                 fotoHapus.classList.add('hidden');
                 resetAvatar();
             });
@@ -485,24 +520,80 @@
                 btnToggle.querySelector('span').textContent = tampil ? 'visibility_off' : 'visibility';
             });
 
-            // ---------- buka / tutup modal ----------
+            // ---------- mode tambah / edit ----------
+            const setMode = (mode) => {
+                const edit = mode === 'edit';
+
+                el('modal-ikon').textContent  = edit ? 'edit' : 'person_add';
+                el('modal-judul').textContent = edit ? 'Ubah Data Tenant' : 'Tambah Tenant Baru';
+                el('modal-sub').textContent   = edit
+                    ? 'Perbarui data tenant dan unit gedung yang disewa'
+                    : 'Daftarkan tenant baru dan hubungkan langsung dengan unit gedung';
+                el('submit-ikon').textContent  = edit ? 'save' : 'check_circle';
+                el('submit-label').textContent = edit ? 'Simpan Perubahan' : 'Simpan Tenant';
+
+                methodInput.disabled = !edit;
+
+                // password: wajib saat tambah, opsional saat edit
+                pwInput.required = !edit;
+                pwInput.minLength = 8;
+                pwLabel.textContent = edit ? 'Password Baru (Opsional)' : 'Password Awal Akun';
+                pwWajib.classList.toggle('hidden', edit);
+                pwInput.placeholder = edit ? 'Kosongkan jika tidak diubah' : '';
+            };
+
             const resetForm = () => {
                 form.reset();
+                form.action = form.dataset.storeAction;
                 if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+                fotoAsli = null;
+                hapusInput.value = '0';
                 fotoHapus.classList.add('hidden');
                 pwInput.type = 'password';
                 btnToggle.querySelector('span').textContent = 'visibility';
+                setMode('tambah');
                 resetAvatar();
             };
 
-            btnBuka.addEventListener('click', () => {
+            // ---------- buka modal: tambah ----------
+            el('btn-tambah-tenant').addEventListener('click', () => {
                 resetForm();
                 generatePassword();
                 modal.showModal();
             });
 
-            modal.querySelectorAll('[data-tutup-modal]').forEach((el) =>
-                el.addEventListener('click', () => modal.close())
+            // ---------- buka modal: edit ----------
+            document.querySelectorAll('[data-edit-tenant]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const t = JSON.parse(btn.dataset.tenant);
+
+                    resetForm();
+                    setMode('edit');
+                    form.action = t.update_url;
+
+                    namaInput.value             = t.nama ?? '';
+                    el('tenant-email').value    = t.email ?? '';
+                    el('tenant-hp').value       = t.hp ?? '';
+                    el('tenant-usaha').value    = t.usaha ?? '';
+                    el('tenant-unit').value     = t.unit ?? '';
+                    el('tenant-mulai').value    = t.mulai ?? '';
+                    el('tenant-akhir').value    = t.akhir ?? '';
+
+                    if (t.foto) {
+                        fotoAsli = t.foto;
+                        fotoPreview.src = t.foto;
+                        fotoHapus.classList.remove('hidden');
+                    } else {
+                        resetAvatar();
+                    }
+
+                    modal.showModal();
+                });
+            });
+
+            // ---------- tutup modal ----------
+            modal.querySelectorAll('[data-tutup-modal]').forEach((b) =>
+                b.addEventListener('click', () => modal.close())
             );
 
             // klik area gelap (backdrop) menutup modal
