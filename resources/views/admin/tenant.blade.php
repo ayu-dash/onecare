@@ -1,5 +1,5 @@
 <x-layout>
-    <x-slot:title>{{ $title ?? 'Detail Keluhan' }}</x-slot:title>
+    <x-slot:title>{{ $title ?? 'Tenant' }}</x-slot:title>
 
     {{-- main container --}}
     <div class="min-h-screen flex flex-col gap-6 px-4 pb-28 sm:pb-6 sm:pl-24">
@@ -221,7 +221,7 @@
                                     {{-- aksi (tanpa kunci) --}}
                                     <td class="{{ $td }}">
                                         <div class="flex items-center justify-end gap-1">
-                                            <a href="#" class="{{ $aksiBtn }} text-gray-500 hover:bg-gray-100" aria-label="Lihat">
+                                            <a href="{{ route('tenant.show', $loop->iteration) }}" class="{{ $aksiBtn }} text-gray-500 hover:bg-gray-100" aria-label="Lihat">
                                                 <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                             </a>
                                             <a href="#" class="{{ $aksiBtn }} text-primary hover:bg-primary-50" aria-label="Ubah">
