@@ -11,61 +11,10 @@
 
           {{-- bento grid --}}
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {{-- total Tenant --}}
-            <div class="card shadow-sm">
-                <div class="flex items-start justify-between">
-                    <div class="grid size-12 place-items-center rounded-full bg-blue-50 text-blue-500">
-                        <span class="material-symbols-outlined">people</span>
-                    </div>
-                </div>
-
-                <p class="mt-4 text-sm font-medium text-gray-500">Total Tenant</p>
-                <div class="flex items-end justify-between">
-                    <p class="text-3xl font-bold">128</p>
-                </div>
-            </div>
-
-            {{-- tenant aktif --}}
-            <div class="card shadow-sm">
-                <div class="flex items-start justify-between">
-                    <div class="grid size-12 place-items-center rounded-full bg-primary-50 text-primary">
-                        <span class="material-symbols-outlined">person_check</span>
-                    </div>
-                </div>
-
-                <p class="mt-4 text-sm font-medium text-gray-500">Tenant Aktif</p>
-                <div class="flex items-end justify-between">
-                    <p class="text-3xl font-bold">14</p>
-                </div>
-            </div>
-
-            {{-- tenant non-aktif --}}
-            <div class="card shadow-sm">
-                <div class="flex items-start justify-between">
-                    <div class="grid size-12 place-items-center rounded-full bg-neutral-50 text-neutral-500">
-                        <span class="material-symbols-outlined">person_off</span>
-                    </div>
-                </div>
-
-                <p class="mt-4 text-sm font-medium text-gray-500">Tenant Non-Aktif</p>
-                <div class="flex items-end justify-between">
-                    <p class="text-3xl font-bold">23</p>
-                </div>
-            </div>
-
-            {{-- masa berakhir < 30 hari --}}
-            <div class="card shadow-sm">
-                <div class="flex items-start justify-between">
-                    <div class="grid size-12 place-items-center rounded-full bg-yellow-50 text-yellow-500">
-                        <span class="material-symbols-outlined">person_alert</span>
-                    </div>
-                </div>
-
-                <p class="mt-4 text-sm font-medium text-gray-500">Masa Berakhir < 30 hari</p>
-                <div class="flex items-end justify-between">
-                    <p class="text-3xl font-bold">91</p>
-                </div>
-            </div>
+            <x-stat-card label="Total Tenant" value="128" icon="people" icon-class="bg-blue-50 text-blue-500" />
+            <x-stat-card label="Tenant Aktif" value="14" icon="person_check" icon-class="bg-primary-50 text-primary" />
+            <x-stat-card label="Tenant Non-Aktif" value="23" icon="person_off" icon-class="bg-neutral-50 text-neutral-500" />
+            <x-stat-card label="Masa Berakhir < 30 hari" value="91" icon="person_alert" icon-class="bg-yellow-50 text-yellow-500" />
 
 
             {{-- ================= KELOLA TENANT ================= --}}

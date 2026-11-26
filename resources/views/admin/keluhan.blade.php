@@ -11,47 +11,9 @@
 
         {{-- bento grid --}}
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {{-- total keluhan --}}
-            <div class="card shadow-sm">
-                <div class="flex items-start justify-between">
-                    <div class="grid size-12 place-items-center rounded-full bg-primary-50 text-primary">
-                        <span class="material-symbols-outlined">assignment</span>
-                    </div>
-                </div>
-
-                <p class="mt-4 text-sm font-medium text-gray-500">Total Keluhan</p>
-                <div class="flex items-end justify-between">
-                    <p class="text-3xl font-bold">128</p>
-                </div>
-            </div>
-
-            {{-- menunggu --}}
-            <div class="card shadow-sm">
-                <div class="flex items-start justify-between">
-                    <div class="grid size-12 place-items-center rounded-full bg-amber-100 text-amber-600">
-                        <span class="material-symbols-outlined">hourglass_top</span>
-                    </div>
-                </div>
-
-                <p class="mt-4 text-sm font-medium text-gray-500">Menunggu</p>
-                <div class="flex items-end justify-between">
-                    <p class="text-3xl font-bold">14</p>
-                </div>
-            </div>
-
-            {{-- diproses --}}
-            <div class="card shadow-sm">
-                <div class="flex items-start justify-between">
-                    <div class="grid size-12 place-items-center rounded-full bg-primary-50 text-primary">
-                        <span class="material-symbols-outlined">engineering</span>
-                    </div>
-                </div>
-
-                <p class="mt-4 text-sm font-medium text-gray-500">Diproses</p>
-                <div class="flex items-end justify-between">
-                    <p class="text-3xl font-bold">23</p>
-                </div>
-            </div>
+            <x-stat-card label="Total Keluhan" value="128" icon="assignment" icon-class="bg-primary-50 text-primary" />
+            <x-stat-card label="Menunggu" value="14" icon="hourglass_top" icon-class="bg-amber-100 text-amber-600" />
+            <x-stat-card label="Diproses" value="23" icon="engineering" icon-class="bg-primary-50 text-primary" />
 
             {{-- selesai --}}
             <div class="rounded-3xl bg-linear-to-br from-tertiary to-primary-700 p-5 text-white shadow-sm">

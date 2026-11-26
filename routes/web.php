@@ -33,7 +33,7 @@ Route::get('/tenant/{id}', function ($id) {
 })->name('tenant.show');
 
 Route::get('/unit', function () {
-    return view('placeholder', ['title' => 'Unit']);
+    return view('admin.unit', ['title' => 'Unit']);
 })->name('unit.index');
 
 Route::get('/teknisi', function () {
