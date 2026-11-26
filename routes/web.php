@@ -45,7 +45,7 @@ Route::get('/pengaturan', function () {
 })->name('pengaturan.index');
 
 Route::get('/profile', function () {
-    return view('placeholder', ['title' => 'Profil']);
+    return view('admin.profile', ['title' => 'Profil']);
 })->name('profile.index');
 
 Route::post('/logout', function () {
