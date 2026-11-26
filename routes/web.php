@@ -14,6 +14,13 @@ Route::get('/keluhan', function () {
     return view('admin.keluhan', ['title' => 'Keluhan']);
 })->name('keluhan.index');
 
+Route::get('/keluhan/{id}', function ($id) {
+    return view('admin.keluhan-detail', [
+        'title' => 'Detail Keluhan',
+        'id' => $id
+    ]);
+})->name('keluhan.show');
+
 Route::get('/tenant', function () {
     return view('placeholder', ['title' => 'Tenant']);
 })->name('tenant.index');
