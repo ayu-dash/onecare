@@ -138,106 +138,93 @@
                     $badge = 'inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold';
                 @endphp
 
-                {{-- tabel keluhan --}}
-                <div class="mt-6 overflow-x-auto">
-                    <table class="w-full min-w-[960px] border-collapse">
-                        <thead>
-                            <tr class="border-b border-gray-100">
-                                <th class="{{ $th }}">Kode</th>
-                                <th class="{{ $th }}">Judul Keluhan</th>
-                                <th class="{{ $th }}">Tenant</th>
-                                <th class="{{ $th }}">Unit</th>
-                                <th class="{{ $th }}">Kategori</th>
-                                <th class="{{ $th }}">Prioritas</th>
-                                <th class="{{ $th }}">Status</th>
-                                <th class="{{ $th }}">Teknisi</th>
-                                <th class="{{ $th }}">Tanggal</th>
-                                <th class="{{ $th }} text-right">Aksi</th>
-                            </tr>
-                        </thead>
+                <x-data-table min-width="min-w-[960px]" class="mt-6">
+                    <x-slot:head>
+                        <th class="table-th">Kode</th>
+                        <th class="table-th">Judul Keluhan</th>
+                        <th class="table-th">Tenant</th>
+                        <th class="table-th">Unit</th>
+                        <th class="table-th">Kategori</th>
+                        <th class="table-th">Prioritas</th>
+                        <th class="table-th">Status</th>
+                        <th class="table-th">Teknisi</th>
+                        <th class="table-th">Tanggal</th>
+                        <th class="table-th text-right">Aksi</th>
+                    </x-slot:head>
 
-                        <tbody class="divide-y divide-gray-100">
-                            @foreach ($keluhan as $k)
-                                <tr class="transition hover:bg-gray-50">
-                                    <td class="{{ $td }} font-mono text-xs text-gray-500">{{ $k['kode'] }}</td>
+                    @foreach ($keluhan as $k)
+                        <tr class="transition hover:bg-gray-50">
+                            <td class="table-td font-mono text-xs text-gray-500">{{ $k['kode'] }}</td>
 
-                                    <td class="{{ $td }} max-w-[240px]">
-                                        <p class="truncate font-medium" title="{{ $k['judul'] }}">{{ $k['judul'] }}</p>
-                                    </td>
+                            <td class="table-td max-w-[240px]">
+                                <p class="truncate font-medium" title="{{ $k['judul'] }}">{{ $k['judul'] }}</p>
+                            </td>
 
-                                    <td class="{{ $td }}">{{ $k['tenant'] }}</td>
-                                    <td class="{{ $td }}">{{ $k['unit'] }}</td>
+                            <td class="table-td">{{ $k['tenant'] }}</td>
+                            <td class="table-td">{{ $k['unit'] }}</td>
 
-                                    <td class="{{ $td }}">
-                                        <span class="inline-flex items-center gap-2">
-                                            <span class="size-2 rounded-full {{ $kategoriDot[$k['kategori']] ?? 'bg-gray-400' }}"></span>
-                                            {{ $k['kategori'] }}
-                                        </span>
-                                    </td>
+                            <td class="table-td">
+                                <span class="inline-flex items-center gap-2">
+                                    <span class="size-2 rounded-full {{ $kategoriDot[$k['kategori']] ?? 'bg-gray-400' }}"></span>
+                                    {{ $k['kategori'] }}
+                                </span>
+                            </td>
 
-                                    <td class="{{ $td }}">
-                                        <span class="{{ $badge }} {{ $prioritasClass[$k['prioritas']] ?? 'bg-gray-100 text-gray-500' }}">
-                                            {{ $k['prioritas'] }}
-                                        </span>
-                                    </td>
+                            <td class="table-td">
+                                <span class="{{ $badge }} {{ $prioritasClass[$k['prioritas']] ?? 'bg-gray-100 text-gray-500' }}">
+                                    {{ $k['prioritas'] }}
+                                </span>
+                            </td>
 
-                                    <td class="{{ $td }}">
-                                        <span class="{{ $badge }} {{ $statusClass[$k['status']] ?? 'bg-gray-100 text-gray-500' }}">
-                                            {{ $k['status'] }}
-                                        </span>
-                                    </td>
+                            <td class="table-td">
+                                <span class="{{ $badge }} {{ $statusClass[$k['status']] ?? 'bg-gray-100 text-gray-500' }}">
+                                    {{ $k['status'] }}
+                                </span>
+                            </td>
 
-                                    <td class="{{ $td }}">
-                                        @if ($k['teknisi'])
-                                            {{ $k['teknisi'] }}
-                                        @else
-                                            <span class="italic text-gray-400">Belum Ada</span>
-                                        @endif
-                                    </td>
+                            <td class="table-td">
+                                @if ($k['teknisi'])
+                                    {{ $k['teknisi'] }}
+                                @else
+                                    <span class="italic text-gray-400">Belum Ada</span>
+                                @endif
+                            </td>
 
-                                    <td class="{{ $td }} text-gray-500">{{ $k['tanggal'] }}</td>
+                            <td class="table-td text-gray-500">{{ $k['tanggal'] }}</td>
 
-                                    <td class="{{ $td }}">
-                                        <div class="flex items-center justify-end gap-1">
-                                            <a href="#" class="grid size-8 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100" aria-label="Lihat">
-                                                <span class="material-symbols-outlined text-[18px]">visibility</span>
-                                            </a>
-                                            <button type="button" class="grid size-8 place-items-center rounded-full text-red-500 transition hover:bg-red-50" aria-label="Hapus">
-                                                <span class="material-symbols-outlined text-[18px]">delete</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                            <td class="table-td">
+                                <div class="flex items-center justify-end gap-1">
+                                    <a href="#" class="grid size-8 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100" aria-label="Lihat">
+                                        <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                    </a>
+                                    <button type="button" class="grid size-8 place-items-center rounded-full text-red-500 transition hover:bg-red-50" aria-label="Hapus">
+                                        <span class="material-symbols-outlined text-[18px]">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
 
-                {{-- footer + pagination --}}
-                <div class="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
-                    <p class="text-xs text-gray-500">
-                        Menampilkan <span class="font-semibold text-gray-700">1–8</span> dari
-                        <span class="font-semibold text-gray-700">128</span> keluhan
-                    </p>
+                    <x-slot:footer>
+                        <x-pagination from="1" to="8" total="128" label="keluhan">
+                            <button type="button" disabled
+                                    class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-400 disabled:cursor-not-allowed"
+                                    aria-label="Sebelumnya">
+                                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                            </button>
 
-                    <nav class="flex items-center gap-1" aria-label="Pagination">
-                        <button type="button" disabled
-                                class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-400 disabled:cursor-not-allowed"
-                                aria-label="Sebelumnya">
-                            <span class="material-symbols-outlined text-[20px]">chevron_left</span>
-                        </button>
+                            <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-900 text-sm font-semibold text-white" aria-current="page">1</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">2</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">3</a>
+                            <span class="grid size-9 place-items-center text-sm text-gray-400">…</span>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">16</a>
 
-                        <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-900 text-sm font-semibold text-white" aria-current="page">1</a>
-                        <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">2</a>
-                        <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">3</a>
-                        <span class="grid size-9 place-items-center text-sm text-gray-400">…</span>
-                        <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">16</a>
-
-                        <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200" aria-label="Berikutnya">
-                            <span class="material-symbols-outlined text-[20px]">chevron_right</span>
-                        </a>
-                    </nav>
-                </div>
+                            <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200" aria-label="Berikutnya">
+                                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                            </a>
+                        </x-pagination>
+                    </x-slot:footer>
+                </x-data-table>
 
             </div>
         </section>

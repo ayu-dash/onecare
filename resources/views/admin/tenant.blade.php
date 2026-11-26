@@ -95,140 +95,128 @@
                 </div>
 
                 {{-- tabel --}}
-                <div class="mt-6 overflow-x-auto">
-                    <table class="w-full min-w-[900px] border-collapse">
-                        <thead>
-                            <tr class="border-b border-gray-100">
-                                <th class="{{ $th }}">Nama &amp; Kontak</th>
-                                <th class="{{ $th }}">Nama Usaha / Tipe</th>
-                                <th class="{{ $th }}">Unit Sewa</th>
-                                <th class="{{ $th }}">Masa Sewa</th>
-                                <th class="{{ $th }} w-px">Status</th>
-                                <th class="{{ $th }} w-px text-right">Aksi</th>
-                            </tr>
-                        </thead>
+                <x-data-table min-width="min-w-[900px]" class="mt-6">
+                    <x-slot:head>
+                        <th class="table-th">Nama &amp; Kontak</th>
+                        <th class="table-th">Nama Usaha / Tipe</th>
+                        <th class="table-th">Unit Sewa</th>
+                        <th class="table-th">Masa Sewa</th>
+                        <th class="table-th w-px">Status</th>
+                        <th class="table-th w-px text-right">Aksi</th>
+                    </x-slot:head>
 
-                        <tbody class="divide-y divide-gray-100">
-                            @foreach ($tenants as $t)
-                                @php
-                                    $nonaktif = $t['status'] === 'Nonaktif';
+                    @foreach ($tenants as $t)
+                        @php
+                            $nonaktif = $t['status'] === 'Nonaktif';
 
-                                    // data yang dikirim ke modal edit
-                                    $payload = [
-                                        'nama'       => $t['nama'],
-                                        'email'      => $t['email'],
-                                        'hp'         => $t['hp'],
-                                        'usaha'      => $t['usaha'],
-                                        'unit'       => $t['unit_kode'],
-                                        'mulai'      => $t['mulai_iso'],
-                                        'akhir'      => $t['akhir_iso'],
-                                        'foto'       => $t['foto'],
-                                        'update_url' => '#', // ganti: route('tenant.update', $t['id'])
-                                    ];
-                                @endphp
-                                <tr class="transition hover:bg-gray-50 {{ $t['segera'] ? 'bg-amber-50/40' : '' }} {{ $nonaktif ? 'opacity-60' : '' }}">
-                                    {{-- nama, email & kontak --}}
-                                    <td class="{{ $td }}">
-                                        <div class="flex items-center gap-3">
-                                            {{-- foto, fallback DiceBear (inisial) --}}
-                                            <img src="{{ $t['foto'] ?? 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($t['nama']) }}"
-                                                 alt="{{ $t['nama'] }}"
-                                                 class="size-10 shrink-0 rounded-full bg-gray-200 object-cover">
-                                            <div class="min-w-0">
-                                                <p class="whitespace-nowrap text-sm font-bold">{{ $t['nama'] }}</p>
-                                                <p class="text-[11px] text-gray-500">{{ $t['email'] }}</p>
-                                                <p class="text-[11px] text-gray-400">{{ $t['hp'] }}</p>
-                                            </div>
-                                        </div>
-                                    </td>
+                            // data yang dikirim ke modal edit
+                            $payload = [
+                                'nama'       => $t['nama'],
+                                'email'      => $t['email'],
+                                'hp'         => $t['hp'],
+                                'usaha'      => $t['usaha'],
+                                'unit'       => $t['unit_kode'],
+                                'mulai'      => $t['mulai_iso'],
+                                'akhir'      => $t['akhir_iso'],
+                                'foto'       => $t['foto'],
+                                'update_url' => '#', // ganti: route('tenant.update', $t['id'])
+                            ];
+                        @endphp
+                        <tr class="transition hover:bg-gray-50 {{ $t['segera'] ? 'bg-amber-50/40' : '' }} {{ $nonaktif ? 'opacity-60' : '' }}">
+                            {{-- nama, email & kontak --}}
+                            <td class="table-td">
+                                <div class="flex items-center gap-3">
+                                    {{-- foto, fallback DiceBear (inisial) --}}
+                                    <img src="{{ $t['foto'] ?? 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($t['nama']) }}"
+                                         alt="{{ $t['nama'] }}"
+                                         class="size-10 shrink-0 rounded-full bg-gray-200 object-cover">
+                                    <div class="min-w-0">
+                                        <p class="whitespace-nowrap text-sm font-bold">{{ $t['nama'] }}</p>
+                                        <p class="text-[11px] text-gray-500">{{ $t['email'] }}</p>
+                                        <p class="text-[11px] text-gray-400">{{ $t['hp'] }}</p>
+                                    </div>
+                                </div>
+                            </td>
 
-                                    {{-- usaha / tipe --}}
-                                    <td class="{{ $td }} max-w-[180px]">
-                                        @if ($t['usaha'])
-                                            <p class="text-sm font-bold leading-snug">{{ $t['usaha'] }}</p>
-                                        @else
-                                            <p class="text-gray-400">-</p>
-                                            <p class="text-[11px] italic text-gray-400">({{ $t['tipe'] }})</p>
+                            {{-- usaha / tipe --}}
+                            <td class="table-td max-w-[180px]">
+                                @if ($t['usaha'])
+                                    <p class="text-sm font-bold leading-snug">{{ $t['usaha'] }}</p>
+                                @else
+                                    <p class="text-gray-400">-</p>
+                                    <p class="text-[11px] italic text-gray-400">({{ $t['tipe'] }})</p>
+                                @endif
+                            </td>
+
+                            {{-- unit sewa (tanpa background) --}}
+                            <td class="table-td">
+                                <div class="flex items-center gap-2 text-xs font-medium">
+                                    <span class="material-symbols-outlined text-[18px]! text-primary">{{ $t['ikon'] }}</span>
+                                    <span class="leading-tight">
+                                        {{ $t['unit'] }}
+                                        @if ($t['lantai'])
+                                            <span class="block text-gray-400">({{ $t['lantai'] }})</span>
                                         @endif
-                                    </td>
+                                    </span>
+                                </div>
+                            </td>
 
-                                    {{-- unit sewa (tanpa background) --}}
-                                    <td class="{{ $td }}">
-                                        <div class="flex items-center gap-2 text-xs font-medium">
-                                            <span class="material-symbols-outlined text-[18px]! text-primary">{{ $t['ikon'] }}</span>
-                                            <span class="leading-tight">
-                                                {{ $t['unit'] }}
-                                                @if ($t['lantai'])
-                                                    <span class="block text-gray-400">({{ $t['lantai'] }})</span>
-                                                @endif
-                                            </span>
-                                        </div>
-                                    </td>
+                            {{-- masa sewa (satu baris) --}}
+                            <td class="table-td whitespace-nowrap text-xs text-gray-600">
+                                <p>{{ $t['mulai'] }} – {{ $t['akhir'] }}</p>
+                                @if ($t['segera'])
+                                    <p class="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                                        <span class="material-symbols-outlined text-[12px]!">hourglass_top</span>
+                                        Segera Berakhir (&lt; 30 hr)
+                                    </p>
+                                @endif
+                            </td>
 
-                                    {{-- masa sewa (satu baris) --}}
-                                    <td class="{{ $td }} whitespace-nowrap text-xs text-gray-600">
-                                        <p>{{ $t['mulai'] }} – {{ $t['akhir'] }}</p>
-                                        @if ($t['segera'])
-                                            <p class="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
-                                                <span class="material-symbols-outlined text-[12px]!">hourglass_top</span>
-                                                Segera Berakhir (&lt; 30 hr)
-                                            </p>
-                                        @endif
-                                    </td>
+                            {{-- status (tanpa dot) --}}
+                            <td class="table-td whitespace-nowrap">
+                                <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $statusClass[$t['status']] }}">
+                                    {{ $t['status'] }}
+                                </span>
+                            </td>
 
-                                    {{-- status (tanpa dot) --}}
-                                    <td class="{{ $td }} whitespace-nowrap">
-                                        <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $statusClass[$t['status']] }}">
-                                            {{ $t['status'] }}
-                                        </span>
-                                    </td>
+                            {{-- aksi (tanpa kunci) --}}
+                            <td class="table-td">
+                                <div class="flex items-center justify-end gap-1">
+                                    <a href="{{ route('tenant.show', $loop->iteration) }}" class="{{ $aksiBtn }} text-gray-500 hover:bg-gray-100" aria-label="Lihat">
+                                        <span class="material-symbols-outlined text-[18px]!">visibility</span>
+                                    </a>
+                                    <button type="button" data-edit-tenant data-tenant="{{ json_encode($payload) }}"
+                                            class="{{ $aksiBtn }} text-primary hover:bg-primary-50" aria-label="Ubah">
+                                        <span class="material-symbols-outlined text-[18px]!">edit</span>
+                                    </button>
+                                    <button type="button"
+                                            data-delete-tenant
+                                            data-delete-name="{{ $t['nama'] }}"
+                                            data-delete-url="#"
+                                            class="{{ $aksiBtn }} text-red-500 hover:bg-red-50" aria-label="Hapus">
+                                        <span class="material-symbols-outlined text-[18px]!">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
 
-                                    {{-- aksi (tanpa kunci) --}}
-                                    <td class="{{ $td }}">
-                                        <div class="flex items-center justify-end gap-1">
-                                            <a href="{{ route('tenant.show', $loop->iteration) }}" class="{{ $aksiBtn }} text-gray-500 hover:bg-gray-100" aria-label="Lihat">
-                                                <span class="material-symbols-outlined text-[18px]!">visibility</span>
-                                            </a>
-                                            <button type="button" data-edit-tenant data-tenant="{{ json_encode($payload) }}"
-                                                    class="{{ $aksiBtn }} text-primary hover:bg-primary-50" aria-label="Ubah">
-                                                <span class="material-symbols-outlined text-[18px]!">edit</span>
-                                            </button>
-                                            <button type="button"
-                                                    data-delete-tenant
-                                                    data-delete-name="{{ $t['nama'] }}"
-                                                    data-delete-url="#"
-                                                    class="{{ $aksiBtn }} text-red-500 hover:bg-red-50" aria-label="Hapus">
-                                                <span class="material-symbols-outlined text-[18px]!">delete</span>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                {{-- footer + pagination --}}
-                <div class="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
-                    <p class="text-xs text-gray-500">
-                        Menampilkan <span class="font-semibold text-gray-700">1–7</span> dari
-                        <span class="font-semibold text-gray-700">148</span> tenant
-                    </p>
-
-                    <nav class="flex items-center gap-1" aria-label="Pagination">
-                        <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
-                            <span class="material-symbols-outlined text-[20px]">chevron_left</span>
-                        </button>
-                        <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-900 text-sm font-semibold text-white" aria-current="page">1</a>
-                        <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">2</a>
-                        <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">3</a>
-                        <span class="grid size-9 place-items-center text-sm text-gray-400">…</span>
-                        <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">22</a>
-                        <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200" aria-label="Berikutnya">
-                            <span class="material-symbols-outlined text-[20px]">chevron_right</span>
-                        </a>
-                    </nav>
-                </div>
+                    <x-slot:footer>
+                        <x-pagination from="1" to="7" total="148" label="tenant">
+                            <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
+                                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                            </button>
+                            <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-900 text-sm font-semibold text-white" aria-current="page">1</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">2</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">3</a>
+                            <span class="grid size-9 place-items-center text-sm text-gray-400">…</span>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">22</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200" aria-label="Berikutnya">
+                                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                            </a>
+                        </x-pagination>
+                    </x-slot:footer>
+                </x-data-table>
             </div>
         </section>
     </div>

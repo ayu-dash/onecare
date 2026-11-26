@@ -77,6 +77,14 @@
     .card {
         @apply rounded-3xl bg-white p-5 shadow-sm;
     }
+
+    .table-th {
+        @apply px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 whitespace-nowrap;
+    }
+
+    .table-td {
+        @apply px-3 py-4 text-sm text-gray-800 whitespace-nowrap;
+    }
 }
 
 html:has(dialog[open]) {
