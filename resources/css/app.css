@@ -65,3 +65,9 @@
     --color-neutral-900: #1b1c19;
     --color-neutral-950: #000000;
 }
+
+@layer components {
+    .card {
+        @apply rounded-3xl bg-white p-5 shadow-sm;
+    }
+}

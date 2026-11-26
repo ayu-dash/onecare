@@ -9,72 +9,51 @@
         
         {{-- header --}}
         <x-header></x-header>
-        
+
         {{-- bento grid --}}
-        <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section class="grid gap-4 grid-cols-2 lg:grid-cols-4">
 
             {{-- total keluhan --}}
-            <div class="rounded-3xl bg-white p-5 shadow-sm">
+            <div class="card shadow-sm">
                 <div class="flex items-start justify-between">
                     <div class="grid size-12 place-items-center rounded-full bg-primary-50 text-primary">
                         <span class="material-symbols-outlined">assignment</span>
                     </div>
-                    <span class="inline-flex items-center gap-1 rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary">
-                        <span class="material-symbols-outlined text-base!">trending_up</span>
-                        +12%
-                    </span>
                 </div>
 
                 <p class="mt-4 text-sm font-medium text-gray-500">Total Keluhan</p>
                 <div class="flex items-end justify-between">
-                    <div>
-                        <p class="text-3xl font-bold">128</p>
-                        <p class="text-sm text-gray-400">Dibandingkan bulan lalu</p>
-                    </div>
+                    <p class="text-3xl font-bold">128</p>
                 </div>
             </div>
 
             {{-- menunggu --}}
-            <div class="rounded-3xl bg-white p-5 shadow-sm">
+            <div class="card shadow-sm">
                 <div class="flex items-start justify-between">
                     <div class="grid size-12 place-items-center rounded-full bg-amber-100 text-amber-600">
                         <span class="material-symbols-outlined">hourglass_top</span>
                     </div>
-                    <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">
-                        Perlu ditinjau
-                    </span>
                 </div>
 
                 <p class="mt-4 text-sm font-medium text-gray-500">Menunggu</p>
                 <div class="flex items-end justify-between">
                     <div>
                         <p class="text-3xl font-bold">14</p>
-                        <p class="text-sm text-gray-400">Belum ditugaskan ke teknisi</p>
                     </div>
-                    <span class="text-sm font-medium text-amber-600">Antrean aktif</span>
                 </div>
             </div>
 
             {{-- diproses --}}
-            <div class="rounded-3xl bg-white p-5 shadow-sm">
+            <div class="card shadow-sm">
                 <div class="flex items-start justify-between">
                     <div class="grid size-12 place-items-center rounded-full bg-primary-50 text-primary">
                         <span class="material-symbols-outlined">engineering</span>
                     </div>
-                    <span class="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary">
-                        Dalam penanganan
-                    </span>
                 </div>
 
                 <p class="mt-4 text-sm font-medium text-gray-500">Diproses</p>
                 <div class="flex items-end justify-between">
                     <p class="text-3xl font-bold">23</p>
-                    <span class="text-sm text-gray-400">Teknisi aktif: 9</span>
-                </div>
-
-                {{-- progress bar: ganti width dengan persentase asli --}}
-                <div class="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
-                    <div class="h-full rounded-full bg-primary" style="width: 58%"></div>
                 </div>
             </div>
 
@@ -84,22 +63,18 @@
                     <div class="grid size-12 place-items-center rounded-full bg-white/20">
                         <span class="material-symbols-outlined">task_alt</span>
                     </div>
-                    <span class="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
-                        Tingkat 71% selesai
-                    </span>
                 </div>
 
                 <p class="mt-4 text-sm font-medium text-white/80">Selesai</p>
                 <div class="flex items-end justify-between">
                     <div>
                         <p class="text-3xl font-bold">91</p>
-                        <p class="text-sm text-white/70">Laporan terselesaikan bulan ini</p>
                     </div>
                 </div>
             </div>
 
             {{-- keluhan per bulan --}}
-            <div class="rounded-3xl bg-white p-5 shadow-sm lg:col-span-3">
+            <div class="card shadow-sm col-span-2 lg:col-span-3">
                 <h2 class="text-xl font-bold">Keluhan per Bulan</h2>
                 <p class="text-sm text-gray-400">Tren laporan 6 bulan terakhir</p>
 
@@ -159,7 +134,7 @@
             </div>
 
             {{-- keluhan selesai --}}
-            <div class="rounded-3xl bg-white p-5 shadow-sm">
+            <div class="card shadow-sm col-span-2 lg:col-span-1">
                 <h2 class="text-xl font-bold">Keluhan Selesai</h2>
                 <p class="text-sm text-gray-400">Kinerja resolusi periode aktif</p>
 
@@ -182,7 +157,7 @@
             </div>
 
             {{-- keluhan baru --}}
-            <div class="rounded-3xl bg-white p-5 shadow-sm sm:col-span-2">
+            <div class="card shadow-sm col-span-2">
                 <div class="flex items-start justify-between">
                     <div>
                         <h2 class="text-xl font-bold">Keluhan Baru</h2>
@@ -240,7 +215,7 @@
             </div>
 
             {{-- aktivitas terbaru --}}
-            <div class="rounded-3xl bg-white p-5 shadow-sm sm:col-span-2">
+            <div class="card shadow-sm col-span-2">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xl font-bold">Aktivitas Terbaru</h2>
                     <span class="material-symbols-outlined text-gray-400">history</span>
