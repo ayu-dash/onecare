@@ -25,6 +25,14 @@ Route::get('/tenant', function () {
     return view('admin.tenant', ['title' => 'Tenant']);
 })->name('tenant.index');
 
+Route::get('/tenant/dashboard', function () {
+    return view('tenant.dashboard', ['title' => 'Dashboard Tenant']);
+})->name('tenant.dashboard');
+
+Route::get('/tenant/keluhan', function () {
+    return view('placeholder', ['title' => 'Keluhan Saya']);
+})->name('tenant.keluhan.index');
+
 Route::get('/tenant/{id}', function ($id) {
     return view('admin.tenant-detail', [
         'title' => 'Detail Tenant',
