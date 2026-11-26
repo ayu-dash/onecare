@@ -244,7 +244,11 @@
                                                     class="{{ $aksiBtn }} text-primary hover:bg-primary-50" aria-label="Ubah">
                                                 <span class="material-symbols-outlined text-[18px]!">edit</span>
                                             </button>
-                                            <button type="button" class="{{ $aksiBtn }} text-red-500 hover:bg-red-50" aria-label="Hapus">
+                                            <button type="button"
+                                                    data-delete-tenant
+                                                    data-delete-name="{{ $t['nama'] }}"
+                                                    data-delete-url="#"
+                                                    class="{{ $aksiBtn }} text-red-500 hover:bg-red-50" aria-label="Hapus">
                                                 <span class="material-symbols-outlined text-[18px]!">delete</span>
                                             </button>
                                         </div>
@@ -449,6 +453,13 @@
         </form>
     </dialog>
 
+    <x-modal-delete
+        id="modal-hapus-tenant"
+        title="Hapus Tenant"
+        message="Apakah Anda yakin ingin menghapus tenant ini? Tindakan ini tidak dapat dibatalkan."
+        action="#"
+    />
+
     <script>
         (() => {
             const modal       = document.getElementById('modal-tenant');
@@ -588,6 +599,20 @@
                     }
 
                     modal.showModal();
+                });
+            });
+
+            // ---------- hapus tenant ----------
+            const deleteModal = document.getElementById('modal-hapus-tenant');
+            const deleteForm  = document.getElementById('modal-hapus-tenant-form');
+            const deleteMsg   = document.getElementById('modal-hapus-tenant-message');
+            document.querySelectorAll('[data-delete-tenant]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const nama = btn.dataset.deleteName || 'tenant ini';
+                    const url  = btn.dataset.deleteUrl || '#';
+                    if (deleteForm) deleteForm.action = url;
+                    if (deleteMsg) deleteMsg.textContent = `Apakah Anda yakin ingin menghapus ${nama}? Tindakan ini tidak dapat dibatalkan.`;
+                    deleteModal?.showModal();
                 });
             });
 

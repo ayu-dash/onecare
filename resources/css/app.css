@@ -66,6 +66,13 @@
     --color-neutral-950: #000000;
 }
 
+@layer base {
+    button:not(:disabled),
+    [role="button"]:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
 @layer components {
     .card {
         @apply rounded-3xl bg-white p-5 shadow-sm;
