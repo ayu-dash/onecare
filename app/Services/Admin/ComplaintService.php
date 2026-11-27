@@ -12,8 +12,8 @@ class ComplaintService
 {
     public function assign(Complaint $complaint, int $technicianId, string $prioritas, ?User $actor = null): Complaint
     {
-        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai], true)) {
-            abort(422, 'Keluhan yang sudah ditolak atau selesai tidak dapat ditugaskan.');
+        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan], true)) {
+            abort(422, 'Keluhan ini sudah ditugaskan atau sudah ditutup.');
         }
 
         return DB::transaction(function () use ($complaint, $technicianId, $prioritas, $actor) {
