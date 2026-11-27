@@ -1,7 +1,7 @@
 @php
     $links = [
-        ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'teknisi.dashboard'],
-        ['label' => 'Tugas Saya', 'icon' => 'assignment', 'route' => 'teknisi.tugas.index'],
+        ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard', 'teknisi.dashboard']],
+        ['label' => 'Tugas Saya', 'icon' => 'assignment', 'route' => 'teknisi.tugas.index', 'active' => ['teknisi.tugas.*']],
     ];
 @endphp
 
@@ -10,7 +10,7 @@
     <div class="rounded-full bg-white px-4 py-3 shadow-lg sm:hidden">
         <ul class="flex items-center justify-between gap-1">
             @foreach ($links as $link)
-                @php $active = request()->routeIs($link['route']); @endphp
+                @php $active = request()->routeIs($link['active'] ?? $link['route']); @endphp
                 <li>
                     <a href="{{ route($link['route']) }}" aria-label="{{ $link['label'] }}"
                         class="grid size-10 place-items-center rounded-full
@@ -41,7 +41,7 @@
     <div class="hidden h-full rounded-full bg-white px-0 py-5 shadow-lg sm:block">
         <ul class="flex h-full flex-col items-center gap-4">
             @foreach ($links as $link)
-                @php $active = request()->routeIs($link['route']); @endphp
+                @php $active = request()->routeIs($link['active'] ?? $link['route']); @endphp
                 <li class="{{ $link['class'] ?? '' }}">
                     <a href="{{ route($link['route']) }}" title="{{ $link['label'] }}" aria-label="{{ $link['label'] }}"
                         class="grid size-10 place-items-center rounded-full

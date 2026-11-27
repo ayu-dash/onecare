@@ -1,7 +1,7 @@
 @php
     $links = [
-        ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'tenant.dashboard'],
-        ['label' => 'Keluhan Saya', 'icon' => 'warning', 'route' => 'tenant.keluhan.index'],
+        ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard', 'tenant.dashboard']],
+        ['label' => 'Keluhan Saya', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*']],
     ];
     $avatar = 'https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=' . urlencode(auth()->user()->name ?? 'Guest');
 @endphp
@@ -11,7 +11,7 @@
     <div class="rounded-full bg-white px-3 py-2 shadow-lg sm:hidden">
         <ul class="flex items-center justify-around">
             @foreach ($links as $link)
-                @php $active = request()->routeIs($link['route']); @endphp
+                @php $active = request()->routeIs($link['active'] ?? $link['route']); @endphp
                 <li>
                     <a href="{{ route($link['route']) }}" aria-label="{{ $link['label'] }}"
                         class="grid size-11 place-items-center rounded-full
@@ -41,7 +41,7 @@
     <div class="hidden h-full rounded-full bg-white px-0 py-5 shadow-lg sm:block">
         <ul class="flex h-full flex-col items-center gap-4">
             @foreach ($links as $link)
-                @php $active = request()->routeIs($link['route']); @endphp
+                @php $active = request()->routeIs($link['active'] ?? $link['route']); @endphp
                 <li>
                     <a href="{{ route($link['route']) }}" title="{{ $link['label'] }}" aria-label="{{ $link['label'] }}"
                         class="grid size-10 place-items-center rounded-full

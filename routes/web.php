@@ -1,91 +1,79 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 
-Route::get('/login', function () {
-    return view('login', ['title' => 'Login']);
-})->name('login');
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:login')
+        ->name('login.authenticate');
+});
 
-Route::get('/admin', function () {
-    return view('admin.dashboard', ['title' => 'Dashboard']);
-})->name('dashboard');
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
 
-Route::get('/keluhan', function () {
-    return view('admin.keluhan', ['title' => 'Keluhan']);
-})->name('keluhan.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/', function () {
+        $role = Auth::user()->role ?? null;
 
-Route::get('/keluhan/{id}', function ($id) {
-    return view('admin.keluhan-detail', [
-        'title' => 'Detail Keluhan',
-        'id' => $id
-    ]);
-})->name('keluhan.show');
+        return match ($role) {
+            'admin' => view('admin.dashboard', ['title' => 'Dashboard']),
+            'teknisi' => view('teknisi.dashboard', ['title' => 'Dashboard']),
+            'tenant' => view('tenant.dashboard', ['title' => 'Dashboard']),
+            default => abort(403),
+        };
+    })->name('dashboard');
 
-Route::get('/tenant', function () {
-    return view('admin.tenant', ['title' => 'Tenant']);
-})->name('tenant.index');
+    // Alias nama route agar referensi lama tetap bekerja
+    Route::get('/__dashboard/teknisi', fn () => redirect()->route('dashboard'))->name('teknisi.dashboard');
+    Route::get('/__dashboard/tenant', fn () => redirect()->route('dashboard'))->name('tenant.dashboard');
 
-Route::get('/tenant/dashboard', function () {
-    return view('tenant.dashboard', ['title' => 'Dashboard Tenant']);
-})->name('tenant.dashboard');
+    Route::get('/keluhan', function () {
+        $role = Auth::user()->role ?? null;
 
-Route::get('/tenant/keluhan', function () {
-    return view('tenant.keluhan', ['title' => 'Keluhan Saya']);
-})->name('tenant.keluhan.index');
+        return match ($role) {
+            'admin' => view('admin.keluhan', ['title' => 'Keluhan']),
+            'tenant' => view('tenant.keluhan', ['title' => 'Keluhan Saya']),
+            default => abort(403),
+        };
+    })->name('keluhan.index');
 
-Route::get('/tenant/keluhan/{id}', function ($id) {
-    return view('tenant.keluhan-detail', [
-        'title' => 'Detail Keluhan',
-        'id' => $id,
-    ]);
-})->name('tenant.keluhan.show');
+    Route::get('/__keluhan/tenant', fn () => redirect()->route('keluhan.index'))->name('tenant.keluhan.index');
 
-Route::get('/tenant/{id}', function ($id) {
-    return view('admin.tenant-detail', [
-        'title' => 'Detail Tenant',
-        'id' => $id,
-    ]);
-})->name('tenant.show');
+    Route::get('/keluhan/{id}', function ($id) {
+        $role = Auth::user()->role ?? null;
 
-Route::get('/unit', function () {
-    return view('admin.unit', ['title' => 'Unit']);
-})->name('unit.index');
+        return match ($role) {
+            'admin' => view('admin.keluhan-detail', ['title' => 'Detail Keluhan', 'id' => $id]),
+            'tenant' => view('tenant.keluhan-detail', ['title' => 'Detail Keluhan', 'id' => $id]),
+            default => abort(403),
+        };
+    })->name('keluhan.show');
 
-Route::get('/teknisi', function () {
-    return view('admin.teknisi', ['title' => 'Teknisi']);
-})->name('teknisi.index');
+    Route::get('/__keluhan/tenant/{id}', fn ($id) => redirect()->route('keluhan.show', $id))->name('tenant.keluhan.show');
 
-Route::get('/pengaturan', function () {
-    return view('admin.pengaturan', ['title' => 'Pengaturan']);
-})->name('pengaturan.index');
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/tenant', fn () => view('admin.tenant', ['title' => 'Tenant']))->name('tenant.index');
+        Route::get('/tenant/{id}', fn ($id) => view('admin.tenant-detail', ['title' => 'Detail Tenant', 'id' => $id]))->name('tenant.show');
+        Route::get('/unit', fn () => view('admin.unit', ['title' => 'Unit']))->name('unit.index');
+        Route::get('/teknisi', fn () => view('admin.teknisi', ['title' => 'Teknisi']))->name('teknisi.index');
+    });
 
-Route::get('/profile', function () {
-    $role = request('role', 'admin');
-    if (! in_array($role, ['admin', 'teknisi', 'tenant'], true)) {
-        $role = 'admin';
-    }
+    Route::middleware('role:teknisi')->group(function () {
+        Route::get('/tugas', fn () => view('teknisi.tugas', ['title' => 'Tugas Saya']))->name('teknisi.tugas.index');
+        Route::get('/tugas/{id}', fn ($id) => view('teknisi.tugas-detail', ['title' => 'Detail Tugas', 'id' => $id]))->name('teknisi.tugas.show');
+    });
 
-    return view('profile.index', [
-        'title' => 'Profil',
-        'role' => $role,
-    ]);
-})->name('profile.index');
+    Route::get('/profile', function () {
+        $user = Auth::user();
 
-Route::get('/teknisi/dashboard', function () {
-    return view('teknisi.dashboard', ['title' => 'Dashboard Teknisi']);
-})->name('teknisi.dashboard');
-
-Route::get('/teknisi/tugas', function () {
-    return view('teknisi.tugas', ['title' => 'Tugas Saya']);
-})->name('teknisi.tugas.index');
-
-Route::get('/teknisi/tugas/{id}', function ($id) {
-    return view('teknisi.tugas-detail', [
-        'title' => 'Detail Tugas',
-        'id' => $id,
-    ]);
-})->name('teknisi.tugas.show');
-
-Route::post('/logout', function () {
-    return redirect()->route('login');
-})->name('logout');
+        return view('profile.index', [
+            'title' => 'Profil',
+            'user' => $user,
+            'role' => $user->role,
+        ]);
+    })->middleware('role:admin,teknisi,tenant')->name('profile.index');
+});
