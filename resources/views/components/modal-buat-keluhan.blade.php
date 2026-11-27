@@ -47,9 +47,9 @@
                     <label for="{{ $id }}-prioritas" class="field-label">Prioritas <span class="text-danger-500">*</span></label>
                     <div class="relative">
                         <select id="{{ $id }}-prioritas" name="prioritas" required class="select">
-                            <option value="rendah">Rendah</option>
-                            <option value="sedang" selected>Sedang</option>
-                            <option value="tinggi">Tinggi</option>
+                            <option value="Rendah">Rendah</option>
+                            <option value="Sedang" selected>Sedang</option>
+                            <option value="Tinggi">Tinggi</option>
                         </select>
                         <span class="material-symbols-outlined select-chevron">expand_more</span>
                     </div>

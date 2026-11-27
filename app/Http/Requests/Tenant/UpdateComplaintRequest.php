@@ -13,6 +13,15 @@ class UpdateComplaintRequest extends FormRequest
         return $this->user()?->role === 'tenant';
     }
 
+    protected function prepareForValidation(): void
+    {
+        $map = ['rendah' => 'Rendah', 'sedang' => 'Sedang', 'tinggi' => 'Tinggi'];
+        $prioritas = $this->input('prioritas');
+        if (is_string($prioritas) && isset($map[mb_strtolower($prioritas)])) {
+            $this->merge(['prioritas' => $map[mb_strtolower($prioritas)]]);
+        }
+    }
+
     public function rules(): array
     {
         return [
