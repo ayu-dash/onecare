@@ -63,6 +63,14 @@ Route::get('/profile', function () {
     return view('admin.profile', ['title' => 'Profil']);
 })->name('profile.index');
 
+Route::get('/teknisi/dashboard', function () {
+    return view('teknisi.dashboard', ['title' => 'Dashboard Teknisi']);
+})->name('teknisi.dashboard');
+
+Route::get('/teknisi/tugas', function () {
+    return view('placeholder', ['title' => 'Tugas Saya']);
+})->name('teknisi.tugas.index');
+
 Route::post('/logout', function () {
     return redirect()->route('login');
 })->name('logout');
