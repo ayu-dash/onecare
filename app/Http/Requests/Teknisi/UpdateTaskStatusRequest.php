@@ -20,15 +20,13 @@ class UpdateTaskStatusRequest extends FormRequest
 
         $allowed = match ($current) {
             ComplaintStatus::Ditugaskan, ComplaintStatus::Menunggu => [
-                ComplaintStatus::Ditugaskan->value,
                 ComplaintStatus::Diproses->value,
                 ComplaintStatus::Selesai->value,
             ],
             ComplaintStatus::Diproses => [
-                ComplaintStatus::Diproses->value,
                 ComplaintStatus::Selesai->value,
             ],
-            default => $current ? [$current->value] : [],
+            default => [],
         };
 
         return [

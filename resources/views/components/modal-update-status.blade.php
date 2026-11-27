@@ -40,9 +40,9 @@
                     <select id="{{ $statusId }}" name="status" required class="select">
                         @php
                             $allowedStatuses = match ($currentStatus) {
-                                'Diproses' => ['Diproses', 'Selesai'],
+                                'Diproses' => ['Selesai'],
                                 'Selesai', 'Ditolak', 'Dibatalkan' => [$currentStatus],
-                                default => ['Ditugaskan', 'Diproses', 'Selesai'],
+                                default => ['Diproses', 'Selesai'],
                             };
                         @endphp
                         @foreach ($allowedStatuses as $status)

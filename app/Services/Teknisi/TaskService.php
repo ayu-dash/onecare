@@ -18,15 +18,13 @@ class TaskService
         $statusEnum = ComplaintStatus::from($status);
         $allowed = match ($complaint->status) {
             ComplaintStatus::Ditugaskan, ComplaintStatus::Menunggu => [
-                ComplaintStatus::Ditugaskan,
                 ComplaintStatus::Diproses,
                 ComplaintStatus::Selesai,
             ],
             ComplaintStatus::Diproses => [
-                ComplaintStatus::Diproses,
                 ComplaintStatus::Selesai,
             ],
-            default => [$complaint->status],
+            default => [],
         };
 
         if (! in_array($statusEnum, $allowed, true)) {
