@@ -5,8 +5,11 @@ namespace App\Services\Tenant;
 use App\Enums\ComplaintStatus;
 use App\Models\Complaint;
 use App\Models\Tenant;
+use App\Models\User;
+use App\Notifications\ComplaintNotification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 
 class ComplaintService
@@ -34,6 +37,14 @@ class ComplaintService
                 'judul' => 'Keluhan Diajukan',
                 'keterangan' => 'Keluhan berhasil dikirim dan menunggu penanganan.',
             ]);
+
+            $admins = User::where('role', 'admin')->where('is_active', true)->get();
+            Notification::send($admins, new ComplaintNotification(
+                'Keluhan Baru',
+                ($tenant->user?->name ?? 'Tenant').' mengajukan keluhan: '.$complaint->judul,
+                route('keluhan.show', $complaint),
+                ComplaintStatus::Menunggu->value,
+            ));
 
             return $complaint;
         });
@@ -70,6 +81,14 @@ class ComplaintService
                 'judul' => 'Keluhan dibatalkan',
                 'keterangan' => 'Keluhan dibatalkan oleh tenant.',
             ]);
+
+            $admins = User::where('role', 'admin')->where('is_active', true)->get();
+            Notification::send($admins, new ComplaintNotification(
+                'Keluhan Dibatalkan',
+                'Tenant membatalkan keluhan: '.$complaint->judul,
+                route('keluhan.show', $complaint),
+                ComplaintStatus::Dibatalkan->value,
+            ));
 
             return $complaint->fresh(['histories']);
         });

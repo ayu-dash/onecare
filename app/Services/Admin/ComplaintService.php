@@ -6,6 +6,7 @@ use App\Enums\ComplaintPriority;
 use App\Enums\ComplaintStatus;
 use App\Models\Complaint;
 use App\Models\User;
+use App\Notifications\ComplaintNotification;
 use Illuminate\Support\Facades\DB;
 
 class ComplaintService
@@ -32,7 +33,27 @@ class ComplaintService
                 'keterangan' => 'Keluhan ditugaskan ke teknisi oleh admin.',
             ]);
 
-            return $complaint->fresh(['technician.user', 'tenant.user', 'unit', 'histories']);
+            $fresh = $complaint->fresh(['technician.user', 'tenant.user', 'unit', 'histories']);
+            $tenantUser = $fresh->tenant?->user;
+            $techUser = $fresh->technician?->user;
+            if ($tenantUser) {
+                $tenantUser->notify(new ComplaintNotification(
+                    'Keluhan Ditugaskan',
+                    'Keluhan "'.$fresh->judul.'" sedang ditangani oleh teknisi.',
+                    route('keluhan.show', $fresh),
+                    ComplaintStatus::Ditugaskan->value,
+                ));
+            }
+            if ($techUser) {
+                $techUser->notify(new ComplaintNotification(
+                    'Tugas Baru',
+                    'Anda ditugaskan menangani keluhan: '.$fresh->judul,
+                    route('teknisi.tugas.show', $fresh),
+                    ComplaintStatus::Ditugaskan->value,
+                ));
+            }
+
+            return $fresh;
         });
     }
 
@@ -54,7 +75,18 @@ class ComplaintService
                 'keterangan' => $alasan ?: 'Laporan ditolak oleh admin.',
             ]);
 
-            return $complaint->fresh(['histories']);
+            $fresh = $complaint->fresh(['histories', 'tenant.user']);
+            $tenantUser = $fresh->tenant?->user;
+            if ($tenantUser) {
+                $tenantUser->notify(new ComplaintNotification(
+                    'Keluhan Ditolak',
+                    'Keluhan "'.$fresh->judul.'" ditolak. '.($alasan ? 'Alasan: '.$alasan : ''),
+                    route('keluhan.show', $fresh),
+                    ComplaintStatus::Ditolak->value,
+                ));
+            }
+
+            return $fresh;
         });
     }
 
@@ -76,7 +108,18 @@ class ComplaintService
                 'keterangan' => $alasan ?: 'Keluhan dibatalkan oleh admin.',
             ]);
 
-            return $complaint->fresh(['histories']);
+            $fresh = $complaint->fresh(['histories', 'tenant.user']);
+            $tenantUser = $fresh->tenant?->user;
+            if ($tenantUser) {
+                $tenantUser->notify(new ComplaintNotification(
+                    'Keluhan Dibatalkan',
+                    'Keluhan "'.$fresh->judul.'" dibatalkan oleh admin.',
+                    route('keluhan.show', $fresh),
+                    ComplaintStatus::Dibatalkan->value,
+                ));
+            }
+
+            return $fresh;
         });
     }
 

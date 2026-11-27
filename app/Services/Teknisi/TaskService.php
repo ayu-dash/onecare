@@ -5,6 +5,7 @@ namespace App\Services\Teknisi;
 use App\Enums\ComplaintStatus;
 use App\Models\Complaint;
 use App\Models\User;
+use App\Notifications\ComplaintNotification;
 use Illuminate\Support\Facades\DB;
 
 class TaskService
@@ -46,7 +47,18 @@ class TaskService
                 'keterangan' => $catatan ?: 'Status keluhan diperbarui oleh teknisi.',
             ]);
 
-            return $complaint->fresh(['histories']);
+            $fresh = $complaint->fresh(['histories', 'tenant.user']);
+            $tenantUser = $fresh->tenant?->user;
+            if ($tenantUser) {
+                $tenantUser->notify(new ComplaintNotification(
+                    'Status Keluhan Diperbarui',
+                    'Keluhan "'.$fresh->judul.'" sekarang berstatus '.$statusEnum->value.'.',
+                    route('keluhan.show', $fresh),
+                    $statusEnum->value,
+                ));
+            }
+
+            return $fresh;
         });
     }
 }
