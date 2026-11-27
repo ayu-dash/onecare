@@ -133,9 +133,9 @@
                     const current = t.status || 'Ditugaskan';
                     const allowed = current === 'Diproses'
                         ? ['Selesai']
-                        : (['Selesai', 'Ditolak', 'Dibatalkan'].includes(current) ? [current] : ['Diproses', 'Selesai']);
+                        : (['Selesai', 'Ditolak', 'Dibatalkan'].includes(current) ? [current] : ['Diproses']);
                     statusSelect.innerHTML = allowed.map(s => `<option value="${s}">${s}</option>`).join('');
-                    statusSelect.value = allowed.includes(current) ? current : allowed[0];
+                    statusSelect.value = allowed[0];
                     document.getElementById('update-catatan').value = t.catatan || '';
                     if (sub) sub.textContent = `${t.kode} — ${t.judul}`;
                     modal.showModal();

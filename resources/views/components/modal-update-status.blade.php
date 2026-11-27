@@ -42,7 +42,7 @@
                             $allowedStatuses = match ($currentStatus) {
                                 'Diproses' => ['Selesai'],
                                 'Selesai', 'Ditolak', 'Dibatalkan' => [$currentStatus],
-                                default => ['Diproses', 'Selesai'],
+                                default => ['Diproses'],
                             };
                         @endphp
                         @foreach ($allowedStatuses as $status)

@@ -19,7 +19,6 @@ class TaskService
         $allowed = match ($complaint->status) {
             ComplaintStatus::Ditugaskan, ComplaintStatus::Menunggu => [
                 ComplaintStatus::Diproses,
-                ComplaintStatus::Selesai,
             ],
             ComplaintStatus::Diproses => [
                 ComplaintStatus::Selesai,
