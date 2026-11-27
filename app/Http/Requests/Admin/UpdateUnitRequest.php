@@ -10,7 +10,7 @@ class UpdateUnitRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('units.manage') ?? false;
+        return $this->user()?->can('units.update') ?? false;
     }
 
     public function rules(): array

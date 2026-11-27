@@ -50,7 +50,7 @@
 
                         <button type="submit" class="sr-only">Filter</button>
 
-                        @can('units.manage')
+                        @can('units.create')
                         <button type="button" id="btn-tambah-unit"
                                 class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto">
                             <span class="material-symbols-outlined text-[18px]!">add</span> Tambah Unit
@@ -109,11 +109,13 @@
                             </td>
                             <td class="table-td">
                                 <div class="flex items-center justify-end gap-1">
-                                    @can('units.manage')
+                                    @can('units.update')
                                     <button type="button" data-edit-unit data-unit="{{ json_encode($payload) }}"
                                             class="btn-icon text-primary hover:bg-primary-50" aria-label="Ubah">
                                         <span class="material-symbols-outlined text-[18px]!">edit</span>
                                     </button>
+                                    @endcan
+                                    @can('units.delete')
                                     <button type="button"
                                             data-delete-unit
                                             data-delete-name="{{ $u->nama }}"

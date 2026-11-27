@@ -10,7 +10,7 @@ class StoreTechnicianRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('technicians.manage') ?? false;
+        return $this->user()?->can('technicians.create') ?? false;
     }
 
     public function rules(): array

@@ -119,7 +119,7 @@
                                     <a href="{{ route('keluhan.show', $k) }}" class="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100" aria-label="Lihat">
                                         <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                     </a>
-                                    @can('complaints.manage')
+                                    @can('complaints.delete')
                                         <button type="button"
                                                 data-delete-keluhan
                                                 data-delete-name="{{ $k->kode }}"

@@ -10,7 +10,7 @@ class UpdateTechnicianRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('technicians.manage') ?? false;
+        return $this->user()?->can('technicians.update') ?? false;
     }
 
     public function rules(): array

@@ -9,7 +9,7 @@ class UpdateRolePermissionsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('rbac.manage') ?? false;
+        return $this->user()?->can('rbac.update') ?? false;
     }
 
     public function rules(): array

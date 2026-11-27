@@ -57,11 +57,13 @@
                             @endforeach
                         </div>
 
+                        @can('rbac.update')
                         <div class="mt-5 flex justify-end">
                             <button type="submit" class="btn btn-primary">
                                 <span class="material-symbols-outlined text-[18px]!">save</span> Simpan
                             </button>
                         </div>
+                        @endcan
                     </form>
                 @endforeach
             </div>

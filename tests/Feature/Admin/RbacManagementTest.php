@@ -38,10 +38,10 @@ class RbacManagementTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $role = Role::where('slug', 'teknisi')->firstOrFail();
-        $permission = Permission::where('slug', 'complaints.manage')->firstOrFail();
+        $permission = Permission::where('slug', 'complaints.view')->firstOrFail();
 
         $response = $this->actingAs($admin)->put(route('rbac.update', $role), [
-            'permissions' => ['dashboard.view', 'tasks.update-status', 'complaints.manage'],
+            'permissions' => ['dashboard.view', 'tasks.view', 'tasks.update-status', 'complaints.view'],
         ]);
 
         $response->assertRedirect(route('rbac.index'));
@@ -62,7 +62,7 @@ class RbacManagementTest extends TestCase
         $user = User::factory()->create(['role' => 'tenant']);
         $role = Role::where('slug', 'tenant')->firstOrFail();
         $role->permissions()->sync(Permission::whereIn('slug', [
-            'dashboard.view', 'complaints.view-own', 'complaints.create', 'rbac.manage',
+            'dashboard.view', 'complaints.view-own', 'complaints.create', 'rbac.view', 'rbac.update',
         ])->pluck('id'));
 
         $response = $this->actingAs($user->fresh())->get(route('rbac.index'));
@@ -79,8 +79,10 @@ class RbacManagementTest extends TestCase
         $this->actingAs($admin)->get(route('tenant.index'))->assertOk();
 
         $role->permissions()->sync(Permission::whereIn('slug', [
-            'dashboard.view', 'complaints.manage', 'complaints.create',
-            'units.manage', 'technicians.manage', 'rbac.manage',
+            'dashboard.view', 'complaints.view', 'complaints.create', 'complaints.update', 'complaints.delete',
+            'units.view', 'units.create', 'units.update', 'units.delete',
+            'technicians.view', 'technicians.create', 'technicians.update', 'technicians.delete',
+            'rbac.view', 'rbac.update',
         ])->pluck('id'));
 
         $this->actingAs($admin->fresh())->get(route('tenant.index'))->assertForbidden();

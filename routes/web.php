@@ -51,7 +51,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/keluhan', function (Request $request) {
         $user = $request->user();
 
-        if ($user->can('complaints.manage')) {
+        if ($user->can('complaints.view')) {
             return app(AdminComplaintController::class)->index($request);
         }
 
@@ -67,7 +67,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/keluhan/{complaint}', function (Request $request, string $complaint) {
         $user = $request->user();
 
-        if ($user->can('complaints.manage')) {
+        if ($user->can('complaints.view')) {
             return app(AdminComplaintController::class)->show(Complaint::withTrashed()->findOrFail($complaint));
         }
 
@@ -101,7 +101,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/keluhan/{complaint}', function (Request $request, string $complaint) {
         $user = $request->user();
 
-        if ($user->can('complaints.manage')) {
+        if ($user->can('complaints.delete')) {
             return app(AdminComplaintController::class)->destroy(Complaint::withTrashed()->findOrFail($complaint));
         }
 
@@ -115,7 +115,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/keluhan/{complaint}/cancel', function (Request $request, string $complaint) {
         $user = $request->user();
 
-        if ($user->can('complaints.manage')) {
+        if ($user->can('complaints.update')) {
             return app(AdminComplaintController::class)->cancel($request, Complaint::findOrFail($complaint));
         }
 
@@ -126,37 +126,31 @@ Route::middleware('auth')->group(function () {
         abort(403);
     })->name('keluhan.cancel');
 
-    Route::middleware('can:complaints.manage')->group(function () {
+    Route::middleware('can:complaints.update')->group(function () {
         Route::post('/keluhan/{complaint}/assign', [AdminComplaintController::class, 'assign'])->name('keluhan.assign');
         Route::post('/keluhan/{complaint}/reject', [AdminComplaintController::class, 'reject'])->name('keluhan.reject');
     });
 
-    Route::middleware('can:tenants.manage')->group(function () {
+    Route::middleware('can:tenants.view')->group(function () {
         Route::get('/tenant', [AdminTenantController::class, 'index'])->name('tenant.index');
-        Route::post('/tenant', [AdminTenantController::class, 'store'])->name('tenant.store');
         Route::get('/tenant/{tenant}', [AdminTenantController::class, 'show'])->name('tenant.show');
-        Route::put('/tenant/{tenant}', [AdminTenantController::class, 'update'])->name('tenant.update');
-        Route::delete('/tenant/{tenant}', [AdminTenantController::class, 'destroy'])->name('tenant.destroy');
     });
+    Route::post('/tenant', [AdminTenantController::class, 'store'])->middleware('can:tenants.create')->name('tenant.store');
+    Route::put('/tenant/{tenant}', [AdminTenantController::class, 'update'])->middleware('can:tenants.update')->name('tenant.update');
+    Route::delete('/tenant/{tenant}', [AdminTenantController::class, 'destroy'])->middleware('can:tenants.delete')->name('tenant.destroy');
 
-    Route::middleware('can:units.manage')->group(function () {
-        Route::get('/unit', [AdminUnitController::class, 'index'])->name('unit.index');
-        Route::post('/unit', [AdminUnitController::class, 'store'])->name('unit.store');
-        Route::put('/unit/{unit}', [AdminUnitController::class, 'update'])->name('unit.update');
-        Route::delete('/unit/{unit}', [AdminUnitController::class, 'destroy'])->name('unit.destroy');
-    });
+    Route::get('/unit', [AdminUnitController::class, 'index'])->middleware('can:units.view')->name('unit.index');
+    Route::post('/unit', [AdminUnitController::class, 'store'])->middleware('can:units.create')->name('unit.store');
+    Route::put('/unit/{unit}', [AdminUnitController::class, 'update'])->middleware('can:units.update')->name('unit.update');
+    Route::delete('/unit/{unit}', [AdminUnitController::class, 'destroy'])->middleware('can:units.delete')->name('unit.destroy');
 
-    Route::middleware('can:technicians.manage')->group(function () {
-        Route::get('/teknisi', [AdminTechnicianController::class, 'index'])->name('teknisi.index');
-        Route::post('/teknisi', [AdminTechnicianController::class, 'store'])->name('teknisi.store');
-        Route::put('/teknisi/{technician}', [AdminTechnicianController::class, 'update'])->name('teknisi.update');
-        Route::delete('/teknisi/{technician}', [AdminTechnicianController::class, 'destroy'])->name('teknisi.destroy');
-    });
+    Route::get('/teknisi', [AdminTechnicianController::class, 'index'])->middleware('can:technicians.view')->name('teknisi.index');
+    Route::post('/teknisi', [AdminTechnicianController::class, 'store'])->middleware('can:technicians.create')->name('teknisi.store');
+    Route::put('/teknisi/{technician}', [AdminTechnicianController::class, 'update'])->middleware('can:technicians.update')->name('teknisi.update');
+    Route::delete('/teknisi/{technician}', [AdminTechnicianController::class, 'destroy'])->middleware('can:technicians.delete')->name('teknisi.destroy');
 
-    Route::middleware('can:rbac.manage')->group(function () {
-        Route::get('/rbac', [RbacController::class, 'index'])->name('rbac.index');
-        Route::put('/rbac/{role}', [RbacController::class, 'update'])->name('rbac.update');
-    });
+    Route::get('/rbac', [RbacController::class, 'index'])->middleware('can:rbac.view')->name('rbac.index');
+    Route::put('/rbac/{role}', [RbacController::class, 'update'])->middleware('can:rbac.update')->name('rbac.update');
 
     Route::middleware('can:tasks.view')->group(function () {
         Route::get('/tugas', [TeknisiTaskController::class, 'index'])->name('teknisi.tugas.index');

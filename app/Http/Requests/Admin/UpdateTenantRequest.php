@@ -10,7 +10,7 @@ class UpdateTenantRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('tenants.manage') ?? false;
+        return $this->user()?->can('tenants.update') ?? false;
     }
 
     public function rules(): array

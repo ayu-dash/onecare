@@ -78,7 +78,7 @@
                     :hp-digits="$hpDigits"
                 />
 
-                @can('complaints.manage')
+                @can('complaints.update')
                     @if (in_array($complaint->status->value, ['Menunggu', 'Diproses', 'Ditugaskan']))
                         @php $canAssignReject = $complaint->status->value === 'Menunggu'; @endphp
                         <div class="mt-5 grid grid-cols-1 gap-2 {{ $canAssignReject ? 'sm:grid-cols-2' : '' }}">
@@ -110,7 +110,7 @@
             </div>
         </section>
 
-        @can('complaints.manage')
+        @can('complaints.update')
         <dialog id="modal-tugaskan"
                 onclick="if (event.target === this) this.close()"
                 class="m-auto w-[calc(100%-2rem)] max-w-md overflow-visible rounded-3xl bg-white p-0 shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">
