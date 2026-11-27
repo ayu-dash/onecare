@@ -1,7 +1,7 @@
 <x-layout>
     <x-slot:title>{{ $title ?? 'Teknisi' }}</x-slot:title>
 
-    <x-page role="admin">
+    <x-page :role="auth()->user()->role">
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <x-stat-card label="Total Teknisi" :value="$stats['total']" icon="engineering" icon-class="bg-primary-50 text-primary" />
             <x-stat-card label="Tersedia" :value="$stats['tersedia']" icon="person_check" icon-class="bg-success-50 text-success-700" />

@@ -10,7 +10,7 @@ class StoreComplaintRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'admin';
+        return $this->user()?->can('complaints.create') ?? false;
     }
 
     protected function prepareForValidation(): void

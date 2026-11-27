@@ -1,9 +1,22 @@
 @php
+    $user = auth()->user();
     $links = [
         ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard', 'teknisi.dashboard']],
         ['label' => 'Tugas Saya', 'icon' => 'assignment', 'route' => 'teknisi.tugas.index', 'active' => ['teknisi.tugas.*']],
     ];
-    if (auth()->user()?->can('rbac.manage')) {
+    if ($user?->can('complaints.manage')) {
+        $links[] = ['label' => 'Kelola Keluhan', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*']];
+    }
+    if ($user?->can('tenants.manage')) {
+        $links[] = ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'active' => ['tenant.*']];
+    }
+    if ($user?->can('units.manage')) {
+        $links[] = ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'active' => ['unit.*']];
+    }
+    if ($user?->can('technicians.manage')) {
+        $links[] = ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index', 'active' => ['teknisi.*']];
+    }
+    if ($user?->can('rbac.manage')) {
         $links[] = ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'active' => ['rbac.*']];
     }
 @endphp

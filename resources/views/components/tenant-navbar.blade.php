@@ -1,12 +1,26 @@
 @php
+    $user = auth()->user();
     $links = [
         ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard', 'tenant.dashboard']],
-        ['label' => 'Keluhan Saya', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*']],
     ];
-    if (auth()->user()?->can('rbac.manage')) {
+    if ($user?->can('complaints.manage')) {
+        $links[] = ['label' => 'Kelola Keluhan', 'icon' => 'assignment', 'route' => 'keluhan.index', 'active' => ['keluhan.*']];
+    } elseif ($user?->can('complaints.view-own')) {
+        $links[] = ['label' => 'Keluhan Saya', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*']];
+    }
+    if ($user?->can('tenants.manage')) {
+        $links[] = ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'active' => ['tenant.*']];
+    }
+    if ($user?->can('units.manage')) {
+        $links[] = ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'active' => ['unit.*']];
+    }
+    if ($user?->can('technicians.manage')) {
+        $links[] = ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index', 'active' => ['teknisi.*']];
+    }
+    if ($user?->can('rbac.manage')) {
         $links[] = ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'active' => ['rbac.*']];
     }
-    $avatar = auth()->user()->avatar_url;
+    $avatar = $user?->avatar_url;
 @endphp
 
 <nav class="fixed inset-x-4 bottom-4 z-50 sm:bottom-4 sm:left-4 sm:right-auto sm:top-4 sm:w-16">

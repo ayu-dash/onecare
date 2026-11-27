@@ -18,7 +18,8 @@ class TaskController extends Controller
 
     public function index(Request $request): View
     {
-        $technician = $request->user()->technician()->firstOrFail();
+        $technician = $request->user()->technician()->first();
+        abort_unless($technician, 403, 'Akun Anda tidak memiliki profil teknisi.');
 
         $base = Complaint::query()->where('technician_id', $technician->id);
 
@@ -55,7 +56,8 @@ class TaskController extends Controller
 
     public function show(Request $request, Complaint $complaint): View
     {
-        $technician = $request->user()->technician()->firstOrFail();
+        $technician = $request->user()->technician()->first();
+        abort_unless($technician, 403, 'Akun Anda tidak memiliki profil teknisi.');
         abort_unless($complaint->technician_id === $technician->id, 403);
 
         $complaint->load(['tenant.user', 'unit', 'photos', 'histories.actor']);
@@ -68,7 +70,8 @@ class TaskController extends Controller
 
     public function updateStatus(UpdateTaskStatusRequest $request, Complaint $complaint): RedirectResponse
     {
-        $technician = $request->user()->technician()->firstOrFail();
+        $technician = $request->user()->technician()->first();
+        abort_unless($technician, 403, 'Akun Anda tidak memiliki profil teknisi.');
         abort_unless($complaint->technician_id === $technician->id, 403);
 
         try {

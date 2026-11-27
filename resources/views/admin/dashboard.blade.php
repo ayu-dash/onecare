@@ -1,7 +1,7 @@
 <x-layout>
     <x-slot:title>{{ $title ?? 'Dashboard' }}</x-slot:title>
 
-    <x-page role="admin">
+    <x-page :role="auth()->user()->role">
 
         {{-- bento grid --}}
         <section class="grid gap-4 grid-cols-2 lg:grid-cols-4">

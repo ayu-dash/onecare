@@ -10,7 +10,7 @@ class UpdateComplaintRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'tenant';
+        return $this->user()?->can('complaints.view-own') ?? false;
     }
 
     protected function prepareForValidation(): void

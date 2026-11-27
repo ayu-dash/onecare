@@ -1,7 +1,7 @@
 <x-layout>
     <x-slot:title>{{ $title ?? 'Detail Tenant' }}</x-slot:title>
 
-    <x-page role="admin">
+    <x-page :role="auth()->user()->role">
         @php
             $nama = $tenant->user?->name ?? '-';
             $email = $tenant->user?->email ?? '-';

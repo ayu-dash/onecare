@@ -10,7 +10,7 @@ class UpdateTaskStatusRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->role === 'teknisi';
+        return $this->user()?->can('tasks.update-status') ?? false;
     }
 
     public function rules(): array
