@@ -68,7 +68,7 @@ Route::get('/teknisi/dashboard', function () {
 })->name('teknisi.dashboard');
 
 Route::get('/teknisi/tugas', function () {
-    return view('placeholder', ['title' => 'Tugas Saya']);
+    return view('teknisi.tugas', ['title' => 'Tugas Saya']);
 })->name('teknisi.tugas.index');
 
 Route::post('/logout', function () {
