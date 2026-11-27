@@ -31,10 +31,17 @@ class UnitController extends Controller
             'perbaikan' => Unit::where('status', UnitStatus::DalamPerbaikan->value)->count(),
         ];
 
+        $lantaiOptions = Unit::query()
+            ->select('lantai')
+            ->distinct()
+            ->orderBy('lantai')
+            ->pluck('lantai');
+
         return view('admin.unit', [
             'title' => 'Unit',
             'units' => $units,
             'stats' => $stats,
+            'lantaiOptions' => $lantaiOptions,
         ]);
     }
 

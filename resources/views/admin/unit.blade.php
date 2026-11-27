@@ -25,12 +25,15 @@
                         <div class="relative w-full sm:w-auto sm:flex-1 lg:flex-none lg:w-44">
                             <select name="lantai" class="select-filter">
                                 <option value="">Semua Lantai</option>
-                                <option value="ground" @selected(request('lantai') === 'ground')>Ground</option>
-                                <option value="lt-3" @selected(request('lantai') === 'lt-3')>Lt. 3</option>
-                                <option value="lt-5" @selected(request('lantai') === 'lt-5')>Lt. 5</option>
-                                <option value="lt-8" @selected(request('lantai') === 'lt-8')>Lt. 8</option>
-                                <option value="lt-12" @selected(request('lantai') === 'lt-12')>Lt. 12</option>
-                                <option value="lt-15" @selected(request('lantai') === 'lt-15')>Lt. 15</option>
+                                @foreach ($lantaiOptions as $lantai)
+                                    @php
+                                        $value = (string) $lantai;
+                                        $label = (int) $lantai === 0 ? 'Ground' : 'Lt. ' . $lantai;
+                                        $selected = (string) request('lantai') === $value
+                                            || request('lantai') === ((int) $lantai === 0 ? 'ground' : 'lt-' . $lantai);
+                                    @endphp
+                                    <option value="{{ $value }}" @selected($selected)>{{ $label }}</option>
+                                @endforeach
                             </select>
                             <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
