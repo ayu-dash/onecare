@@ -13,11 +13,13 @@ class ComplaintService
 {
     public function assign(Complaint $complaint, int $technicianId, string $prioritas, ?User $actor = null): Complaint
     {
-        if (in_array($complaint->status, [ComplaintStatus::Diproses, ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan, ComplaintStatus::Dibatalkan], true)) {
-            abort(422, 'Keluhan yang sedang diproses atau sudah ditutup tidak dapat ditugaskan.');
-        }
-
         return DB::transaction(function () use ($complaint, $technicianId, $prioritas, $actor) {
+            $complaint = Complaint::whereKey($complaint->id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($complaint->status, [ComplaintStatus::Diproses, ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan, ComplaintStatus::Dibatalkan], true)) {
+                abort(422, 'Keluhan yang sedang diproses atau sudah ditutup tidak dapat ditugaskan.');
+            }
+
             $priority = $this->mapPriority($prioritas);
 
             $complaint->update([
@@ -59,11 +61,13 @@ class ComplaintService
 
     public function reject(Complaint $complaint, ?string $alasan = null, ?User $actor = null): Complaint
     {
-        if (in_array($complaint->status, [ComplaintStatus::Diproses, ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan, ComplaintStatus::Dibatalkan], true)) {
-            abort(422, 'Keluhan yang sedang diproses atau sudah ditutup tidak dapat ditolak.');
-        }
-
         return DB::transaction(function () use ($complaint, $alasan, $actor) {
+            $complaint = Complaint::whereKey($complaint->id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($complaint->status, [ComplaintStatus::Diproses, ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan, ComplaintStatus::Dibatalkan], true)) {
+                abort(422, 'Keluhan yang sedang diproses atau sudah ditutup tidak dapat ditolak.');
+            }
+
             $complaint->update([
                 'status' => ComplaintStatus::Ditolak,
             ]);
@@ -92,11 +96,13 @@ class ComplaintService
 
     public function cancel(Complaint $complaint, ?string $alasan = null, ?User $actor = null): Complaint
     {
-        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Dibatalkan], true)) {
-            abort(422, 'Keluhan ini sudah ditutup.');
-        }
-
         return DB::transaction(function () use ($complaint, $alasan, $actor) {
+            $complaint = Complaint::whereKey($complaint->id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Dibatalkan], true)) {
+                abort(422, 'Keluhan ini sudah ditutup.');
+            }
+
             $complaint->update([
                 'status' => ComplaintStatus::Dibatalkan,
             ]);

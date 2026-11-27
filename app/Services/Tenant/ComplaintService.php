@@ -53,6 +53,12 @@ class ComplaintService
     public function update(Complaint $complaint, array $data, array $photos = []): Complaint
     {
         return DB::transaction(function () use ($complaint, $data, $photos) {
+            $complaint = Complaint::whereKey($complaint->id)->lockForUpdate()->firstOrFail();
+
+            if ($complaint->status !== ComplaintStatus::Menunggu) {
+                abort(422, 'Hanya keluhan berstatus Menunggu yang dapat diubah.');
+            }
+
             $complaint->update([
                 'judul' => $data['judul'],
                 'deskripsi' => $data['deskripsi'],
@@ -68,11 +74,13 @@ class ComplaintService
 
     public function cancel(Complaint $complaint): Complaint
     {
-        if (in_array($complaint->status, [ComplaintStatus::Selesai, ComplaintStatus::Ditolak, ComplaintStatus::Dibatalkan], true)) {
-            abort(422, 'Keluhan ini sudah ditutup.');
-        }
-
         return DB::transaction(function () use ($complaint) {
+            $complaint = Complaint::whereKey($complaint->id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($complaint->status, [ComplaintStatus::Selesai, ComplaintStatus::Ditolak, ComplaintStatus::Dibatalkan], true)) {
+                abort(422, 'Keluhan ini sudah ditutup.');
+            }
+
             $complaint->update(['status' => ComplaintStatus::Dibatalkan]);
 
             $complaint->histories()->create([
@@ -96,7 +104,15 @@ class ComplaintService
 
     public function delete(Complaint $complaint): void
     {
-        $complaint->delete();
+        DB::transaction(function () use ($complaint): void {
+            $complaint = Complaint::whereKey($complaint->id)->lockForUpdate()->firstOrFail();
+
+            if ($complaint->status !== ComplaintStatus::Menunggu) {
+                abort(422, 'Hanya keluhan berstatus Menunggu yang dapat dihapus.');
+            }
+
+            $complaint->delete();
+        });
     }
 
     /**
