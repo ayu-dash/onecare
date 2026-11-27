@@ -59,7 +59,10 @@ class RbacSeeder extends Seeder
             unset($r['permissions']);
             $role = Role::updateOrCreate(['slug' => $r['slug']], $r);
             $permissionIds = Permission::whereIn('slug', $permissionSlugs)->pluck('id');
-            $role->permissions()->sync($permissionIds);
+
+            if ($role->wasRecentlyCreated || $role->permissions()->count() === 0) {
+                $role->permissions()->sync($permissionIds);
+            }
         }
     }
 }
