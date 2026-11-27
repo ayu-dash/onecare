@@ -1,8 +1,15 @@
 <?php
 
+use App\Http\Controllers\Admin\ComplaintController as AdminComplaintController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\TechnicianController as AdminTechnicianController;
+use App\Http\Controllers\Admin\TenantController as AdminTenantController;
+use App\Http\Controllers\Admin\UnitController as AdminUnitController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Models\Complaint;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -16,26 +23,25 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->name('logout');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/', function () {
+    Route::get('/', function (Request $request) {
         $role = Auth::user()->role ?? null;
 
         return match ($role) {
-            'admin' => view('admin.dashboard', ['title' => 'Dashboard']),
+            'admin' => app(AdminDashboardController::class)->index(),
             'teknisi' => view('teknisi.dashboard', ['title' => 'Dashboard']),
             'tenant' => view('tenant.dashboard', ['title' => 'Dashboard']),
             default => abort(403),
         };
     })->name('dashboard');
 
-    // Alias nama route agar referensi lama tetap bekerja
     Route::get('/__dashboard/teknisi', fn () => redirect()->route('dashboard'))->name('teknisi.dashboard');
     Route::get('/__dashboard/tenant', fn () => redirect()->route('dashboard'))->name('tenant.dashboard');
 
-    Route::get('/keluhan', function () {
+    Route::get('/keluhan', function (Request $request) {
         $role = Auth::user()->role ?? null;
 
         return match ($role) {
-            'admin' => view('admin.keluhan', ['title' => 'Keluhan']),
+            'admin' => app(AdminComplaintController::class)->index($request),
             'tenant' => view('tenant.keluhan', ['title' => 'Keluhan Saya']),
             default => abort(403),
         };
@@ -43,12 +49,12 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/__keluhan/tenant', fn () => redirect()->route('keluhan.index'))->name('tenant.keluhan.index');
 
-    Route::get('/keluhan/{id}', function ($id) {
+    Route::get('/keluhan/{complaint}', function (Request $request, string $complaint) {
         $role = Auth::user()->role ?? null;
 
         return match ($role) {
-            'admin' => view('admin.keluhan-detail', ['title' => 'Detail Keluhan', 'id' => $id]),
-            'tenant' => view('tenant.keluhan-detail', ['title' => 'Detail Keluhan', 'id' => $id]),
+            'admin' => app(AdminComplaintController::class)->show(Complaint::withTrashed()->findOrFail($complaint)),
+            'tenant' => view('tenant.keluhan-detail', ['title' => 'Detail Keluhan', 'id' => $complaint]),
             default => abort(403),
         };
     })->name('keluhan.show');
@@ -56,10 +62,25 @@ Route::middleware('auth')->group(function () {
     Route::get('/__keluhan/tenant/{id}', fn ($id) => redirect()->route('keluhan.show', $id))->name('tenant.keluhan.show');
 
     Route::middleware('role:admin')->group(function () {
-        Route::get('/tenant', fn () => view('admin.tenant', ['title' => 'Tenant']))->name('tenant.index');
-        Route::get('/tenant/{id}', fn ($id) => view('admin.tenant-detail', ['title' => 'Detail Tenant', 'id' => $id]))->name('tenant.show');
-        Route::get('/unit', fn () => view('admin.unit', ['title' => 'Unit']))->name('unit.index');
-        Route::get('/teknisi', fn () => view('admin.teknisi', ['title' => 'Teknisi']))->name('teknisi.index');
+        Route::delete('/keluhan/{complaint}', [AdminComplaintController::class, 'destroy'])->name('keluhan.destroy');
+        Route::post('/keluhan/{complaint}/assign', [AdminComplaintController::class, 'assign'])->name('keluhan.assign');
+        Route::post('/keluhan/{complaint}/reject', [AdminComplaintController::class, 'reject'])->name('keluhan.reject');
+
+        Route::get('/tenant', [AdminTenantController::class, 'index'])->name('tenant.index');
+        Route::post('/tenant', [AdminTenantController::class, 'store'])->name('tenant.store');
+        Route::get('/tenant/{tenant}', [AdminTenantController::class, 'show'])->name('tenant.show');
+        Route::put('/tenant/{tenant}', [AdminTenantController::class, 'update'])->name('tenant.update');
+        Route::delete('/tenant/{tenant}', [AdminTenantController::class, 'destroy'])->name('tenant.destroy');
+
+        Route::get('/unit', [AdminUnitController::class, 'index'])->name('unit.index');
+        Route::post('/unit', [AdminUnitController::class, 'store'])->name('unit.store');
+        Route::put('/unit/{unit}', [AdminUnitController::class, 'update'])->name('unit.update');
+        Route::delete('/unit/{unit}', [AdminUnitController::class, 'destroy'])->name('unit.destroy');
+
+        Route::get('/teknisi', [AdminTechnicianController::class, 'index'])->name('teknisi.index');
+        Route::post('/teknisi', [AdminTechnicianController::class, 'store'])->name('teknisi.store');
+        Route::put('/teknisi/{technician}', [AdminTechnicianController::class, 'update'])->name('teknisi.update');
+        Route::delete('/teknisi/{technician}', [AdminTechnicianController::class, 'destroy'])->name('teknisi.destroy');
     });
 
     Route::middleware('role:teknisi')->group(function () {

@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\UnitStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreUnitRequest;
+use App\Http\Requests\Admin\UpdateUnitRequest;
+use App\Models\Unit;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class UnitController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $units = Unit::query()
+            ->with('activeTenant.user')
+            ->search($request->string('q')->toString())
+            ->filterLantai($request->string('lantai')->toString())
+            ->filterStatus($request->string('status')->toString())
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $stats = [
+            'total' => Unit::count(),
+            'tersewa' => Unit::where('status', UnitStatus::Tersewa->value)->count(),
+            'tersedia' => Unit::where('status', UnitStatus::Tersedia->value)->count(),
+            'perbaikan' => Unit::where('status', UnitStatus::DalamPerbaikan->value)->count(),
+        ];
+
+        return view('admin.unit', [
+            'title' => 'Unit',
+            'units' => $units,
+            'stats' => $stats,
+        ]);
+    }
+
+    public function store(StoreUnitRequest $request): RedirectResponse
+    {
+        Unit::create($request->validated());
+
+        return redirect()->route('unit.index')->with('success', 'Unit berhasil ditambahkan.');
+    }
+
+    public function update(UpdateUnitRequest $request, Unit $unit): RedirectResponse
+    {
+        $unit->update($request->validated());
+
+        return redirect()->route('unit.index')->with('success', 'Unit berhasil diperbarui.');
+    }
+
+    public function destroy(Unit $unit): RedirectResponse
+    {
+        $unit->delete();
+
+        return redirect()->route('unit.index')->with('success', 'Unit berhasil dihapus.');
+    }
+}
