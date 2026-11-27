@@ -38,7 +38,7 @@
             {{-- ================= KARTU PROFIL ================= --}}
             <div class="card shadow-sm lg:col-span-1">
                 <div class="flex flex-col items-center text-center">
-                    <img src="{{ $user['foto'] ?? 'https://api.dicebear.com/10.x/initials/svg?seed=' . urlencode($user['nama']) }}"
+                    <img src="{{ $user['foto'] ?? 'https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=' . urlencode($user['nama']) }}"
                          alt="{{ $user['nama'] }}"
                          class="size-24 rounded-full bg-neutral-200 object-cover">
                     <h2 class="mt-4 text-xl font-bold text-secondary">{{ $user['nama'] }}</h2>

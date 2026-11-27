@@ -82,7 +82,7 @@
                         <tr class="transition hover:bg-neutral-50 {{ $segera ? 'bg-warning-50/40' : '' }} {{ ! $isActive ? 'opacity-60' : '' }}">
                             <td class="table-td">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $t->foto ? asset('storage/' . $t->foto) : 'https://api.dicebear.com/10.x/initials/svg?seed=' . urlencode($nama) }}"
+                                    <img src="{{ $t->foto ? asset('storage/' . $t->foto) : 'https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=' . urlencode($nama) }}"
                                          alt="{{ $nama }}"
                                          class="size-10 shrink-0 rounded-full bg-neutral-200 object-cover">
                                     <div class="min-w-0">

@@ -13,7 +13,7 @@
 
     <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-neutral-50 p-3">
         <div class="flex items-center gap-3">
-            <img src="https://api.dicebear.com/10.x/initials/svg?seed={{ urlencode($tenant) }}"
+            <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ urlencode($tenant) }}"
                  alt="{{ $tenant }}"
                  class="size-12 rounded-full bg-neutral-200 object-cover">
             <div>

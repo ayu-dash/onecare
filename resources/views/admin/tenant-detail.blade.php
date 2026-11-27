@@ -21,7 +21,7 @@
                 </div>
 
                 <div class="mt-5 flex flex-wrap items-center gap-4">
-                    <img src="{{ $tenant->foto ? asset('storage/' . $tenant->foto) : 'https://api.dicebear.com/10.x/initials/svg?seed=' . urlencode($nama) }}"
+                    <img src="{{ $tenant->foto ? asset('storage/' . $tenant->foto) : 'https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=' . urlencode($nama) }}"
                          alt="{{ $nama }}"
                          class="size-20 rounded-full bg-neutral-200 object-cover">
                     <div class="min-w-0 flex-1">

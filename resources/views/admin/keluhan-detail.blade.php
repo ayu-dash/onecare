@@ -164,7 +164,7 @@
                                 <input type="radio" name="technician_id" value="{{ $tech->id }}" class="sr-only" required @checked($complaint->technician_id === $tech->id)>
 
                                 <div class="relative shrink-0">
-                                    <img src="{{ $tech->foto ? asset('storage/' . $tech->foto) : 'https://api.dicebear.com/10.x/initials/svg?seed=' . urlencode($tech->user?->name ?? 'Teknisi') }}" alt="{{ $tech->user?->name }}" class="size-11 rounded-full bg-neutral-200 object-cover">
+                                    <img src="{{ $tech->foto ? asset('storage/' . $tech->foto) : 'https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=' . urlencode($tech->user?->name ?? 'Teknisi') }}" alt="{{ $tech->user?->name }}" class="size-11 rounded-full bg-neutral-200 object-cover">
                                     <span class="absolute -bottom-0.5 -right-0.5 size-3 rounded-full ring-2 ring-white {{ $statusDot[$techStatus] ?? 'bg-neutral-400' }}"></span>
                                 </div>
 
