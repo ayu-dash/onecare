@@ -48,7 +48,10 @@ class Unit extends Model
 
     public function activeTenant()
     {
-        return $this->hasOne(Tenant::class)->latestOfMany();
+        return $this->hasOne(Tenant::class)
+            ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->whereDate('tanggal_akhir_sewa', '>=', now()->toDateString())
+            ->latestOfMany();
     }
 
     public function getLantaiLabelAttribute(): string

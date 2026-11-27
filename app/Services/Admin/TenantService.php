@@ -124,6 +124,7 @@ class TenantService
         $hasActiveTenant = Tenant::query()
             ->where('unit_id', $unitId)
             ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->whereDate('tanggal_akhir_sewa', '>=', now()->toDateString())
             ->exists();
 
         $unit->update([
