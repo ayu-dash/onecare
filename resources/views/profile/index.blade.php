@@ -2,34 +2,18 @@
     <x-slot:title>{{ $title ?? 'Onecare' }}</x-slot:title>
 
     @php
-        $role = $role ?? 'admin';
-        $profiles = [
-            'admin' => [
-                'nama' => 'Admin OneCare',
-                'email' => 'admin@onecare.id',
-                'hp' => '+62 812-0000-0001',
-                'role' => 'Admin',
-                'bergabung' => '01 Jan 2024',
-                'foto' => null,
-            ],
-            'teknisi' => [
-                'nama' => 'Hendra Kurniawan',
-                'email' => 'hendra.k@onecare.id',
-                'hp' => '+62 812-3300-4401',
-                'role' => 'Teknisi',
-                'bergabung' => '15 Mar 2024',
-                'foto' => null,
-            ],
-            'tenant' => [
-                'nama' => 'Siti Rahmawati',
-                'email' => 'siti.rahma@megaindo.co.id',
-                'hp' => '+62 812-9842-1102',
-                'role' => 'Tenant',
-                'bergabung' => '01 Jun 2024',
-                'foto' => null,
-            ],
+        $authUser = auth()->user();
+        $role = $role ?? ($authUser->role ?? 'admin');
+        $profile = $authUser?->tenant ?? $authUser?->technician;
+        $foto = $profile?->foto ? asset('storage/' . $profile->foto) : null;
+        $user = [
+            'nama' => $authUser?->name ?? '-',
+            'email' => $authUser?->email ?? '-',
+            'hp' => $profile?->no_hp ?? '-',
+            'role' => ucfirst($role),
+            'bergabung' => $authUser?->created_at?->translatedFormat('d M Y') ?? '-',
+            'foto' => $foto,
         ];
-        $user = $profiles[$role] ?? $profiles['admin'];
     @endphp
 
     <x-page :role="$role">
@@ -72,7 +56,7 @@
                         <p class="text-sm text-neutral-500">Perbarui informasi akun Anda.</p>
                     </div>
 
-                    <form method="POST" action="#" enctype="multipart/form-data" class="mt-5 space-y-4">
+                    <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-5 space-y-4">
                         @csrf
                         @method('PUT')
 
@@ -120,7 +104,7 @@
                         <p class="text-sm text-neutral-500">Gunakan password yang kuat untuk menjaga keamanan akun.</p>
                     </div>
 
-                    <form method="POST" action="#" class="mt-5 space-y-4">
+                    <form method="POST" action="{{ route('profile.password') }}" class="mt-5 space-y-4">
                         @csrf
                         @method('PUT')
 

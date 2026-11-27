@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\TechnicianController as AdminTechnicianController
 use App\Http\Controllers\Admin\TenantController as AdminTenantController;
 use App\Http\Controllers\Admin\UnitController as AdminUnitController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\ProfileController;
 use App\Models\Complaint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -97,4 +98,11 @@ Route::middleware('auth')->group(function () {
             'role' => $user->role,
         ]);
     })->middleware('role:admin,teknisi,tenant')->name('profile.index');
+
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->middleware('role:admin,teknisi,tenant')
+        ->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
+        ->middleware('role:admin,teknisi,tenant')
+        ->name('profile.password');
 });
