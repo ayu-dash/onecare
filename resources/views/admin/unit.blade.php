@@ -2,6 +2,7 @@
     <x-slot:title>{{ $title ?? 'Unit' }}</x-slot:title>
 
     <x-page :role="auth()->user()->role">
+        @if($canView ?? true)
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <x-stat-card label="Total Unit" :value="$stats['total']" icon="domain" icon-class="bg-primary-50 text-primary" />
             <x-stat-card label="Tersewa" :value="$stats['tersewa']" icon="key" icon-class="bg-info-50 text-info-600" />
@@ -139,6 +140,23 @@
                 </x-data-table>
             </div>
         </section>
+
+        @else
+        <section class="card shadow-sm">
+            <div class="flex flex-col items-start gap-4 py-4">
+                <div>
+                    <h2 class="text-xl font-bold">Kelola Unit</h2>
+                    <p class="text-sm text-neutral-500">Anda memiliki akses untuk membuat unit baru.</p>
+                </div>
+                @can('units.create')
+                <button type="button" id="btn-tambah-unit"
+                        class="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90">
+                    <span class="material-symbols-outlined text-[18px]!">add_home</span> Tambah Unit
+                </button>
+                @endcan
+            </div>
+        </section>
+        @endif
 
         <dialog id="modal-unit"
                 class="m-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-3xl bg-white p-0 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">

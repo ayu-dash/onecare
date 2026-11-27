@@ -19,6 +19,18 @@ class TechnicianController extends Controller
 
     public function index(Request $request): View
     {
+        $canView = $request->user()->can('technicians.view');
+        abort_unless($canView || $request->user()->can('technicians.create'), 403);
+
+        if (! $canView) {
+            return view('admin.teknisi', [
+                'title' => 'Teknisi',
+                'technicians' => Technician::query()->whereRaw('1 = 0')->paginate(10)->withQueryString(),
+                'stats' => ['total' => 0, 'tersedia' => 0, 'bertugas' => 0, 'nonaktif' => 0],
+                'canView' => false,
+            ]);
+        }
+
         $technicians = Technician::query()
             ->with('user')
             ->withCount([
@@ -43,6 +55,7 @@ class TechnicianController extends Controller
             'title' => 'Teknisi',
             'technicians' => $technicians,
             'stats' => $stats,
+            'canView' => true,
         ]);
     }
 

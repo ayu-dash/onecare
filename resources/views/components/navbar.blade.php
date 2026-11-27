@@ -7,8 +7,11 @@
         ['label' => 'Buat Keluhan', 'icon' => 'add_circle', 'route' => 'keluhan.create', 'active' => ['keluhan.create'], 'show' => $user?->can('complaints.create') && !$user?->can('complaints.view') && !$user?->can('complaints.view-own')],
         ['label' => 'Tugas', 'icon' => 'assignment', 'route' => 'teknisi.tugas.index', 'active' => ['teknisi.tugas.*'], 'show' => $user?->can('tasks.view')],
         ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'active' => ['tenant.*'], 'show' => $user?->can('tenants.view')],
+        ['label' => 'Buat Tenant', 'icon' => 'person_add', 'route' => 'tenant.index', 'active' => ['tenant.*'], 'show' => !$user?->can('tenants.view') && $user?->can('tenants.create')],
         ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'active' => ['unit.*'], 'show' => $user?->can('units.view')],
+        ['label' => 'Buat Unit', 'icon' => 'add_home', 'route' => 'unit.index', 'active' => ['unit.*'], 'show' => !$user?->can('units.view') && $user?->can('units.create')],
         ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index', 'active' => ['teknisi.*'], 'show' => $user?->can('technicians.view')],
+        ['label' => 'Buat Teknisi', 'icon' => 'engineering', 'route' => 'teknisi.index', 'active' => ['teknisi.*'], 'show' => !$user?->can('technicians.view') && $user?->can('technicians.create')],
         ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'active' => ['rbac.*'], 'show' => $user?->can('rbac.view')],
     ], fn ($l) => $l['show']));
     $mobilePrimary = array_slice($links, 0, 4);

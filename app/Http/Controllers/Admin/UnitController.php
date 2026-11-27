@@ -15,6 +15,19 @@ class UnitController extends Controller
 {
     public function index(Request $request): View
     {
+        $canView = $request->user()->can('units.view');
+        abort_unless($canView || $request->user()->can('units.create'), 403);
+
+        if (! $canView) {
+            return view('admin.unit', [
+                'title' => 'Unit',
+                'units' => Unit::query()->whereRaw('1 = 0')->paginate(10)->withQueryString(),
+                'stats' => ['total' => 0, 'tersewa' => 0, 'tersedia' => 0, 'perbaikan' => 0],
+                'lantaiOptions' => collect(),
+                'canView' => false,
+            ]);
+        }
+
         $units = Unit::query()
             ->with('activeTenant.user')
             ->search($request->string('q')->toString())
@@ -42,6 +55,7 @@ class UnitController extends Controller
             'units' => $units,
             'stats' => $stats,
             'lantaiOptions' => $lantaiOptions,
+            'canView' => true,
         ]);
     }
 

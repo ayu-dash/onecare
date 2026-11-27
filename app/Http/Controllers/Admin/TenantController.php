@@ -18,6 +18,19 @@ class TenantController extends Controller
 
     public function index(Request $request): View
     {
+        $canView = $request->user()->can('tenants.view');
+        abort_unless($canView || $request->user()->can('tenants.create'), 403);
+
+        if (! $canView) {
+            return view('admin.tenant', [
+                'title' => 'Tenant',
+                'tenants' => Tenant::query()->whereRaw('1 = 0')->paginate(10)->withQueryString(),
+                'units' => Unit::orderBy('nama')->get(),
+                'stats' => ['total' => 0, 'aktif' => 0, 'nonaktif' => 0, 'kedaluwarsa' => 0],
+                'canView' => false,
+            ]);
+        }
+
         $tenants = Tenant::query()
             ->with(['user', 'unit'])
             ->search($request->string('q')->toString())
@@ -45,6 +58,7 @@ class TenantController extends Controller
             'tenants' => $tenants,
             'units' => Unit::orderBy('nama')->get(),
             'stats' => $stats,
+            'canView' => true,
         ]);
     }
 

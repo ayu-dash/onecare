@@ -145,20 +145,18 @@ Route::middleware('auth')->group(function () {
         Route::post('/keluhan/{complaint}/reject', [AdminComplaintController::class, 'reject'])->name('keluhan.reject');
     });
 
-    Route::middleware('can:tenants.view')->group(function () {
-        Route::get('/tenant', [AdminTenantController::class, 'index'])->name('tenant.index');
-        Route::get('/tenant/{tenant}', [AdminTenantController::class, 'show'])->name('tenant.show');
-    });
+    Route::get('/tenant', [AdminTenantController::class, 'index'])->name('tenant.index');
+    Route::get('/tenant/{tenant}', [AdminTenantController::class, 'show'])->middleware('can:tenants.view')->name('tenant.show');
     Route::post('/tenant', [AdminTenantController::class, 'store'])->middleware('can:tenants.create')->name('tenant.store');
     Route::put('/tenant/{tenant}', [AdminTenantController::class, 'update'])->middleware('can:tenants.update')->name('tenant.update');
     Route::delete('/tenant/{tenant}', [AdminTenantController::class, 'destroy'])->middleware('can:tenants.delete')->name('tenant.destroy');
 
-    Route::get('/unit', [AdminUnitController::class, 'index'])->middleware('can:units.view')->name('unit.index');
+    Route::get('/unit', [AdminUnitController::class, 'index'])->name('unit.index');
     Route::post('/unit', [AdminUnitController::class, 'store'])->middleware('can:units.create')->name('unit.store');
     Route::put('/unit/{unit}', [AdminUnitController::class, 'update'])->middleware('can:units.update')->name('unit.update');
     Route::delete('/unit/{unit}', [AdminUnitController::class, 'destroy'])->middleware('can:units.delete')->name('unit.destroy');
 
-    Route::get('/teknisi', [AdminTechnicianController::class, 'index'])->middleware('can:technicians.view')->name('teknisi.index');
+    Route::get('/teknisi', [AdminTechnicianController::class, 'index'])->name('teknisi.index');
     Route::post('/teknisi', [AdminTechnicianController::class, 'store'])->middleware('can:technicians.create')->name('teknisi.store');
     Route::put('/teknisi/{technician}', [AdminTechnicianController::class, 'update'])->middleware('can:technicians.update')->name('teknisi.update');
     Route::delete('/teknisi/{technician}', [AdminTechnicianController::class, 'destroy'])->middleware('can:technicians.delete')->name('teknisi.destroy');

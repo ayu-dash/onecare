@@ -16,12 +16,18 @@
     }
     if ($user?->can('tenants.view')) {
         $links[] = ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'active' => ['tenant.*']];
+    } elseif ($user?->can('tenants.create')) {
+        $links[] = ['label' => 'Buat Tenant', 'icon' => 'person_add', 'route' => 'tenant.index', 'active' => ['tenant.*']];
     }
     if ($user?->can('units.view')) {
         $links[] = ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'active' => ['unit.*']];
+    } elseif ($user?->can('units.create')) {
+        $links[] = ['label' => 'Buat Unit', 'icon' => 'add_home', 'route' => 'unit.index', 'active' => ['unit.*']];
     }
     if ($user?->can('technicians.view')) {
         $links[] = ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index', 'active' => ['teknisi.*']];
+    } elseif ($user?->can('technicians.create')) {
+        $links[] = ['label' => 'Buat Teknisi', 'icon' => 'engineering', 'route' => 'teknisi.index', 'active' => ['teknisi.*']];
     }
     if ($user?->can('rbac.view')) {
         $links[] = ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'active' => ['rbac.*']];
