@@ -41,7 +41,13 @@ Route::middleware('auth')->group(function () {
             'admin' => app(AdminDashboardController::class)->index(),
             'teknisi' => app(TeknisiDashboardController::class)->index($request),
             'tenant' => app(TenantDashboardController::class)->index($request),
-            default => abort(403),
+            default => $user->can('complaints.view') || $user->can('tenants.view') || $user->can('units.view')
+                ? app(AdminDashboardController::class)->index()
+                : ($user->can('tasks.view')
+                    ? app(TeknisiDashboardController::class)->index($request)
+                    : ($user->can('complaints.view-own')
+                        ? app(TenantDashboardController::class)->index($request)
+                        : redirect()->route('profile.index'))),
         };
     })->name('dashboard');
 

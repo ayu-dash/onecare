@@ -1,11 +1,16 @@
 @php
     $user = auth()->user();
-    $links = [
-        ...( $user?->can('dashboard.view') ? [['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard', 'teknisi.dashboard']]] : []),
-        ['label' => 'Tugas Saya', 'icon' => 'assignment', 'route' => 'teknisi.tugas.index', 'active' => ['teknisi.tugas.*']],
-    ];
+    $links = [];
+    if ($user?->can('dashboard.view')) {
+        $links[] = ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard', 'teknisi.dashboard']];
+    }
+    if ($user?->can('tasks.view')) {
+        $links[] = ['label' => 'Tugas Saya', 'icon' => 'assignment', 'route' => 'teknisi.tugas.index', 'active' => ['teknisi.tugas.*']];
+    }
     if ($user?->can('complaints.view')) {
         $links[] = ['label' => 'Kelola Keluhan', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*']];
+    } elseif ($user?->can('complaints.view-own')) {
+        $links[] = ['label' => 'Keluhan Saya', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*']];
     }
     if ($user?->can('tenants.view')) {
         $links[] = ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'active' => ['tenant.*']];
@@ -20,7 +25,6 @@
         $links[] = ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'active' => ['rbac.*']];
     }
 @endphp
-
 <nav class="fixed inset-x-4 bottom-4 z-50 sm:bottom-4 sm:left-4 sm:right-auto sm:top-4 sm:w-16">
     {{-- Mobile bar --}}
     <div class="rounded-full bg-white px-4 py-3 shadow-lg sm:hidden">

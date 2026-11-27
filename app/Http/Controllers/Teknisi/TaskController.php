@@ -19,7 +19,15 @@ class TaskController extends Controller
     public function index(Request $request): View
     {
         $technician = $request->user()->technician()->first();
-        abort_unless($technician, 403, 'Akun Anda tidak memiliki profil teknisi.');
+
+        if (! $technician) {
+            return view('teknisi.tugas', [
+                'title' => 'Tugas Saya',
+                'tasks' => Complaint::query()->whereRaw('1 = 0')->paginate(10)->withQueryString(),
+                'stats' => ['total' => 0, 'menunggu' => 0, 'diproses' => 0, 'selesai' => 0],
+                'hasTechnicianProfile' => false,
+            ]);
+        }
 
         $base = Complaint::query()->where('technician_id', $technician->id);
 
@@ -51,6 +59,7 @@ class TaskController extends Controller
             'title' => 'Tugas Saya',
             'tasks' => $tasks,
             'stats' => $stats,
+            'hasTechnicianProfile' => true,
         ]);
     }
 

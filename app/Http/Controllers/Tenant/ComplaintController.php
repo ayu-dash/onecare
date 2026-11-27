@@ -19,7 +19,16 @@ class ComplaintController extends Controller
 
     public function index(Request $request): View
     {
-        $tenant = $request->user()->tenant()->firstOrFail();
+        $tenant = $request->user()->tenant()->first();
+
+        if (! $tenant) {
+            return view('tenant.keluhan', [
+                'title' => 'Keluhan Saya',
+                'complaints' => Complaint::query()->whereRaw('1 = 0')->paginate(10)->withQueryString(),
+                'stats' => ['total' => 0, 'menunggu' => 0, 'diproses' => 0, 'selesai' => 0],
+                'hasTenantProfile' => false,
+            ]);
+        }
 
         $complaints = Complaint::query()
             ->where('tenant_id', $tenant->id)
@@ -41,12 +50,14 @@ class ComplaintController extends Controller
             'title' => 'Keluhan Saya',
             'complaints' => $complaints,
             'stats' => $stats,
+            'hasTenantProfile' => true,
         ]);
     }
 
     public function show(Request $request, Complaint $complaint): View
     {
-        $tenant = $request->user()->tenant()->firstOrFail();
+        $tenant = $request->user()->tenant()->first();
+        abort_unless($tenant, 403, 'Akun Anda tidak memiliki profil tenant.');
         abort_unless($complaint->tenant_id === $tenant->id, 403);
 
         $complaint->load(['unit', 'photos', 'histories.actor', 'technician.user']);
@@ -73,7 +84,8 @@ class ComplaintController extends Controller
 
     public function update(UpdateComplaintRequest $request, Complaint $complaint): RedirectResponse
     {
-        $tenant = $request->user()->tenant()->firstOrFail();
+        $tenant = $request->user()->tenant()->first();
+        abort_unless($tenant, 403, 'Akun Anda tidak memiliki profil tenant.');
         abort_unless($complaint->tenant_id === $tenant->id, 403);
 
         try {
@@ -91,7 +103,8 @@ class ComplaintController extends Controller
 
     public function cancel(Request $request, Complaint $complaint): RedirectResponse
     {
-        $tenant = $request->user()->tenant()->firstOrFail();
+        $tenant = $request->user()->tenant()->first();
+        abort_unless($tenant, 403, 'Akun Anda tidak memiliki profil tenant.');
         abort_unless($complaint->tenant_id === $tenant->id, 403);
 
         try {
@@ -105,7 +118,8 @@ class ComplaintController extends Controller
 
     public function destroy(Request $request, Complaint $complaint): RedirectResponse
     {
-        $tenant = $request->user()->tenant()->firstOrFail();
+        $tenant = $request->user()->tenant()->first();
+        abort_unless($tenant, 403, 'Akun Anda tidak memiliki profil tenant.');
         abort_unless($complaint->tenant_id === $tenant->id, 403);
 
         try {

@@ -1,12 +1,14 @@
 @php
     $user = auth()->user();
     $links = array_values(array_filter([
-        ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'show' => $user?->can('dashboard.view')],
-        ['label' => 'Keluhan', 'icon' => 'warning', 'route' => 'keluhan.index', 'show' => $user?->can('complaints.view')],
-        ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'show' => $user?->can('tenants.view')],
-        ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'show' => $user?->can('units.view')],
-        ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index', 'show' => $user?->can('technicians.view')],
-        ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'show' => $user?->can('rbac.view')],
+        ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard'], 'show' => $user?->can('dashboard.view')],
+        ['label' => 'Keluhan', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*'], 'show' => $user?->can('complaints.view')],
+        ['label' => 'Keluhan Saya', 'icon' => 'report', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*'], 'show' => !$user?->can('complaints.view') && $user?->can('complaints.view-own')],
+        ['label' => 'Tugas', 'icon' => 'assignment', 'route' => 'teknisi.tugas.index', 'active' => ['teknisi.tugas.*'], 'show' => $user?->can('tasks.view')],
+        ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'active' => ['tenant.*'], 'show' => $user?->can('tenants.view')],
+        ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'active' => ['unit.*'], 'show' => $user?->can('units.view')],
+        ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index', 'active' => ['teknisi.*'], 'show' => $user?->can('technicians.view')],
+        ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'active' => ['rbac.*'], 'show' => $user?->can('rbac.view')],
     ], fn ($l) => $l['show']));
     $mobilePrimary = array_slice($links, 0, 4);
     $mobileOverflow = array_slice($links, 4);
@@ -17,7 +19,7 @@
     <div class="rounded-full bg-white px-4 py-3 shadow-lg sm:hidden">
         <ul class="flex items-center justify-between gap-1">
             @foreach ($mobilePrimary as $link)
-                @php $active = request()->routeIs($link['route']); @endphp
+                @php $active = request()->routeIs($link['active'] ?? $link['route']); @endphp
                 <li>
                     <a href="{{ route($link['route']) }}" aria-label="{{ $link['label'] }}"
                         class="grid size-10 place-items-center rounded-full
@@ -40,7 +42,7 @@
     <div class="hidden h-full rounded-full bg-white px-0 py-5 shadow-lg sm:block">
         <ul class="flex h-full flex-col items-center gap-4">
             @foreach ($links as $link)
-                @php $active = request()->routeIs($link['route']); @endphp
+                @php $active = request()->routeIs($link['active'] ?? $link['route']); @endphp
                 <li class="{{ $link['class'] ?? '' }}">
                     <a href="{{ route($link['route']) }}" title="{{ $link['label'] }}" aria-label="{{ $link['label'] }}"
                         class="grid size-10 place-items-center rounded-full
@@ -81,7 +83,7 @@
 
         <ul class="flex flex-col gap-1">
             @foreach ($mobileOverflow as $link)
-                @php $active = request()->routeIs(Str::before($link['route'], '.') . '*'); @endphp
+                @php $active = request()->routeIs($link['active'] ?? $link['route']); @endphp
                 <li>
                     <a href="{{ route($link['route']) }}"
                         class="flex items-center gap-3 rounded-2xl px-3 py-2
@@ -95,8 +97,8 @@
             <li>
                 <a href="{{ route('profile.index') }}"
                     class="flex items-center gap-3 rounded-2xl px-3 py-2 text-secondary hover:bg-neutral-100">
-                    <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ auth()->user()->name ?? 'Guest' }}"
-                        alt="" class="size-6 rounded-full bg-neutral-100">
+                    <img src="{{ auth()->user()->avatar_url }}"
+                        alt="" class="size-6 rounded-full bg-neutral-100 object-cover">
                     <span class="text-sm font-medium">Profil</span>
                 </a>
             </li>

@@ -7,11 +7,19 @@
                 <p class="text-sm text-neutral-500">Kelola laporan kendala unit Anda</p>
                 <h1 class="text-2xl font-semibold leading-tight text-secondary">Keluhan Saya</h1>
             </div>
+            @if($hasTenantProfile ?? true)
             <button type="button" onclick="document.getElementById('modal-buat-keluhan').showModal()"
                     class="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90">
                 <span class="material-symbols-outlined text-[18px]!">add</span> Buat Keluhan
             </button>
+            @endif
         </header>
+
+        @if(!($hasTenantProfile ?? true))
+            <div class="rounded-2xl bg-warning-50 px-4 py-3 text-sm text-warning-700 ring-1 ring-warning-200">
+                Akun Anda belum memiliki profil tenant. Fitur keluhan memerlukan profil tenant yang aktif.
+            </div>
+        @endif
 
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <x-stat-card label="Total Keluhan" :value="$stats['total']" icon="assignment" icon-class="bg-primary-50 text-primary" />

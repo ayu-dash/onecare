@@ -2,6 +2,12 @@
     <x-slot:title>{{ $title ?? 'Tugas Saya' }}</x-slot:title>
 
     <x-page role="teknisi">
+        @if(!($hasTechnicianProfile ?? true))
+            <div class="rounded-2xl bg-warning-50 px-4 py-3 text-sm text-warning-700 ring-1 ring-warning-200">
+                Akun Anda belum memiliki profil teknisi. Fitur tugas memerlukan profil teknisi.
+            </div>
+        @endif
+
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <x-stat-card label="Total Tugas" :value="$stats['total']" icon="assignment" icon-class="bg-primary-50 text-primary" />
             <x-stat-card label="Menunggu" :value="$stats['menunggu']" icon="hourglass_top" icon-class="bg-warning-100 text-warning-600" />
