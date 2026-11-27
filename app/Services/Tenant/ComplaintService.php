@@ -55,6 +55,26 @@ class ComplaintService
         });
     }
 
+    public function cancel(Complaint $complaint): Complaint
+    {
+        if (in_array($complaint->status, [ComplaintStatus::Selesai, ComplaintStatus::Ditolak, ComplaintStatus::Dibatalkan], true)) {
+            abort(422, 'Keluhan ini sudah ditutup.');
+        }
+
+        return DB::transaction(function () use ($complaint) {
+            $complaint->update(['status' => ComplaintStatus::Dibatalkan]);
+
+            $complaint->histories()->create([
+                'actor_id' => $complaint->tenant?->user_id,
+                'status' => ComplaintStatus::Dibatalkan->value,
+                'judul' => 'Keluhan dibatalkan',
+                'keterangan' => 'Keluhan dibatalkan oleh tenant.',
+            ]);
+
+            return $complaint->fresh(['histories']);
+        });
+    }
+
     public function delete(Complaint $complaint): void
     {
         $complaint->delete();

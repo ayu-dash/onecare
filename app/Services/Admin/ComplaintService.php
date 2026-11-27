@@ -12,7 +12,7 @@ class ComplaintService
 {
     public function assign(Complaint $complaint, int $technicianId, string $prioritas, ?User $actor = null): Complaint
     {
-        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan], true)) {
+        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan, ComplaintStatus::Dibatalkan], true)) {
             abort(422, 'Keluhan ini sudah ditugaskan atau sudah ditutup.');
         }
 
@@ -38,8 +38,8 @@ class ComplaintService
 
     public function reject(Complaint $complaint, ?string $alasan = null, ?User $actor = null): Complaint
     {
-        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan], true)) {
-            abort(422, 'Keluhan yang sudah ditugaskan, ditolak, atau selesai tidak dapat ditolak.');
+        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan, ComplaintStatus::Dibatalkan], true)) {
+            abort(422, 'Keluhan yang sudah ditugaskan, ditolak, dibatalkan, atau selesai tidak dapat ditolak.');
         }
 
         return DB::transaction(function () use ($complaint, $alasan, $actor) {
@@ -52,6 +52,28 @@ class ComplaintService
                 'status' => ComplaintStatus::Ditolak->value,
                 'judul' => 'Laporan ditolak',
                 'keterangan' => $alasan ?: 'Laporan ditolak oleh admin.',
+            ]);
+
+            return $complaint->fresh(['histories']);
+        });
+    }
+
+    public function cancel(Complaint $complaint, ?string $alasan = null, ?User $actor = null): Complaint
+    {
+        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Dibatalkan], true)) {
+            abort(422, 'Keluhan ini sudah ditutup.');
+        }
+
+        return DB::transaction(function () use ($complaint, $alasan, $actor) {
+            $complaint->update([
+                'status' => ComplaintStatus::Dibatalkan,
+            ]);
+
+            $complaint->histories()->create([
+                'actor_id' => $actor?->id,
+                'status' => ComplaintStatus::Dibatalkan->value,
+                'judul' => 'Keluhan dibatalkan',
+                'keterangan' => $alasan ?: 'Keluhan dibatalkan oleh admin.',
             ]);
 
             return $complaint->fresh(['histories']);

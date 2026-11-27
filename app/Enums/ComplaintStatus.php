@@ -9,6 +9,7 @@ enum ComplaintStatus: string
     case Ditugaskan = 'Ditugaskan';
     case Selesai = 'Selesai';
     case Ditolak = 'Ditolak';
+    case Dibatalkan = 'Dibatalkan';
 
     public static function values(): array
     {

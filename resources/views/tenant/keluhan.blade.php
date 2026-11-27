@@ -41,6 +41,8 @@
                             <option value="menunggu" @selected(request('status') === 'menunggu')>Menunggu</option>
                             <option value="diproses" @selected(request('status') === 'diproses')>Diproses</option>
                             <option value="selesai" @selected(request('status') === 'selesai')>Selesai</option>
+                            <option value="ditolak" @selected(request('status') === 'ditolak')>Ditolak</option>
+                            <option value="dibatalkan" @selected(request('status') === 'dibatalkan')>Dibatalkan</option>
                         </select>
                         <span class="material-symbols-outlined select-chevron">expand_more</span>
                     </div>
@@ -71,6 +73,7 @@
                 @forelse ($complaints as $k)
                     @php
                         $canEdit = $k->status === \App\Enums\ComplaintStatus::Menunggu;
+                        $canCancel = ! in_array($k->status, [\App\Enums\ComplaintStatus::Selesai, \App\Enums\ComplaintStatus::Ditolak, \App\Enums\ComplaintStatus::Dibatalkan]);
                         $payload = [
                             'kode' => $k->kode,
                             'judul' => $k->judul,
@@ -103,6 +106,16 @@
                                             class="grid size-8 place-items-center rounded-full text-primary transition hover:bg-primary-50" aria-label="Ubah">
                                         <span class="material-symbols-outlined text-[18px]!">edit</span>
                                     </button>
+                                @endif
+                                @if ($canCancel)
+                                    <form method="POST" action="{{ route('keluhan.cancel', $k) }}" class="inline" onsubmit="return confirm('Batalkan keluhan ini?')">
+                                        @csrf
+                                        <button type="submit" class="grid size-8 place-items-center rounded-full text-warning-600 transition hover:bg-warning-50" aria-label="Batalkan">
+                                            <span class="material-symbols-outlined text-[18px]!">cancel</span>
+                                        </button>
+                                    </form>
+                                @endif
+                                @if ($canEdit)
                                     <button type="button" data-delete-keluhan data-delete-name="{{ $k->judul }}" data-delete-url="{{ route('keluhan.destroy', $k) }}"
                                             class="grid size-8 place-items-center rounded-full text-danger-500 transition hover:bg-danger-50" aria-label="Hapus">
                                         <span class="material-symbols-outlined text-[18px]!">delete</span>

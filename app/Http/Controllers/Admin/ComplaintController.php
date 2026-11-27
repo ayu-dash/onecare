@@ -87,6 +87,21 @@ class ComplaintController extends Controller
         return redirect()->route('keluhan.show', $complaint)->with('success', 'Keluhan berhasil ditolak.');
     }
 
+    public function cancel(Request $request, Complaint $complaint): RedirectResponse
+    {
+        $data = $request->validate([
+            'alasan' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $this->complaintService->cancel(
+            $complaint,
+            $data['alasan'] ?? null,
+            $request->user(),
+        );
+
+        return redirect()->route('keluhan.show', $complaint)->with('success', 'Keluhan berhasil dibatalkan.');
+    }
+
     public function destroy(Complaint $complaint): RedirectResponse
     {
         $this->complaintService->delete($complaint);

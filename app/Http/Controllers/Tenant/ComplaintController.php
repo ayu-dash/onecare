@@ -85,6 +85,16 @@ class ComplaintController extends Controller
         return redirect()->route('keluhan.index')->with('success', 'Keluhan berhasil diperbarui.');
     }
 
+    public function cancel(Request $request, Complaint $complaint): RedirectResponse
+    {
+        $tenant = $request->user()->tenant()->firstOrFail();
+        abort_unless($complaint->tenant_id === $tenant->id, 403);
+
+        $this->complaintService->cancel($complaint);
+
+        return redirect()->back()->with('success', 'Keluhan berhasil dibatalkan.');
+    }
+
     public function destroy(Request $request, Complaint $complaint): RedirectResponse
     {
         $tenant = $request->user()->tenant()->firstOrFail();

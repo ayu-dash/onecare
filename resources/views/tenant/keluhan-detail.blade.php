@@ -45,6 +45,17 @@
                 @if (count($fotos))
                     <x-detail.foto-bukti :fotos="$fotos" class="mt-5" />
                 @endif
+
+                @if (! in_array($complaint->status->value, ['Selesai', 'Ditolak', 'Dibatalkan']))
+                    <div class="mt-5 border-t border-neutral-100 pt-4">
+                        <form method="POST" action="{{ route('keluhan.cancel', $complaint) }}" onsubmit="return confirm('Batalkan keluhan ini?')">
+                            @csrf
+                            <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-neutral-100 px-5 text-sm font-semibold text-secondary transition hover:bg-neutral-200">
+                                <span class="material-symbols-outlined text-[18px]!">cancel</span> Batalkan Keluhan
+                            </button>
+                        </form>
+                    </div>
+                @endif
             </div>
 
             <x-detail.riwayat :items="$riwayat" title="Riwayat Status" subtitle="Perkembangan penanganan keluhan Anda" :show-count="true" />

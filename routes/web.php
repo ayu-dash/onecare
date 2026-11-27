@@ -79,6 +79,16 @@ Route::middleware('auth')->group(function () {
         };
     })->name('keluhan.destroy');
 
+    Route::post('/keluhan/{complaint}/cancel', function (Request $request, string $complaint) {
+        $role = Auth::user()->role ?? null;
+
+        return match ($role) {
+            'admin' => app(AdminComplaintController::class)->cancel($request, Complaint::findOrFail($complaint)),
+            'tenant' => app(TenantComplaintController::class)->cancel($request, Complaint::findOrFail($complaint)),
+            default => abort(403),
+        };
+    })->name('keluhan.cancel');
+
     Route::middleware('role:admin')->group(function () {
         Route::post('/keluhan/{complaint}/assign', [AdminComplaintController::class, 'assign'])->name('keluhan.assign');
         Route::post('/keluhan/{complaint}/reject', [AdminComplaintController::class, 'reject'])->name('keluhan.reject');

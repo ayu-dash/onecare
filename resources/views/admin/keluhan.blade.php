@@ -42,6 +42,8 @@
                             <option value="menunggu" @selected($active === 'menunggu')>Menunggu</option>
                             <option value="diproses" @selected($active === 'diproses')>Diproses</option>
                             <option value="selesai" @selected($active === 'selesai')>Selesai</option>
+                            <option value="ditolak" @selected($active === 'ditolak')>Ditolak</option>
+                            <option value="dibatalkan" @selected($active === 'dibatalkan')>Dibatalkan</option>
                         </select>
                         <span class="material-symbols-outlined select-chevron">expand_more</span>
                     </div>

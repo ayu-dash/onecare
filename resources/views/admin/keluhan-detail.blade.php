@@ -78,17 +78,26 @@
                     :hp-digits="$hpDigits"
                 />
 
-                @if (in_array($complaint->status->value, ['Menunggu', 'Diproses']))
-                    <div class="mt-5 grid grid-cols-2 gap-2 sm:flex sm:items-center">
-                        <form method="POST" action="{{ route('keluhan.reject', $complaint) }}" class="sm:flex-1" onsubmit="return confirm('Tolak laporan keluhan ini?')">
+                @if (in_array($complaint->status->value, ['Menunggu', 'Diproses', 'Ditugaskan']))
+                    @php $canAssignReject = in_array($complaint->status->value, ['Menunggu', 'Diproses']); @endphp
+                    <div class="mt-5 grid grid-cols-1 gap-2 {{ $canAssignReject ? 'sm:grid-cols-3' : '' }}">
+                        <form method="POST" action="{{ route('keluhan.cancel', $complaint) }}" onsubmit="return confirm('Batalkan keluhan ini?')">
                             @csrf
-                            <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-100">
-                                <span class="material-symbols-outlined text-[18px]!">close</span> Tolak Laporan
+                            <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-neutral-100 px-4 text-sm font-semibold text-secondary transition hover:bg-neutral-200">
+                                <span class="material-symbols-outlined text-[18px]!">cancel</span> Batalkan
                             </button>
                         </form>
-                        <button type="button" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:flex-1" onclick="document.getElementById('modal-tugaskan').showModal()">
-                            <span class="material-symbols-outlined text-[18px]!">engineering</span> Tugaskan Teknisi
-                        </button>
+                        @if ($canAssignReject)
+                            <form method="POST" action="{{ route('keluhan.reject', $complaint) }}" onsubmit="return confirm('Tolak laporan keluhan ini?')">
+                                @csrf
+                                <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-100">
+                                    <span class="material-symbols-outlined text-[18px]!">close</span> Tolak
+                                </button>
+                            </form>
+                            <button type="button" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90" onclick="document.getElementById('modal-tugaskan').showModal()">
+                                <span class="material-symbols-outlined text-[18px]!">engineering</span> Tugaskan
+                            </button>
+                        @endif
                     </div>
                 @endif
             </div>

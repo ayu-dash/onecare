@@ -28,6 +28,7 @@
             'tersedia' => 'bg-success-50 text-success-700',
             'aktif' => 'bg-success-50 text-success-700',
             'ditolak' => 'bg-danger-100 text-danger-600',
+            'dibatalkan' => 'bg-neutral-100 text-neutral-500',
             'nonaktif' => 'bg-neutral-100 text-neutral-500',
             'kedaluwarsa' => 'bg-danger-100 text-danger-600',
             'bertugas' => 'bg-warning-100 text-warning-700',

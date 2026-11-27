@@ -93,6 +93,7 @@ class Complaint extends Model
             'ditugaskan' => ComplaintStatus::Ditugaskan->value,
             'selesai' => ComplaintStatus::Selesai->value,
             'ditolak' => ComplaintStatus::Ditolak->value,
+            'dibatalkan' => ComplaintStatus::Dibatalkan->value,
         ];
 
         return $query->where('status', $map[mb_strtolower($status)] ?? $status);
