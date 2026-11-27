@@ -1,29 +1,12 @@
 <x-layout>
-    <x-slot:title>{{ $title ?? 'Onecare' }}</x-slot:title>
+    <x-slot:title>{{ $title ?? 'Unit' }}</x-slot:title>
 
-    {{-- main container --}}
     <x-page role="admin">
-
-        {{-- bento grid --}}
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <x-stat-card label="Total Unit" value="128" icon="domain" icon-class="bg-primary-50 text-primary" />
-            <x-stat-card label="Tersewa" value="86" icon="key" icon-class="bg-info-50 text-info-600" />
-            <x-stat-card label="Tersedia" value="37" icon="door_open" icon-class="bg-success-50 text-success-700" />
-            <x-stat-card label="Dalam Perbaikan" value="5" icon="construction" icon-class="bg-warning-100 text-warning-600" />
-
-            {{-- ================= KELOLA UNIT ================= --}}
-            @php
-                $units = [
-                    ['id' => 1, 'kode' => 'A-0310', 'nama' => 'Tower A - 0310', 'tipe' => 'Studio',   'lantai' => 'Lt. 3',  'luas' => '28 m²', 'harga' => 'Rp 4.500.000', 'status' => 'Tersedia',         'penyewa' => null],
-                    ['id' => 2, 'kode' => 'A-1201', 'nama' => 'Tower A - 1201', 'tipe' => '2BR',      'lantai' => 'Lt. 12', 'luas' => '54 m²', 'harga' => 'Rp 8.200.000', 'status' => 'Tersewa',          'penyewa' => 'Hendro Kusumo'],
-                    ['id' => 3, 'kode' => 'B-0502', 'nama' => 'Tower B - 0502', 'tipe' => '2BR',      'lantai' => 'Lt. 5',  'luas' => '54 m²', 'harga' => 'Rp 8.000.000', 'status' => 'Tersewa',          'penyewa' => 'Siti Rahmawati'],
-                    ['id' => 4, 'kode' => 'B-0701', 'nama' => 'Tower B - 0701', 'tipe' => '1BR',      'lantai' => 'Lt. 8',  'luas' => '36 m²', 'harga' => 'Rp 5.800.000', 'status' => 'Tersewa',          'penyewa' => 'Dewi Lestari'],
-                    ['id' => 5, 'kode' => 'B-1505', 'nama' => 'Tower B - 1505', 'tipe' => '2BR',      'lantai' => 'Lt. 15', 'luas' => '56 m²', 'harga' => 'Rp 8.500.000', 'status' => 'Dalam Perbaikan',  'penyewa' => null],
-                    ['id' => 6, 'kode' => 'RK-A02', 'nama' => 'Ruko Blok A-02', 'tipe' => 'Ruko',     'lantai' => 'Ground', 'luas' => '72 m²', 'harga' => 'Rp 12.000.000','status' => 'Tersewa',          'penyewa' => 'Nadia Pratama'],
-                    ['id' => 7, 'kode' => 'RK-C08', 'nama' => 'Ruko Blok C-08', 'tipe' => 'Ruko',     'lantai' => 'Ground', 'luas' => '68 m²', 'harga' => 'Rp 11.500.000','status' => 'Tersewa',          'penyewa' => 'Budi Santoso'],
-                ];
-
-            @endphp
+            <x-stat-card label="Total Unit" :value="$stats['total']" icon="domain" icon-class="bg-primary-50 text-primary" />
+            <x-stat-card label="Tersewa" :value="$stats['tersewa']" icon="key" icon-class="bg-info-50 text-info-600" />
+            <x-stat-card label="Tersedia" :value="$stats['tersedia']" icon="door_open" icon-class="bg-success-50 text-success-700" />
+            <x-stat-card label="Dalam Perbaikan" :value="$stats['perbaikan']" icon="construction" icon-class="bg-warning-100 text-warning-600" />
 
             <div class="card shadow-sm col-span-full">
                 <div class="flex flex-wrap items-center gap-3">
@@ -62,6 +45,8 @@
                             <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
 
+                        <button type="submit" class="sr-only">Filter</button>
+
                         <button type="button" id="btn-tambah-unit"
                                 class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto">
                             <span class="material-symbols-outlined text-[18px]!">add</span> Tambah Unit
@@ -81,37 +66,38 @@
                         <th class="table-th w-px text-right">Aksi</th>
                     </x-slot:head>
 
-                    @foreach ($units as $u)
+                    @forelse ($units as $u)
                         @php
+                            $penyewa = $u->activeTenant?->user?->name;
                             $payload = [
-                                'kode' => $u['kode'],
-                                'nama' => $u['nama'],
-                                'tipe' => $u['tipe'],
-                                'lantai' => $u['lantai'],
-                                'luas' => $u['luas'],
-                                'harga' => $u['harga'],
-                                'status' => $u['status'],
-                                'update_url' => '#',
+                                'kode' => $u->kode,
+                                'nama' => $u->nama,
+                                'tipe' => $u->tipe,
+                                'lantai' => $u->lantai,
+                                'luas' => $u->luas,
+                                'harga' => $u->harga_sewa,
+                                'status' => $u->status->value,
+                                'update_url' => route('unit.update', $u),
                             ];
                         @endphp
                         <tr class="transition hover:bg-neutral-50">
                             <td class="table-td">
-                                <p class="font-mono text-xs text-neutral-500">{{ $u['kode'] }}</p>
-                                <p class="text-sm font-bold text-secondary">{{ $u['nama'] }}</p>
+                                <p class="font-mono text-xs text-neutral-500">{{ $u->kode }}</p>
+                                <p class="text-sm font-bold text-secondary">{{ $u->nama }}</p>
                             </td>
-                            <td class="table-td">{{ $u['tipe'] }}</td>
-                            <td class="table-td">{{ $u['lantai'] }}</td>
-                            <td class="table-td">{{ $u['luas'] }}</td>
-                            <td class="table-td whitespace-nowrap">{{ $u['harga'] }}</td>
+                            <td class="table-td">{{ $u->tipe }}</td>
+                            <td class="table-td">{{ $u->lantai }}</td>
+                            <td class="table-td">{{ $u->luas }}</td>
+                            <td class="table-td whitespace-nowrap">Rp {{ number_format($u->harga_sewa, 0, ',', '.') }}</td>
                             <td class="table-td">
-                                @if ($u['penyewa'])
-                                    {{ $u['penyewa'] }}
+                                @if ($penyewa)
+                                    {{ $penyewa }}
                                 @else
                                     <span class="italic text-neutral-400">Belum ada</span>
                                 @endif
                             </td>
                             <td class="table-td whitespace-nowrap">
-                                <x-badge type="unit" :value="$u['status']" />
+                                <x-badge type="unit" :value="$u->status->value" />
                             </td>
                             <td class="table-td">
                                 <div class="flex items-center justify-end gap-1">
@@ -121,130 +107,121 @@
                                     </button>
                                     <button type="button"
                                             data-delete-unit
-                                            data-delete-name="{{ $u['nama'] }}"
-                                            data-delete-url="#"
+                                            data-delete-name="{{ $u->nama }}"
+                                            data-delete-url="{{ route('unit.destroy', $u) }}"
                                             class="btn-icon text-danger-500 hover:bg-danger-50" aria-label="Hapus">
                                         <span class="material-symbols-outlined text-[18px]!">delete</span>
                                     </button>
                                 </div>
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="8" class="table-td text-center text-neutral-400">Belum ada data unit.</td>
+                        </tr>
+                    @endforelse
 
                     <x-slot:footer>
-                        <x-pagination from="1" to="7" total="128" label="unit">
-                            <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
-                                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
-                            </button>
-                            <a href="#" class="grid size-9 place-items-center rounded-full bg-secondary text-sm font-semibold text-white" aria-current="page">1</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">2</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">3</a>
-                            <span class="grid size-9 place-items-center text-sm text-neutral-400">…</span>
-                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">19</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition hover:bg-neutral-200" aria-label="Berikutnya">
-                                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
-                            </a>
-                        </x-pagination>
+                        <x-pagination :paginator="$units" label="unit" />
                     </x-slot:footer>
                 </x-data-table>
             </div>
         </section>
-    </div>
 
-    {{-- ================= MODAL TAMBAH / EDIT UNIT ================= --}}
-    <dialog id="modal-unit"
-            class="m-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-3xl bg-white p-0 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">
-        <form method="POST" action="#" id="form-unit" data-store-action="#" class="flex max-h-[90vh] flex-col">
-            @csrf
-            <input type="hidden" name="_method" value="PUT" id="form-unit-method" disabled>
+        <dialog id="modal-unit"
+                class="m-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-3xl bg-white p-0 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">
+            <form method="POST" action="{{ route('unit.store') }}" id="form-unit" data-store-action="{{ route('unit.store') }}" class="flex max-h-[90vh] flex-col">
+                @csrf
+                <input type="hidden" name="_method" value="PUT" id="form-unit-method" disabled>
 
-            <div class="flex items-center gap-4 border-b border-neutral-100 px-6 py-5">
-                <div class="grid size-12 shrink-0 place-items-center rounded-full bg-primary-50 text-primary">
-                    <span class="material-symbols-outlined" id="modal-unit-ikon">add_home</span>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <h3 class="text-lg font-bold" id="modal-unit-judul">Tambah Unit Baru</h3>
-                    <p class="text-xs text-neutral-500" id="modal-unit-sub">Daftarkan unit baru ke dalam sistem</p>
-                </div>
-                <button type="button" data-tutup-unit
-                        class="grid size-9 shrink-0 place-items-center rounded-full bg-neutral-100 text-neutral-500 transition hover:bg-neutral-200"
-                        aria-label="Tutup">
-                    <span class="material-symbols-outlined text-[20px]!">close</span>
-                </button>
-            </div>
-
-            <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="unit-kode" class="field-label">Kode Unit <span class="text-danger-500">*</span></label>
-                        <input type="text" id="unit-kode" name="kode" required class="input" placeholder="Contoh: B-0502">
+                <div class="flex items-center gap-4 border-b border-neutral-100 px-6 py-5">
+                    <div class="grid size-12 shrink-0 place-items-center rounded-full bg-primary-50 text-primary">
+                        <span class="material-symbols-outlined" id="modal-unit-ikon">add_home</span>
                     </div>
-                    <div>
-                        <label for="unit-nama" class="field-label">Nama Unit <span class="text-danger-500">*</span></label>
-                        <input type="text" id="unit-nama" name="nama" required class="input" placeholder="Tower B - 0502">
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-lg font-bold" id="modal-unit-judul">Tambah Unit Baru</h3>
+                        <p class="text-xs text-neutral-500" id="modal-unit-sub">Daftarkan unit baru ke dalam sistem</p>
                     </div>
+                    <button type="button" data-tutup-unit
+                            class="grid size-9 shrink-0 place-items-center rounded-full bg-neutral-100 text-neutral-500 transition hover:bg-neutral-200"
+                            aria-label="Tutup">
+                        <span class="material-symbols-outlined text-[20px]!">close</span>
+                    </button>
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="unit-kode" class="field-label">Kode Unit <span class="text-danger-500">*</span></label>
+                            <input type="text" id="unit-kode" name="kode" required class="input" placeholder="Contoh: B-0502">
+                        </div>
+                        <div>
+                            <label for="unit-nama" class="field-label">Nama Unit <span class="text-danger-500">*</span></label>
+                            <input type="text" id="unit-nama" name="nama" required class="input" placeholder="Tower B - 0502">
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="unit-tipe" class="field-label">Tipe <span class="text-danger-500">*</span></label>
+                            <div class="relative">
+                                <select id="unit-tipe" name="tipe" required class="select">
+                                    <option value="" disabled selected>Pilih tipe</option>
+                                    <option value="Studio">Studio</option>
+                                    <option value="1BR">1BR</option>
+                                    <option value="2BR">2BR</option>
+                                    <option value="3BR">3BR</option>
+                                    <option value="Ruko">Ruko</option>
+                                </select>
+                                <span class="material-symbols-outlined select-chevron">expand_more</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="unit-lantai" class="field-label">Lantai <span class="text-danger-500">*</span></label>
+                            <input type="text" id="unit-lantai" name="lantai" required class="input" placeholder="Contoh: Lt. 5">
+                        </div>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="unit-luas" class="field-label">Luas <span class="text-danger-500">*</span></label>
+                            <input type="text" id="unit-luas" name="luas" required class="input" placeholder="Contoh: 54 m²">
+                        </div>
+                        <div>
+                            <label for="unit-harga" class="field-label">Harga Sewa <span class="text-danger-500">*</span></label>
+                            <input type="text" id="unit-harga" name="harga" required class="input" placeholder="Contoh: 8000000">
+                        </div>
+                    </div>
+
                     <div>
-                        <label for="unit-tipe" class="field-label">Tipe <span class="text-danger-500">*</span></label>
+                        <label for="unit-status" class="field-label">Status <span class="text-danger-500">*</span></label>
                         <div class="relative">
-                            <select id="unit-tipe" name="tipe" required class="select">
-                                <option value="" disabled selected>Pilih tipe</option>
-                                <option value="Studio">Studio</option>
-                                <option value="1BR">1BR</option>
-                                <option value="2BR">2BR</option>
-                                <option value="3BR">3BR</option>
-                                <option value="Ruko">Ruko</option>
+                            <select id="unit-status" name="status" required class="select">
+                                <option value="Tersedia">Tersedia</option>
+                                <option value="Tersewa">Tersewa</option>
+                                <option value="Dalam Perbaikan">Dalam Perbaikan</option>
                             </select>
                             <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
                     </div>
-                    <div>
-                        <label for="unit-lantai" class="field-label">Lantai <span class="text-danger-500">*</span></label>
-                        <input type="text" id="unit-lantai" name="lantai" required class="input" placeholder="Contoh: Lt. 5">
-                    </div>
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="unit-luas" class="field-label">Luas <span class="text-danger-500">*</span></label>
-                        <input type="text" id="unit-luas" name="luas" required class="input" placeholder="Contoh: 54 m²">
-                    </div>
-                    <div>
-                        <label for="unit-harga" class="field-label">Harga Sewa <span class="text-danger-500">*</span></label>
-                        <input type="text" id="unit-harga" name="harga" required class="input" placeholder="Contoh: Rp 8.000.000">
-                    </div>
+                <div class="flex items-center justify-end gap-3 border-t border-neutral-100 px-6 py-4">
+                    <button type="button" data-tutup-unit
+                            class="h-11 rounded-full bg-neutral-100 px-6 text-sm font-semibold text-secondary transition hover:bg-neutral-200">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="inline-flex h-11 items-center gap-2 rounded-full bg-tertiary px-6 text-sm font-semibold text-white transition hover:opacity-90">
+                        <span class="material-symbols-outlined text-[18px]!" id="submit-unit-ikon">check_circle</span>
+                        <span id="submit-unit-label">Simpan Unit</span>
+                    </button>
                 </div>
+            </form>
+        </dialog>
 
-                <div>
-                    <label for="unit-status" class="field-label">Status <span class="text-danger-500">*</span></label>
-                    <div class="relative">
-                        <select id="unit-status" name="status" required class="select">
-                            <option value="Tersedia">Tersedia</option>
-                            <option value="Tersewa">Tersewa</option>
-                            <option value="Dalam Perbaikan">Dalam Perbaikan</option>
-                        </select>
-                        <span class="material-symbols-outlined select-chevron">expand_more</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-3 border-t border-neutral-100 px-6 py-4">
-                <button type="button" data-tutup-unit
-                        class="h-11 rounded-full bg-neutral-100 px-6 text-sm font-semibold text-secondary transition hover:bg-neutral-200">
-                    Batal
-                </button>
-                <button type="submit"
-                        class="inline-flex h-11 items-center gap-2 rounded-full bg-tertiary px-6 text-sm font-semibold text-white transition hover:opacity-90">
-                    <span class="material-symbols-outlined text-[18px]!" id="submit-unit-ikon">check_circle</span>
-                    <span id="submit-unit-label">Simpan Unit</span>
-                </button>
-            </x-page>
-        </form>
-    </dialog>
-
-    <x-modal-delete id="modal-hapus-unit" title="Hapus Unit" message="Apakah Anda yakin ingin menghapus unit ini? Tindakan ini tidak dapat dibatalkan." action="#" />
+        <x-modal-delete id="modal-hapus-unit" title="Hapus Unit" message="Apakah Anda yakin ingin menghapus unit ini? Tindakan ini tidak dapat dibatalkan." action="#" />
+    </x-page>
 
     <script>
         (() => {
