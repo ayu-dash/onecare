@@ -1,0 +1,93 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Models\Tenant;
+use App\Models\Unit;
+use App\Models\User;
+use Tests\TestCase;
+
+class TenantManagementTest extends TestCase
+{
+    private function admin(): User
+    {
+        return User::factory()->admin()->create();
+    }
+
+    public function test_admin_can_view_tenant_index(): void
+    {
+        Tenant::factory()->count(2)->create();
+
+        $response = $this->actingAs($this->admin())->get(route('tenant.index'));
+
+        $response->assertOk();
+        $response->assertViewIs('admin.tenant');
+    }
+
+    public function test_admin_can_create_tenant(): void
+    {
+        $unit = Unit::factory()->tersedia()->create();
+
+        $response = $this->actingAs($this->admin())->post(route('tenant.store'), [
+            'nama' => 'Tenant Baru',
+            'email' => 'tenantbaru@onecare.test',
+            'hp' => '08123456789',
+            'usaha' => 'PT Test',
+            'unit' => $unit->kode,
+            'mulai' => '2026-01-01',
+            'akhir' => '2027-01-01',
+            'password' => 'password123',
+        ]);
+
+        $response->assertRedirect(route('tenant.index'));
+        $this->assertDatabaseHas('users', ['email' => 'tenantbaru@onecare.test', 'role' => 'tenant']);
+        $this->assertDatabaseHas('tenants', ['unit_id' => $unit->id, 'nama_usaha' => 'PT Test']);
+    }
+
+    public function test_admin_can_view_tenant_detail(): void
+    {
+        $tenant = Tenant::factory()->create();
+
+        $response = $this->actingAs($this->admin())->get(route('tenant.show', $tenant));
+
+        $response->assertOk();
+        $response->assertViewIs('admin.tenant-detail');
+        $response->assertViewHas('tenant');
+    }
+
+    public function test_admin_can_update_tenant(): void
+    {
+        $tenant = Tenant::factory()->create();
+        $unit = Unit::factory()->create();
+
+        $response = $this->actingAs($this->admin())->put(route('tenant.update', $tenant), [
+            'nama' => 'Nama Update',
+            'email' => $tenant->user->email,
+            'hp' => '0800000000',
+            'usaha' => 'Usaha Update',
+            'unit_id' => $unit->id,
+            'mulai' => '2026-02-01',
+            'akhir' => '2027-02-01',
+        ]);
+
+        $response->assertRedirect(route('tenant.index'));
+        $this->assertDatabaseHas('tenants', ['id' => $tenant->id, 'unit_id' => $unit->id, 'nama_usaha' => 'Usaha Update']);
+    }
+
+    public function test_admin_can_delete_tenant(): void
+    {
+        $tenant = Tenant::factory()->create();
+
+        $response = $this->actingAs($this->admin())->delete(route('tenant.destroy', $tenant));
+
+        $response->assertRedirect(route('tenant.index'));
+        $this->assertSoftDeleted('tenants', ['id' => $tenant->id]);
+    }
+
+    public function test_tenant_store_validates_required_fields(): void
+    {
+        $response = $this->actingAs($this->admin())->post(route('tenant.store'), []);
+
+        $response->assertSessionHasErrors(['nama', 'email', 'hp', 'unit_id', 'mulai', 'akhir', 'password']);
+    }
+}
