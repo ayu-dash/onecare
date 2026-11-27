@@ -10,6 +10,7 @@ use App\Services\Teknisi\TaskService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class TaskController extends Controller
 {
@@ -70,12 +71,16 @@ class TaskController extends Controller
         $technician = $request->user()->technician()->firstOrFail();
         abort_unless($complaint->technician_id === $technician->id, 403);
 
-        $this->taskService->updateStatus(
-            $complaint,
-            $request->validated('status'),
-            $request->validated('catatan'),
-            $request->user(),
-        );
+        try {
+            $this->taskService->updateStatus(
+                $complaint,
+                $request->validated('status'),
+                $request->validated('catatan'),
+                $request->user(),
+            );
+        } catch (HttpException $e) {
+            return redirect()->back()->with('error', $e->getMessage() ?: 'Aksi tidak dapat diproses.');
+        }
 
         return redirect()->back()->with('success', 'Status tugas berhasil diperbarui.');
     }

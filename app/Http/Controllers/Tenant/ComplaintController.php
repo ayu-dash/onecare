@@ -11,6 +11,7 @@ use App\Services\Tenant\ComplaintService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ComplaintController extends Controller
 {
@@ -74,13 +75,16 @@ class ComplaintController extends Controller
     {
         $tenant = $request->user()->tenant()->firstOrFail();
         abort_unless($complaint->tenant_id === $tenant->id, 403);
-        abort_unless($complaint->status === ComplaintStatus::Menunggu, 422, 'Hanya keluhan berstatus Menunggu yang dapat diubah.');
 
-        $this->complaintService->update(
-            $complaint,
-            $request->validated(),
-            $request->file('foto', [])
-        );
+        try {
+            $this->complaintService->update(
+                $complaint,
+                $request->validated(),
+                $request->file('foto', [])
+            );
+        } catch (HttpException $e) {
+            return redirect()->back()->with('error', $e->getMessage() ?: 'Aksi tidak dapat diproses.');
+        }
 
         return redirect()->route('keluhan.index')->with('success', 'Keluhan berhasil diperbarui.');
     }
@@ -90,7 +94,11 @@ class ComplaintController extends Controller
         $tenant = $request->user()->tenant()->firstOrFail();
         abort_unless($complaint->tenant_id === $tenant->id, 403);
 
-        $this->complaintService->cancel($complaint);
+        try {
+            $this->complaintService->cancel($complaint);
+        } catch (HttpException $e) {
+            return redirect()->back()->with('error', $e->getMessage() ?: 'Aksi tidak dapat diproses.');
+        }
 
         return redirect()->back()->with('success', 'Keluhan berhasil dibatalkan.');
     }
@@ -99,9 +107,12 @@ class ComplaintController extends Controller
     {
         $tenant = $request->user()->tenant()->firstOrFail();
         abort_unless($complaint->tenant_id === $tenant->id, 403);
-        abort_unless($complaint->status === ComplaintStatus::Menunggu, 422, 'Hanya keluhan berstatus Menunggu yang dapat dihapus.');
 
-        $this->complaintService->delete($complaint);
+        try {
+            $this->complaintService->delete($complaint);
+        } catch (HttpException $e) {
+            return redirect()->back()->with('error', $e->getMessage() ?: 'Aksi tidak dapat diproses.');
+        }
 
         return redirect()->route('keluhan.index')->with('success', 'Keluhan berhasil dihapus.');
     }

@@ -22,10 +22,14 @@
 
     <x-header :greeting="$greeting" />
 
-    @if (session('success') || $errors->any())
+    @if (session('success') || session('error') || $errors->any())
         <div class="pointer-events-none fixed right-4 top-4 z-[60] flex w-full max-w-sm flex-col gap-3">
             @if (session('success'))
                 <x-toast type="success" :message="session('success')" />
+            @endif
+
+            @if (session('error'))
+                <x-toast type="error" :message="session('error')" />
             @endif
 
             @if ($errors->any())

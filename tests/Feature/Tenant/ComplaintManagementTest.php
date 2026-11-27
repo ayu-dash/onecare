@@ -95,7 +95,8 @@ class ComplaintManagementTest extends TestCase
             'deskripsi' => 'Deskripsi baru',
         ]);
 
-        $response->assertStatus(422);
+        $response->assertRedirect();
+        $response->assertSessionHas('error');
     }
 
     public function test_tenant_can_delete_own_pending_complaint(): void

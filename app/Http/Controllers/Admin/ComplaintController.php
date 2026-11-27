@@ -12,6 +12,7 @@ use App\Services\Admin\ComplaintService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ComplaintController extends Controller
 {
@@ -66,23 +67,31 @@ class ComplaintController extends Controller
 
     public function assign(AssignComplaintRequest $request, Complaint $complaint): RedirectResponse
     {
-        $this->complaintService->assign(
-            $complaint,
-            (int) $request->validated('technician_id'),
-            (string) $request->validated('prioritas'),
-            $request->user(),
-        );
+        try {
+            $this->complaintService->assign(
+                $complaint,
+                (int) $request->validated('technician_id'),
+                (string) $request->validated('prioritas'),
+                $request->user(),
+            );
+        } catch (HttpException $e) {
+            return redirect()->back()->with('error', $e->getMessage() ?: 'Aksi tidak dapat diproses.');
+        }
 
         return redirect()->route('keluhan.show', $complaint)->with('success', 'Teknisi berhasil ditugaskan.');
     }
 
     public function reject(RejectComplaintRequest $request, Complaint $complaint): RedirectResponse
     {
-        $this->complaintService->reject(
-            $complaint,
-            $request->validated('alasan'),
-            $request->user(),
-        );
+        try {
+            $this->complaintService->reject(
+                $complaint,
+                $request->validated('alasan'),
+                $request->user(),
+            );
+        } catch (HttpException $e) {
+            return redirect()->back()->with('error', $e->getMessage() ?: 'Aksi tidak dapat diproses.');
+        }
 
         return redirect()->route('keluhan.show', $complaint)->with('success', 'Keluhan berhasil ditolak.');
     }
@@ -93,11 +102,15 @@ class ComplaintController extends Controller
             'alasan' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $this->complaintService->cancel(
-            $complaint,
-            $data['alasan'] ?? null,
-            $request->user(),
-        );
+        try {
+            $this->complaintService->cancel(
+                $complaint,
+                $data['alasan'] ?? null,
+                $request->user(),
+            );
+        } catch (HttpException $e) {
+            return redirect()->back()->with('error', $e->getMessage() ?: 'Aksi tidak dapat diproses.');
+        }
 
         return redirect()->route('keluhan.show', $complaint)->with('success', 'Keluhan berhasil dibatalkan.');
     }
