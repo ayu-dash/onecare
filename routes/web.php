@@ -94,7 +94,9 @@ Route::middleware('auth')->group(function () {
     })->name('keluhan.store');
 
     Route::middleware('role:tenant')->group(function () {
-        Route::put('/keluhan/{complaint}', [TenantComplaintController::class, 'update'])->name('tenant.keluhan.update');
+        Route::put('/keluhan/{complaint}', [TenantComplaintController::class, 'update'])
+            ->middleware('can:complaints.view-own')
+            ->name('tenant.keluhan.update');
     });
 
     Route::delete('/keluhan/{complaint}', function (Request $request, string $complaint) {

@@ -119,13 +119,15 @@
                                     <a href="{{ route('keluhan.show', $k) }}" class="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100" aria-label="Lihat">
                                         <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                     </a>
-                                    <button type="button"
-                                            data-delete-keluhan
-                                            data-delete-name="{{ $k->kode }}"
-                                            data-delete-url="{{ route('keluhan.destroy', $k) }}"
-                                            class="grid size-8 place-items-center rounded-full text-danger-500 transition hover:bg-danger-50" aria-label="Hapus">
-                                        <span class="material-symbols-outlined text-[18px]!">delete</span>
-                                    </button>
+                                    @can('complaints.manage')
+                                        <button type="button"
+                                                data-delete-keluhan
+                                                data-delete-name="{{ $k->kode }}"
+                                                data-delete-url="{{ route('keluhan.destroy', $k) }}"
+                                                class="grid size-8 place-items-center rounded-full text-danger-500 transition hover:bg-danger-50" aria-label="Hapus">
+                                            <span class="material-symbols-outlined text-[18px]!">delete</span>
+                                        </button>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>

@@ -45,10 +45,12 @@
 
                         <button type="submit" class="sr-only">Filter</button>
 
+                        @can('tenants.manage')
                         <button type="button" id="btn-tambah-tenant"
                                 class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto">
                             <span class="material-symbols-outlined text-[18px]!">person_add</span> Tambah Tenant
                         </button>
+                        @endcan
                     </form>
                 </div>
 
@@ -136,6 +138,7 @@
                                     <a href="{{ route('tenant.show', $t) }}" class="btn-icon text-neutral-500 hover:bg-neutral-100" aria-label="Lihat">
                                         <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                     </a>
+                                    @can('tenants.manage')
                                     <button type="button" data-edit-tenant data-tenant="{{ json_encode($payload) }}"
                                             class="btn-icon text-primary hover:bg-primary-50" aria-label="Ubah">
                                         <span class="material-symbols-outlined text-[18px]!">edit</span>
@@ -147,6 +150,7 @@
                                             class="btn-icon text-danger-500 hover:bg-danger-50" aria-label="Hapus">
                                         <span class="material-symbols-outlined text-[18px]!">delete</span>
                                     </button>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>
@@ -417,7 +421,7 @@
                 resetAvatar();
             };
 
-            el('btn-tambah-tenant').addEventListener('click', () => {
+            el('btn-tambah-tenant')?.addEventListener('click', () => {
                 resetForm();
                 generatePassword();
                 modal.showModal();

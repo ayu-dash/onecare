@@ -78,29 +78,31 @@
                     :hp-digits="$hpDigits"
                 />
 
-                @if (in_array($complaint->status->value, ['Menunggu', 'Diproses', 'Ditugaskan']))
-                    @php $canAssignReject = $complaint->status->value === 'Menunggu'; @endphp
-                    <div class="mt-5 grid grid-cols-1 gap-2 {{ $canAssignReject ? 'sm:grid-cols-2' : '' }}">
-                        @if ($canAssignReject)
-                            <form method="POST" action="{{ route('keluhan.reject', $complaint) }}" class="sm:flex-1" onsubmit="return confirm('Tolak laporan keluhan ini?')">
-                                @csrf
-                                <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-100">
-                                    <span class="material-symbols-outlined text-[18px]!">close</span> Tolak
+                @can('complaints.manage')
+                    @if (in_array($complaint->status->value, ['Menunggu', 'Diproses', 'Ditugaskan']))
+                        @php $canAssignReject = $complaint->status->value === 'Menunggu'; @endphp
+                        <div class="mt-5 grid grid-cols-1 gap-2 {{ $canAssignReject ? 'sm:grid-cols-2' : '' }}">
+                            @if ($canAssignReject)
+                                <form method="POST" action="{{ route('keluhan.reject', $complaint) }}" class="sm:flex-1" onsubmit="return confirm('Tolak laporan keluhan ini?')">
+                                    @csrf
+                                    <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-100">
+                                        <span class="material-symbols-outlined text-[18px]!">close</span> Tolak
+                                    </button>
+                                </form>
+                                <button type="button" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:flex-1" onclick="document.getElementById('modal-tugaskan').showModal()">
+                                    <span class="material-symbols-outlined text-[18px]!">engineering</span> Tugaskan
                                 </button>
-                            </form>
-                            <button type="button" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:flex-1" onclick="document.getElementById('modal-tugaskan').showModal()">
-                                <span class="material-symbols-outlined text-[18px]!">engineering</span> Tugaskan
-                            </button>
-                        @else
-                            <form method="POST" action="{{ route('keluhan.cancel', $complaint) }}" onsubmit="return confirm('Batalkan keluhan ini?')">
-                                @csrf
-                                <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-200">
-                                    <span class="material-symbols-outlined text-[18px]!">cancel</span> Batalkan
-                                </button>
-                            </form>
-                        @endif
-                    </div>
-                @endif
+                            @else
+                                <form method="POST" action="{{ route('keluhan.cancel', $complaint) }}" onsubmit="return confirm('Batalkan keluhan ini?')">
+                                    @csrf
+                                    <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-200">
+                                        <span class="material-symbols-outlined text-[18px]!">cancel</span> Batalkan
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    @endif
+                @endcan
             </div>
 
             <div class="flex flex-col gap-4 lg:sticky lg:top-4">
@@ -108,6 +110,7 @@
             </div>
         </section>
 
+        @can('complaints.manage')
         <dialog id="modal-tugaskan"
                 onclick="if (event.target === this) this.close()"
                 class="m-auto w-[calc(100%-2rem)] max-w-md overflow-visible rounded-3xl bg-white p-0 shadow-xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">
@@ -216,5 +219,6 @@
                 </div>
             </form>
         </dialog>
+        @endcan
     </x-page>
 </x-layout>

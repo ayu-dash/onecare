@@ -45,10 +45,12 @@
 
                         <button type="submit" class="sr-only">Filter</button>
 
+                        @can('technicians.manage')
                         <button type="button" id="btn-tambah-teknisi"
                                 class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto">
                             <span class="material-symbols-outlined text-[18px]!">person_add</span> Tambah Teknisi
                         </button>
+                        @endcan
                     </form>
                 </div>
 
@@ -94,6 +96,7 @@
                             </td>
                             <td class="table-td">
                                 <div class="flex items-center justify-end gap-1">
+                                    @can('technicians.manage')
                                     <button type="button" data-edit-teknisi data-teknisi="{{ json_encode($payload) }}"
                                             class="btn-icon text-primary hover:bg-primary-50" aria-label="Ubah">
                                         <span class="material-symbols-outlined text-[18px]!">edit</span>
@@ -105,6 +108,7 @@
                                             class="btn-icon text-danger-500 hover:bg-danger-50" aria-label="Hapus">
                                         <span class="material-symbols-outlined text-[18px]!">delete</span>
                                     </button>
+                                    @endcan
                                 </div>
                             </td>
                         </tr>
@@ -282,7 +286,7 @@
                 setMode('tambah');
             };
 
-            el('btn-tambah-teknisi').addEventListener('click', () => {
+            el('btn-tambah-teknisi')?.addEventListener('click', () => {
                 resetForm();
                 generatePassword();
                 modal.showModal();
