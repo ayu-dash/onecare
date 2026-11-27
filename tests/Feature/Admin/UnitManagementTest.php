@@ -43,6 +43,7 @@ class UnitManagementTest extends TestCase
         $response = $this->actingAs($this->admin())->post(route('unit.store'), [
             'kode' => 'A-0101',
             'nama' => 'Tower A - 0101',
+            'gedung' => 'Tower A',
             'tipe' => '2BR',
             'lantai' => 1,
             'luas' => 54,
@@ -54,6 +55,7 @@ class UnitManagementTest extends TestCase
         $this->assertDatabaseHas('units', [
             'kode' => 'A-0101',
             'nama' => 'Tower A - 0101',
+            'gedung' => 'Tower A',
             'lantai' => 1,
             'luas' => 54,
             'status' => UnitStatus::Tersedia->value,
@@ -67,6 +69,7 @@ class UnitManagementTest extends TestCase
         $response = $this->actingAs($this->admin())->put(route('unit.update', $unit), [
             'kode' => 'B-0202',
             'nama' => 'Tower B - 0202 Updated',
+            'gedung' => 'Tower B',
             'tipe' => '1BR',
             'lantai' => 2,
             'luas' => 36,
@@ -78,6 +81,7 @@ class UnitManagementTest extends TestCase
         $this->assertDatabaseHas('units', [
             'id' => $unit->id,
             'nama' => 'Tower B - 0202 Updated',
+            'gedung' => 'Tower B',
             'lantai' => 2,
             'luas' => 36,
             'status' => UnitStatus::DalamPerbaikan->value,
@@ -98,6 +102,6 @@ class UnitManagementTest extends TestCase
     {
         $response = $this->actingAs($this->admin())->post(route('unit.store'), []);
 
-        $response->assertSessionHasErrors(['kode', 'nama', 'tipe', 'lantai', 'luas', 'harga_sewa', 'status']);
+        $response->assertSessionHasErrors(['kode', 'nama', 'gedung', 'tipe', 'lantai', 'luas', 'harga_sewa', 'status']);
     }
 }

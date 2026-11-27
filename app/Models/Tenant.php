@@ -93,16 +93,15 @@ class Tenant extends Model
             return $query;
         }
 
-        return $query->whereHas('unit', function (Builder $u) use ($lokasi) {
-            $map = [
-                'tower-a' => 'Tower A',
-                'tower-b' => 'Tower B',
-                'ruko' => 'Ruko',
-            ];
-            $needle = $map[$lokasi] ?? $lokasi;
-            $u->where('nama', 'like', "%{$needle}%")
-                ->orWhere('kode', 'like', "%{$needle}%");
-        });
+        $map = [
+            'tower-a' => 'Tower A',
+            'tower-b' => 'Tower B',
+            'ruko' => 'Ruko',
+        ];
+
+        $gedung = $map[$lokasi] ?? $lokasi;
+
+        return $query->whereHas('unit', fn (Builder $u) => $u->where('gedung', $gedung));
     }
 
     public function getStatusLabelAttribute(): string

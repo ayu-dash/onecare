@@ -18,6 +18,7 @@ class StoreUnitRequest extends FormRequest
         return [
             'kode' => ['required', 'string', 'max:50', 'unique:units,kode'],
             'nama' => ['required', 'string', 'max:255'],
+            'gedung' => ['required', 'string', 'max:100'],
             'tipe' => ['required', 'string', 'max:50'],
             'lantai' => ['required', 'integer', 'min:0'],
             'luas' => ['required', 'integer', 'min:0'],

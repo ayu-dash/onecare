@@ -13,9 +13,12 @@ class UnitFactory extends Factory
 {
     public function definition(): array
     {
+        $gedung = fake()->randomElement(['Tower A', 'Tower B', 'Tower C', 'Ruko']);
+
         return [
             'kode' => strtoupper(fake()->unique()->bothify('?-####')),
-            'nama' => 'Tower '.fake()->randomElement(['A', 'B', 'C']).' - '.fake()->numerify('####'),
+            'nama' => $gedung.' - '.fake()->numerify('####'),
+            'gedung' => $gedung,
             'tipe' => fake()->randomElement(['Studio', '1BR', '2BR', '3BR', 'Ruko']),
             'lantai' => fake()->numberBetween(0, 20),
             'luas' => fake()->numberBetween(24, 80),

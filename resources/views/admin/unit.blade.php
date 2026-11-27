@@ -57,6 +57,7 @@
                 <x-data-table min-width="min-w-[900px]" class="mt-6">
                     <x-slot:head>
                         <th class="table-th">Kode Unit</th>
+                        <th class="table-th">Gedung</th>
                         <th class="table-th">Tipe</th>
                         <th class="table-th">Lantai</th>
                         <th class="table-th">Luas</th>
@@ -72,6 +73,7 @@
                             $payload = [
                                 'kode' => $u->kode,
                                 'nama' => $u->nama,
+                                'gedung' => $u->gedung,
                                 'tipe' => $u->tipe,
                                 'lantai' => $u->lantai,
                                 'luas' => $u->luas,
@@ -85,6 +87,7 @@
                                 <p class="font-mono text-xs text-neutral-500">{{ $u->kode }}</p>
                                 <p class="text-sm font-bold text-secondary">{{ $u->nama }}</p>
                             </td>
+                            <td class="table-td">{{ $u->gedung ?? '-' }}</td>
                             <td class="table-td">{{ $u->tipe }}</td>
                             <td class="table-td">{{ $u->lantai_label }}</td>
                             <td class="table-td">{{ $u->luas_label }}</td>
@@ -117,7 +120,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="table-td text-center text-neutral-400">Belum ada data unit.</td>
+                            <td colspan="9" class="table-td text-center text-neutral-400">Belum ada data unit.</td>
                         </tr>
                     @endforelse
 
@@ -163,6 +166,19 @@
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
+                            <label for="unit-gedung" class="field-label">Gedung/Bangunan <span class="text-danger-500">*</span></label>
+                            <div class="relative">
+                                <select id="unit-gedung" name="gedung" required class="select">
+                                    <option value="" disabled selected>Pilih gedung</option>
+                                    <option value="Tower A">Tower A</option>
+                                    <option value="Tower B">Tower B</option>
+                                    <option value="Tower C">Tower C</option>
+                                    <option value="Ruko">Ruko</option>
+                                </select>
+                                <span class="material-symbols-outlined select-chevron">expand_more</span>
+                            </div>
+                        </div>
+                        <div>
                             <label for="unit-tipe" class="field-label">Tipe <span class="text-danger-500">*</span></label>
                             <div class="relative">
                                 <select id="unit-tipe" name="tipe" required class="select">
@@ -176,21 +192,22 @@
                                 <span class="material-symbols-outlined select-chevron">expand_more</span>
                             </div>
                         </div>
-                        <div>
-                            <label for="unit-lantai" class="field-label">Lantai <span class="text-danger-500">*</span></label>
-                            <input type="number" id="unit-lantai" name="lantai" required min="0" step="1" class="input" placeholder="Contoh: 5">
-                        </div>
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
+                            <label for="unit-lantai" class="field-label">Lantai <span class="text-danger-500">*</span></label>
+                            <input type="number" id="unit-lantai" name="lantai" required min="0" step="1" class="input" placeholder="Contoh: 5">
+                        </div>
+                        <div>
                             <label for="unit-luas" class="field-label">Luas (m²) <span class="text-danger-500">*</span></label>
                             <input type="number" id="unit-luas" name="luas" required min="0" step="1" class="input" placeholder="Contoh: 54">
                         </div>
-                        <div>
-                            <label for="unit-harga" class="field-label">Harga Sewa <span class="text-danger-500">*</span></label>
-                            <input type="text" id="unit-harga" name="harga" required inputmode="numeric" class="input" placeholder="Contoh: 8.000.000">
-                        </div>
+                    </div>
+
+                    <div>
+                        <label for="unit-harga" class="field-label">Harga Sewa <span class="text-danger-500">*</span></label>
+                        <input type="text" id="unit-harga" name="harga" required inputmode="numeric" class="input" placeholder="Contoh: 8.000.000">
                     </div>
 
                     <div>
@@ -273,6 +290,7 @@
                     form.action = u.update_url || '#';
                     el('unit-kode').value = u.kode || '';
                     el('unit-nama').value = u.nama || '';
+                    el('unit-gedung').value = u.gedung || '';
                     el('unit-tipe').value = u.tipe || '';
                     el('unit-lantai').value = u.lantai || '';
                     el('unit-luas').value = u.luas || '';

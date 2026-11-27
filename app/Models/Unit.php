@@ -18,6 +18,7 @@ class Unit extends Model
     protected $fillable = [
         'kode',
         'nama',
+        'gedung',
         'tipe',
         'lantai',
         'luas',
