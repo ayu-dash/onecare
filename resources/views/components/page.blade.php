@@ -22,20 +22,15 @@
 
     <x-header :greeting="$greeting" />
 
-    @if (session('success'))
-        <div class="rounded-2xl bg-success-50 px-4 py-3 text-sm font-medium text-success-700">
-            {{ session('success') }}
-        </div>
-    @endif
+    @if (session('success') || $errors->any())
+        <div class="pointer-events-none fixed right-4 top-4 z-[60] flex w-full max-w-sm flex-col gap-3">
+            @if (session('success'))
+                <x-toast type="success" :message="session('success')" />
+            @endif
 
-    @if ($errors->any())
-        <div class="rounded-2xl bg-danger-50 px-4 py-3 text-sm text-danger-700">
-            <p class="font-semibold">Terjadi kesalahan.</p>
-            <ul class="mt-1 list-disc pl-5">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+            @if ($errors->any())
+                <x-toast type="error" :message="$errors->first()" />
+            @endif
         </div>
     @endif
 

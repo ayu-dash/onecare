@@ -41,4 +41,23 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-modal-close]').forEach((btn) => {
         btn.addEventListener('click', () => closeDialog(document.getElementById(btn.dataset.modalClose) || btn.closest('dialog')));
     });
+
+    // Toasts
+    const dismissToast = (toast) => {
+        if (!toast || toast.dataset.toastClosing) return;
+        toast.dataset.toastClosing = '1';
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+    };
+
+    document.querySelectorAll('[data-toast]').forEach((toast) => {
+        toast.classList.add('transition-all', 'duration-300');
+        const duration = Number(toast.dataset.toastDuration || 4000);
+        if (duration > 0) setTimeout(() => dismissToast(toast), duration);
+    });
+
+    document.addEventListener('click', (e) => {
+        const closeBtn = e.target.closest('[data-toast-close]');
+        if (closeBtn) dismissToast(closeBtn.closest('[data-toast]'));
+    });
 });
