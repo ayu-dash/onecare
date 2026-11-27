@@ -40,8 +40,8 @@
         const data = @json($counts);
         const ctx = el.getContext('2d');
         const gradient = ctx.createLinearGradient(0, 0, 0, 220);
-        gradient.addColorStop(0, 'rgba(30, 64, 175, 0.20)');
-        gradient.addColorStop(1, 'rgba(30, 64, 175, 0.00)');
+        gradient.addColorStop(0, 'rgba(74, 107, 87, 0.20)');
+        gradient.addColorStop(1, 'rgba(74, 107, 87, 0.00)');
 
         new Chart(ctx, {
             type: 'line',
@@ -50,14 +50,14 @@
                 datasets: [{
                     label: 'Keluhan',
                     data,
-                    borderColor: '#1E40AF',
+                    borderColor: '#2d4d3b',
                     backgroundColor: gradient,
                     fill: true,
                     tension: 0.4,
                     pointRadius: 4,
                     pointHoverRadius: 5,
                     pointBackgroundColor: '#FFFFFF',
-                    pointBorderColor: '#1E40AF',
+                    pointBorderColor: '#2d4d3b',
                     pointBorderWidth: 2,
                 }]
             },
@@ -76,7 +76,7 @@
                     y: {
                         beginAtZero: true,
                         ticks: { precision: 0, color: '#737373' },
-                        grid: { color: 'rgba(30,64,175,0.10)', drawBorder: false }
+                        grid: { color: 'rgba(74, 107, 87, 0.12)', drawBorder: false }
                     }
                 }
             }
