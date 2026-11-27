@@ -77,7 +77,7 @@ class DashboardService
         ];
     }
 
-    public function monthlyComplaints(int $months = 6): array
+    public function monthlyComplaints(int $months = 12): array
     {
         $start = now()->startOfMonth()->subMonths($months - 1);
         $labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
