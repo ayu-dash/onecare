@@ -136,6 +136,8 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:admin,teknisi,tenant')
         ->name('profile.password');
 
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
     Route::get('/notifications/{id}/read', [NotificationController::class, 'read'])
         ->name('notifications.read');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])
