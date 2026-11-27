@@ -23,26 +23,25 @@ class ProfileController extends Controller
             'hp.regex' => 'Nomor HP tidak valid. Gunakan format seperti 08123456789 atau +628123456789.',
         ]);
 
+        $hp = $validated['hp'] ?? null;
+        $hp = $hp === '' ? null : $hp;
+
         $user->update([
             'name' => $validated['nama'],
             'email' => $validated['email'],
+            'no_hp' => $hp,
         ]);
 
         $profile = $user->tenant ?? $user->technician;
         if ($profile) {
-            $data = [];
-            if (array_key_exists('hp', $validated)) {
-                $data['no_hp'] = $validated['hp'];
-            }
+            $data = ['no_hp' => $hp];
             if ($request->hasFile('foto')) {
                 if ($profile->foto) {
                     Storage::disk('public')->delete($profile->foto);
                 }
                 $data['foto'] = $request->file('foto')->store($user->role === 'tenant' ? 'tenants' : 'technicians', 'public');
             }
-            if ($data) {
-                $profile->update($data);
-            }
+            $profile->update($data);
         }
 
         return redirect()->route('profile.index')->with('success', 'Profil berhasil diperbarui.');

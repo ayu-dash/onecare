@@ -6,10 +6,12 @@
         $role = $role ?? ($authUser->role ?? 'admin');
         $profile = $authUser?->tenant ?? $authUser?->technician;
         $foto = $profile?->foto ? asset('storage/' . $profile->foto) : null;
+        $hp = $profile?->no_hp ?? $authUser?->no_hp;
         $user = [
             'nama' => $authUser?->name ?? '-',
             'email' => $authUser?->email ?? '-',
-            'hp' => $profile?->no_hp ?? '-',
+            'hp' => $hp ?: '-',
+            'hp_value' => $hp ?? '',
             'role' => ucfirst($role),
             'bergabung' => $authUser?->created_at?->translatedFormat('d M Y') ?? '-',
             'foto' => $foto,
@@ -62,7 +64,7 @@
 
                         <div>
                             <label for="profile-nama" class="field-label">Nama Lengkap <span class="text-danger-500">*</span></label>
-                            <input type="text" id="profile-nama" name="nama" required class="input" value="{{ $user['nama'] }}">
+                            <input type="text" id="profile-nama" name="nama" required class="input" value="{{ old('nama', $user['nama']) }}">
                         </div>
 
                         <div class="grid gap-4 sm:grid-cols-2">
@@ -70,14 +72,14 @@
                                 <label for="profile-email" class="field-label">Email <span class="text-danger-500">*</span></label>
                                 <div class="relative">
                                     <span class="material-symbols-outlined input-icon">mail</span>
-                                    <input type="email" id="profile-email" name="email" required class="input pl-10 pr-4" value="{{ $user['email'] }}">
+                                    <input type="email" id="profile-email" name="email" required class="input pl-10 pr-4" value="{{ old('email', $user['email']) }}">
                                 </div>
                             </div>
                             <div>
                                 <label for="profile-hp" class="field-label">Nomor HP</label>
                                 <div class="relative">
                                     <span class="material-symbols-outlined input-icon">call</span>
-                                    <input type="tel" id="profile-hp" name="hp" class="input pl-10 pr-4" value="{{ $user['hp'] }}">
+                                    <input type="tel" id="profile-hp" name="hp" class="input pl-10 pr-4" value="{{ old('hp', $user['hp_value']) }}" placeholder="Contoh: 08123456789">
                                 </div>
                             </div>
                         </div>
