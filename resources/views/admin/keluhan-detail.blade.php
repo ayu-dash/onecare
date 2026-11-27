@@ -79,16 +79,9 @@
                 />
 
                 @if (in_array($complaint->status->value, ['Menunggu', 'Diproses', 'Ditugaskan']))
-                    @php $isAssigned = $complaint->status->value === 'Ditugaskan'; @endphp
-                    <div class="mt-5 grid grid-cols-1 gap-2 {{ $isAssigned ? '' : 'sm:grid-cols-2' }}">
-                        @if ($isAssigned)
-                            <form method="POST" action="{{ route('keluhan.cancel', $complaint) }}" onsubmit="return confirm('Batalkan keluhan ini?')">
-                                @csrf
-                                <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-200">
-                                    <span class="material-symbols-outlined text-[18px]!">cancel</span> Batalkan
-                                </button>
-                            </form>
-                        @else
+                    @php $canAssignReject = $complaint->status->value === 'Menunggu'; @endphp
+                    <div class="mt-5 grid grid-cols-1 gap-2 {{ $canAssignReject ? 'sm:grid-cols-2' : '' }}">
+                        @if ($canAssignReject)
                             <form method="POST" action="{{ route('keluhan.reject', $complaint) }}" class="sm:flex-1" onsubmit="return confirm('Tolak laporan keluhan ini?')">
                                 @csrf
                                 <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-100">
@@ -98,6 +91,13 @@
                             <button type="button" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:flex-1" onclick="document.getElementById('modal-tugaskan').showModal()">
                                 <span class="material-symbols-outlined text-[18px]!">engineering</span> Tugaskan
                             </button>
+                        @else
+                            <form method="POST" action="{{ route('keluhan.cancel', $complaint) }}" onsubmit="return confirm('Batalkan keluhan ini?')">
+                                @csrf
+                                <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-200">
+                                    <span class="material-symbols-outlined text-[18px]!">cancel</span> Batalkan
+                                </button>
+                            </form>
                         @endif
                     </div>
                 @endif

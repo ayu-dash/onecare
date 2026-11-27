@@ -13,8 +13,8 @@ class ComplaintService
 {
     public function assign(Complaint $complaint, int $technicianId, string $prioritas, ?User $actor = null): Complaint
     {
-        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan, ComplaintStatus::Dibatalkan], true)) {
-            abort(422, 'Keluhan ini sudah ditugaskan atau sudah ditutup.');
+        if (in_array($complaint->status, [ComplaintStatus::Diproses, ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan, ComplaintStatus::Dibatalkan], true)) {
+            abort(422, 'Keluhan yang sedang diproses atau sudah ditutup tidak dapat ditugaskan.');
         }
 
         return DB::transaction(function () use ($complaint, $technicianId, $prioritas, $actor) {
@@ -59,8 +59,8 @@ class ComplaintService
 
     public function reject(Complaint $complaint, ?string $alasan = null, ?User $actor = null): Complaint
     {
-        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan, ComplaintStatus::Dibatalkan], true)) {
-            abort(422, 'Keluhan yang sudah ditugaskan, ditolak, dibatalkan, atau selesai tidak dapat ditolak.');
+        if (in_array($complaint->status, [ComplaintStatus::Diproses, ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan, ComplaintStatus::Dibatalkan], true)) {
+            abort(422, 'Keluhan yang sedang diproses atau sudah ditutup tidak dapat ditolak.');
         }
 
         return DB::transaction(function () use ($complaint, $alasan, $actor) {
