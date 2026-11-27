@@ -1,24 +1,12 @@
 <x-layout>
-    <x-slot:title>{{ $title ?? 'Onecare' }}</x-slot:title>
+    <x-slot:title>{{ $title ?? 'Tugas Saya' }}</x-slot:title>
 
     <x-page role="teknisi">
-    
-        @php
-            $tugas = [
-                ['kode' => 'KLH-2026-0012', 'judul' => 'AC kamar utama tidak dingin', 'kategori' => 'AC & Sirkulasi', 'tenant' => 'Siti Rahmawati', 'unit' => 'Tower B - 0502', 'prioritas' => 'Tinggi', 'status' => 'Diproses', 'tanggal' => '25 Nov 2026'],
-                ['kode' => 'KLH-2026-0009', 'judul' => 'Keran wastafel bocor',        'kategori' => 'Plumbing',       'tenant' => 'Dewi Lestari',   'unit' => 'Tower B - 0701', 'prioritas' => 'Sedang', 'status' => 'Menunggu', 'tanggal' => '24 Nov 2026'],
-                ['kode' => 'KLH-2026-0008', 'judul' => 'MCB listrik turun berkala',   'kategori' => 'Kelistrikan',    'tenant' => 'Ahmad Fauzi',    'unit' => 'Tower A - 0811', 'prioritas' => 'Tinggi', 'status' => 'Diproses', 'tanggal' => '23 Nov 2026'],
-                ['kode' => 'KLH-2026-0007', 'judul' => 'Lampu koridor mati',          'kategori' => 'Kelistrikan',    'tenant' => 'Budi Santoso',   'unit' => 'Ruko C-08',      'prioritas' => 'Rendah', 'status' => 'Selesai',  'tanggal' => '22 Nov 2026'],
-                ['kode' => 'KLH-2026-0003', 'judul' => 'Pintu balkon sulit dikunci',  'kategori' => 'Fasilitas',      'tenant' => 'Kevin Wijaya',   'unit' => 'Tower A - 0310', 'prioritas' => 'Sedang', 'status' => 'Selesai',  'tanggal' => '20 Nov 2026'],
-            ];
-
-        @endphp
-
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <x-stat-card label="Total Tugas" value="18" icon="assignment" icon-class="bg-primary-50 text-primary" />
-            <x-stat-card label="Menunggu" value="3" icon="hourglass_top" icon-class="bg-warning-100 text-warning-600" />
-            <x-stat-card label="Diproses" value="4" icon="engineering" icon-class="bg-info-50 text-info-600" />
-            <x-stat-card label="Selesai" value="11" icon="task_alt" icon-class="bg-success-50 text-success-700" />
+            <x-stat-card label="Total Tugas" :value="$stats['total']" icon="assignment" icon-class="bg-primary-50 text-primary" />
+            <x-stat-card label="Menunggu" :value="$stats['menunggu']" icon="hourglass_top" icon-class="bg-warning-100 text-warning-600" />
+            <x-stat-card label="Diproses" :value="$stats['diproses']" icon="engineering" icon-class="bg-info-50 text-info-600" />
+            <x-stat-card label="Selesai" :value="$stats['selesai']" icon="task_alt" icon-class="bg-success-50 text-success-700" />
         </section>
 
         <section class="card shadow-sm">
@@ -70,59 +58,55 @@
                     <th class="table-th w-px text-right">Aksi</th>
                 </x-slot:head>
 
-                @foreach ($tugas as $t)
+                @forelse ($tasks as $t)
                     @php
                         $payload = [
-                            'kode' => $t['kode'],
-                            'judul' => $t['judul'],
-                            'status' => $t['status'],
+                            'kode' => $t->kode,
+                            'judul' => $t->judul,
+                            'status' => $t->status->value,
                             'catatan' => '',
-                            'update_url' => '#',
+                            'update_url' => route('teknisi.tugas.status', $t),
                         ];
                     @endphp
                     <tr class="transition hover:bg-neutral-50">
-                        <td class="table-td font-mono text-xs text-neutral-500">{{ $t['kode'] }}</td>
+                        <td class="table-td font-mono text-xs text-neutral-500">{{ $t->kode }}</td>
                         <td class="table-td max-w-60">
-                            <p class="truncate font-medium" title="{{ $t['judul'] }}">{{ $t['judul'] }}</p>
+                            <p class="truncate font-medium" title="{{ $t->judul }}">{{ $t->judul }}</p>
                         </td>
-                        <td class="table-td">{{ $t['kategori'] }}</td>
+                        <td class="table-td">{{ $t->kategori }}</td>
                         <td class="table-td">
-                            <p class="font-medium text-secondary">{{ $t['tenant'] }}</p>
-                            <p class="text-[11px] text-neutral-400">{{ $t['unit'] }}</p>
+                            <p class="font-medium text-secondary">{{ $t->tenant?->user?->name ?? '-' }}</p>
+                            <p class="text-[11px] text-neutral-400">{{ $t->unit?->nama ?? '-' }}</p>
                         </td>
-                        <td class="table-td text-neutral-500">{{ $t['tanggal'] }}</td>
+                        <td class="table-td text-neutral-500">{{ $t->tanggal_lapor?->translatedFormat('d M Y') ?? '-' }}</td>
                         <td class="table-td">
-                            <x-badge type="prioritas" :value="$t['prioritas']" />
+                            <x-badge type="prioritas" :value="$t->prioritas->value" />
                         </td>
                         <td class="table-td">
-                            <x-badge type="status" :value="$t['status']" />
+                            <x-badge type="status" :value="$t->status->value" />
                         </td>
                         <td class="table-td">
                             <div class="flex items-center justify-end gap-1">
-                                <button type="button" data-update-tugas='@json($payload)'
-                                        class="grid size-8 place-items-center rounded-full text-primary transition hover:bg-primary-50" aria-label="Perbarui status">
-                                    <span class="material-symbols-outlined text-[18px]!">edit_note</span>
-                                </button>
-                                <a href="{{ route('teknisi.tugas.show', $t['kode']) }}" class="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100" aria-label="Lihat detail">
+                                @if (! in_array($t->status->value, ['Selesai', 'Ditolak', 'Dibatalkan']))
+                                    <button type="button" data-update-tugas='@json($payload)'
+                                            class="grid size-8 place-items-center rounded-full text-primary transition hover:bg-primary-50" aria-label="Perbarui status">
+                                        <span class="material-symbols-outlined text-[18px]!">edit_note</span>
+                                    </button>
+                                @endif
+                                <a href="{{ route('teknisi.tugas.show', $t) }}" class="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100" aria-label="Lihat detail">
                                     <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                 </a>
                             </div>
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td colspan="8" class="table-td text-center text-neutral-400">Belum ada tugas.</td>
+                    </tr>
+                @endforelse
 
                 <x-slot:footer>
-                    <x-pagination from="1" to="5" total="18" label="tugas">
-                        <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
-                            <span class="material-symbols-outlined text-[20px]">chevron_left</span>
-                        </button>
-                        <a href="#" class="grid size-9 place-items-center rounded-full bg-secondary text-sm font-semibold text-white" aria-current="page">1</a>
-                        <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">2</a>
-                        <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">3</a>
-                        <a href="#" class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition hover:bg-neutral-200" aria-label="Berikutnya">
-                            <span class="material-symbols-outlined text-[20px]">chevron_right</span>
-                        </a>
-                    </x-pagination>
+                    <x-pagination :paginator="$tasks" label="tugas" />
                 </x-slot:footer>
             </x-data-table>
         </section>
@@ -151,8 +135,6 @@
                     modal.showModal();
                 });
             });
-            modal?.querySelectorAll('[data-close-update]').forEach((b) => b.addEventListener('click', () => modal.close()));
-            modal?.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
         })();
     </script>
 </x-layout>

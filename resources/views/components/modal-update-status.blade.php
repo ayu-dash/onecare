@@ -38,7 +38,7 @@
                 <label for="{{ $statusId }}" class="field-label">Status <span class="text-danger-500">*</span></label>
                 <div class="relative">
                     <select id="{{ $statusId }}" name="status" required class="select">
-                        @foreach (['Menunggu', 'Diproses', 'Selesai'] as $status)
+                        @foreach (['Ditugaskan', 'Diproses', 'Selesai'] as $status)
                             <option value="{{ $status }}" @selected($currentStatus === $status)>{{ $status }}</option>
                         @endforeach
                     </select>

@@ -1,42 +1,23 @@
 <x-layout>
-    <x-slot:title>{{ $title ?? 'Onecare' }}</x-slot:title>
+    <x-slot:title>{{ $title ?? 'Dashboard' }}</x-slot:title>
 
     <x-page role="teknisi">
-
         @php
-            $teknisi = ['nama' => 'Hendra Kurniawan', 'keahlian' => 'AC & Pendingin'];
-            $tugas = [
-                ['kode' => 'KLH-2026-0012', 'judul' => 'AC kamar utama tidak dingin', 'tenant' => 'Siti Rahmawati', 'unit' => 'Tower B - 0502', 'prioritas' => 'Tinggi', 'status' => 'Diproses', 'tanggal' => '25 Nov 2026'],
-                ['kode' => 'KLH-2026-0009', 'judul' => 'Keran wastafel bocor',        'tenant' => 'Dewi Lestari',   'unit' => 'Tower B - 0701', 'prioritas' => 'Sedang', 'status' => 'Menunggu', 'tanggal' => '24 Nov 2026'],
-                ['kode' => 'KLH-2026-0007', 'judul' => 'Lampu koridor mati',          'tenant' => 'Budi Santoso',   'unit' => 'Ruko C-08',      'prioritas' => 'Rendah', 'status' => 'Selesai',  'tanggal' => '22 Nov 2026'],
-                ['kode' => 'KLH-2026-0003', 'judul' => 'Pintu balkon sulit dikunci',  'tenant' => 'Ahmad Fauzi',    'unit' => 'Tower A - 0811', 'prioritas' => 'Sedang', 'status' => 'Selesai',  'tanggal' => '20 Nov 2026'],
-            ];
-
-            // Kinerja bulan ini
-            $kinerja = [
-                'total'     => 21,        // total tugas bulan ini
-                'tepat'     => 18,        // selesai < 4 jam
-                'ketepatan' => 92,        // %
-                'durasi'    => '1.8 Jam',
-                'rating'    => 4.9,
-            ];
-            // floor => 85% (sesuai desain). Ganti ke round() kalau ingin 86%.
-            $sla = (int) floor($kinerja['tepat'] / $kinerja['total'] * 100);
-
+            $nama = $technician?->user?->name ?? auth()->user()->name ?? '-';
+            $keahlian = $technician?->keahlian ?? '-';
+            $total = max(1, (int) ($kinerja['total'] ?? 0));
+            $tepat = (int) ($kinerja['tepat'] ?? 0);
+            $sla = $total > 0 ? (int) floor(($tepat / $total) * 100) : 0;
         @endphp
 
-        {{-- Statistik --}}
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <x-stat-card label="Total Tugas" value="18" icon="assignment" icon-class="bg-primary-50 text-primary" />
-            <x-stat-card label="Menunggu" value="3" icon="hourglass_top" icon-class="bg-warning-100 text-warning-600" />
-            <x-stat-card label="Diproses" value="4" icon="engineering" icon-class="bg-info-50 text-info-600" />
-            <x-stat-card label="Selesai" value="11" icon="task_alt" icon-class="bg-success-50 text-success-700" />
+            <x-stat-card label="Total Tugas" :value="$stats['total']" icon="assignment" icon-class="bg-primary-50 text-primary" />
+            <x-stat-card label="Menunggu" :value="$stats['menunggu']" icon="hourglass_top" icon-class="bg-warning-100 text-warning-600" />
+            <x-stat-card label="Diproses" :value="$stats['diproses']" icon="engineering" icon-class="bg-info-50 text-info-600" />
+            <x-stat-card label="Selesai" :value="$stats['selesai']" icon="task_alt" icon-class="bg-success-50 text-success-700" />
         </section>
 
-        {{-- Konten utama: tabel tugas + kartu kinerja --}}
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-
-            {{-- Tugas terbaru --}}
             <section class="card min-w-0 shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -56,67 +37,57 @@
                         <th class="table-th w-px text-right">Aksi</th>
                     </x-slot:head>
 
-                    @foreach ($tugas as $t)
+                    @forelse ($tugas as $t)
                         @php
                             $payload = [
-                                'kode' => $t['kode'],
-                                'judul' => $t['judul'],
-                                'status' => $t['status'],
+                                'kode' => $t->kode,
+                                'judul' => $t->judul,
+                                'status' => $t->status->value,
                                 'catatan' => '',
-                                'update_url' => '#',
+                                'update_url' => route('teknisi.tugas.status', $t),
                             ];
                         @endphp
                         <tr class="transition hover:bg-neutral-50">
-                            <td class="table-td font-mono text-xs text-neutral-500">{{ $t['kode'] }}</td>
+                            <td class="table-td font-mono text-xs text-neutral-500">{{ $t->kode }}</td>
                             <td class="table-td max-w-60">
-                                <p class="truncate font-medium" title="{{ $t['judul'] }}">{{ $t['judul'] }}</p>
+                                <p class="truncate font-medium" title="{{ $t->judul }}">{{ $t->judul }}</p>
                             </td>
                             <td class="table-td">
-                                <p class="font-medium text-secondary">{{ $t['tenant'] }}</p>
-                                <p class="text-[11px] text-neutral-400">{{ $t['unit'] }}</p>
+                                <p class="font-medium text-secondary">{{ $t->tenant?->user?->name ?? '-' }}</p>
+                                <p class="text-[11px] text-neutral-400">{{ $t->unit?->nama ?? '-' }}</p>
                             </td>
-                            <td class="table-td text-neutral-500">{{ $t['tanggal'] }}</td>
+                            <td class="table-td text-neutral-500">{{ $t->tanggal_lapor?->translatedFormat('d M Y') ?? '-' }}</td>
                             <td class="table-td">
-                                <x-badge type="prioritas" :value="$t['prioritas']" />
+                                <x-badge type="prioritas" :value="$t->prioritas->value" />
                             </td>
                             <td class="table-td">
-                                <x-badge type="status" :value="$t['status']" />
+                                <x-badge type="status" :value="$t->status->value" />
                             </td>
                             <td class="table-td">
                                 <div class="flex items-center justify-end gap-1">
-                                    <button type="button" data-update-tugas='@json($payload)'
-                                            class="grid size-8 place-items-center rounded-full text-primary transition hover:bg-primary-50" aria-label="Perbarui status">
-                                        <span class="material-symbols-outlined text-[18px]!">edit_note</span>
-                                    </button>
-                                    <a href="{{ route('teknisi.tugas.show', $t['kode']) }}" class="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100" aria-label="Lihat detail">
+                                    @if (! in_array($t->status->value, ['Selesai', 'Ditolak', 'Dibatalkan']))
+                                        <button type="button" data-update-tugas='@json($payload)'
+                                                class="grid size-8 place-items-center rounded-full text-primary transition hover:bg-primary-50" aria-label="Perbarui status">
+                                            <span class="material-symbols-outlined text-[18px]!">edit_note</span>
+                                        </button>
+                                    @endif
+                                    <a href="{{ route('teknisi.tugas.show', $t) }}" class="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100" aria-label="Lihat detail">
                                         <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                     </a>
                                 </div>
                             </td>
                         </tr>
-                    @endforeach
-
-                    <x-slot:footer>
-                        <x-pagination from="1" to="4" total="18" label="tugas">
-                            <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
-                                <span class="material-symbols-outlined text-[20px]">chevron_left</span>
-                            </button>
-                            <a href="#" class="grid size-9 place-items-center rounded-full bg-secondary text-sm font-semibold text-white" aria-current="page">1</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">2</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">3</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition hover:bg-neutral-200" aria-label="Berikutnya">
-                                <span class="material-symbols-outlined text-[20px]">chevron_right</span>
-                            </a>
-                        </x-pagination>
-                    </x-slot:footer>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="table-td text-center text-neutral-400">Belum ada tugas.</td>
+                        </tr>
+                    @endforelse
                 </x-data-table>
             </section>
 
-            {{-- Penyelesaian Bulan Ini --}}
             <section class="card shadow-sm">
                 <h2 class="text-xl font-bold">Penyelesaian Bulan Ini</h2>
 
-                {{-- Gauge SLA --}}
                 <div class="relative mx-auto mt-6 w-64"
                      role="img"
                      aria-label="Efisiensi SLA {{ $sla }} persen">
@@ -127,10 +98,8 @@
                                 <stop offset="100%" stop-color="#2d4d3b"/>
                             </linearGradient>
                         </defs>
-                        {{-- Track --}}
                         <path d="M 20 100 A 80 80 0 0 1 180 100"
                               fill="none" stroke="#e3ece7" stroke-width="14" stroke-linecap="round"/>
-                        {{-- Progress (pathLength=100 => dasharray langsung dalam persen) --}}
                         <path d="M 20 100 A 80 80 0 0 1 180 100"
                               fill="none" stroke="url(#slaGradient)" stroke-width="14" stroke-linecap="round"
                               pathLength="100" stroke-dasharray="{{ $sla }} 100"/>
@@ -149,7 +118,6 @@
 
                 <hr class="my-5 border-neutral-100">
 
-                {{-- Ketepatan waktu --}}
                 <div class="flex items-center justify-between text-sm">
                     <span class="text-neutral-500">Ketepatan Waktu</span>
                     <span class="font-bold">{{ $kinerja['ketepatan'] }}%</span>
@@ -160,7 +128,6 @@
                     <div class="h-full rounded-full bg-primary-700" style="width: {{ $kinerja['ketepatan'] }}%"></div>
                 </div>
 
-                {{-- Rata-rata durasi kerja --}}
                 <div class="mt-5 flex items-center justify-between gap-3 text-sm">
                     <span class="flex items-center gap-2 text-neutral-500">
                         <span class="material-symbols-outlined text-[20px]!" aria-hidden="true">timer</span>
@@ -169,7 +136,6 @@
                     <span class="font-bold">{{ $kinerja['durasi'] }}</span>
                 </div>
             </section>
-
         </div>
     </x-page>
 

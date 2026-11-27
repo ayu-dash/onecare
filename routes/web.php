@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\TenantController as AdminTenantController;
 use App\Http\Controllers\Admin\UnitController as AdminUnitController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Teknisi\DashboardController as TeknisiDashboardController;
+use App\Http\Controllers\Teknisi\TaskController as TeknisiTaskController;
 use App\Http\Controllers\Tenant\ComplaintController as TenantComplaintController;
 use App\Http\Controllers\Tenant\DashboardController as TenantDashboardController;
 use App\Models\Complaint;
@@ -31,7 +33,7 @@ Route::middleware('auth')->group(function () {
 
         return match ($role) {
             'admin' => app(AdminDashboardController::class)->index(),
-            'teknisi' => view('teknisi.dashboard', ['title' => 'Dashboard']),
+            'teknisi' => app(TeknisiDashboardController::class)->index($request),
             'tenant' => app(TenantDashboardController::class)->index($request),
             default => abort(403),
         };
@@ -111,8 +113,9 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:teknisi')->group(function () {
-        Route::get('/tugas', fn () => view('teknisi.tugas', ['title' => 'Tugas Saya']))->name('teknisi.tugas.index');
-        Route::get('/tugas/{id}', fn ($id) => view('teknisi.tugas-detail', ['title' => 'Detail Tugas', 'id' => $id]))->name('teknisi.tugas.show');
+        Route::get('/tugas', [TeknisiTaskController::class, 'index'])->name('teknisi.tugas.index');
+        Route::get('/tugas/{complaint}', [TeknisiTaskController::class, 'show'])->name('teknisi.tugas.show');
+        Route::put('/tugas/{complaint}/status', [TeknisiTaskController::class, 'updateStatus'])->name('teknisi.tugas.status');
     });
 
     Route::get('/profile', function () {
