@@ -1,7 +1,7 @@
 <x-layout>
     <x-slot:title>{{ $title ?? 'RBAC' }}</x-slot:title>
 
-    <x-page role="admin">
+    <x-page :role="auth()->user()->role">
         <section class="card shadow-sm">
             <div class="flex flex-wrap items-center gap-3">
                 <div class="w-full">

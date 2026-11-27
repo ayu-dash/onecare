@@ -3,6 +3,9 @@
         ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard', 'tenant.dashboard']],
         ['label' => 'Keluhan Saya', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*']],
     ];
+    if (auth()->user()?->can('rbac.manage')) {
+        $links[] = ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'active' => ['rbac.*']];
+    }
     $avatar = auth()->user()->avatar_url;
 @endphp
 

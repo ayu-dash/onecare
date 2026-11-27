@@ -157,10 +157,11 @@ Route::middleware('auth')->group(function () {
             Route::delete('/teknisi/{technician}', [AdminTechnicianController::class, 'destroy'])->name('teknisi.destroy');
         });
 
-        Route::middleware('can:rbac.manage')->group(function () {
-            Route::get('/rbac', [RbacController::class, 'index'])->name('rbac.index');
-            Route::put('/rbac/{role}', [RbacController::class, 'update'])->name('rbac.update');
-        });
+    });
+
+    Route::middleware('can:rbac.manage')->group(function () {
+        Route::get('/rbac', [RbacController::class, 'index'])->name('rbac.index');
+        Route::put('/rbac/{role}', [RbacController::class, 'update'])->name('rbac.update');
     });
 
     Route::middleware('role:teknisi')->group(function () {

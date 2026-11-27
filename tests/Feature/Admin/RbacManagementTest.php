@@ -4,6 +4,9 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\Technician;
+use App\Models\Tenant;
+use App\Models\Unit;
 use App\Models\User;
 use Database\Seeders\RbacSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,6 +57,20 @@ class RbacManagementTest extends TestCase
         $response->assertForbidden();
     }
 
+    public function test_non_admin_with_permission_can_access_rbac(): void
+    {
+        $user = User::factory()->create(['role' => 'tenant']);
+        $role = Role::where('slug', 'tenant')->firstOrFail();
+        $role->permissions()->sync(Permission::whereIn('slug', [
+            'dashboard.view', 'complaints.view-own', 'complaints.create', 'rbac.manage',
+        ])->pluck('id'));
+
+        $response = $this->actingAs($user->fresh())->get(route('rbac.index'));
+
+        $response->assertOk();
+        $response->assertViewIs('admin.rbac');
+    }
+
     public function test_admin_permission_controls_admin_routes(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
@@ -72,7 +89,7 @@ class RbacManagementTest extends TestCase
     public function test_teknisi_permission_controls_task_routes(): void
     {
         $user = User::factory()->technician()->create();
-        \App\Models\Technician::factory()->for($user)->create();
+        Technician::factory()->for($user)->create();
         $role = Role::where('slug', 'teknisi')->firstOrFail();
 
         $this->actingAs($user)->get(route('teknisi.tugas.index'))->assertOk();
@@ -85,8 +102,8 @@ class RbacManagementTest extends TestCase
     public function test_tenant_permission_controls_complaint_routes(): void
     {
         $user = User::factory()->tenant()->create();
-        $unit = \App\Models\Unit::factory()->create();
-        \App\Models\Tenant::factory()->for($user)->for($unit)->create();
+        $unit = Unit::factory()->create();
+        Tenant::factory()->for($user)->for($unit)->create();
         $role = Role::where('slug', 'tenant')->firstOrFail();
 
         $this->actingAs($user)->get(route('keluhan.index'))->assertOk();
@@ -99,8 +116,8 @@ class RbacManagementTest extends TestCase
     public function test_tenant_create_permission_controls_store(): void
     {
         $user = User::factory()->tenant()->create();
-        $unit = \App\Models\Unit::factory()->create();
-        \App\Models\Tenant::factory()->for($user)->for($unit)->create();
+        $unit = Unit::factory()->create();
+        Tenant::factory()->for($user)->for($unit)->create();
         $role = Role::where('slug', 'tenant')->firstOrFail();
 
         $payload = [
