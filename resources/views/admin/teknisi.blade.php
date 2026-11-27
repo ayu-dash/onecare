@@ -193,11 +193,26 @@
                     </div>
 
                     <div>
-                        <label for="teknisi-password" class="field-label">
-                            <span id="teknisi-password-label">Password Awal Akun</span>
-                            <span id="teknisi-password-wajib" class="text-danger-500">*</span>
-                        </label>
-                        <input type="password" id="teknisi-password" name="password" required minlength="8" class="input" autocomplete="new-password">
+                        <div class="mb-1.5 flex items-center justify-between">
+                            <label for="teknisi-password" class="text-xs font-medium text-secondary">
+                                <span id="teknisi-password-label">Password Awal Akun</span>
+                                <span id="teknisi-password-wajib" class="text-danger-500">*</span>
+                            </label>
+                            <button type="button" id="btn-generate-teknisi-password"
+                                    class="inline-flex items-center gap-1 text-xs font-semibold text-primary transition hover:opacity-80">
+                                <span class="material-symbols-outlined text-[16px]!">auto_fix_high</span> Buat Otomatis
+                            </button>
+                        </div>
+                        <div class="relative">
+                            <span class="material-symbols-outlined input-icon">key</span>
+                            <input type="password" id="teknisi-password" name="password" required minlength="8"
+                                   class="input pl-10 pr-11 font-semibold" autocomplete="new-password">
+                            <button type="button" id="btn-toggle-teknisi-password"
+                                    class="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-neutral-400 transition hover:bg-neutral-200"
+                                    aria-label="Tampilkan password">
+                                <span class="material-symbols-outlined text-[18px]!">visibility</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -226,7 +241,24 @@
             const pwInput = document.getElementById('teknisi-password');
             const pwLabel = document.getElementById('teknisi-password-label');
             const pwWajib = document.getElementById('teknisi-password-wajib');
+            const btnGenerate = document.getElementById('btn-generate-teknisi-password');
+            const btnToggle = document.getElementById('btn-toggle-teknisi-password');
             const el = (id) => document.getElementById(id);
+
+            const generatePassword = () => {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+                const rand = Array.from(crypto.getRandomValues(new Uint8Array(6)))
+                    .map((n) => chars[n % chars.length]).join('');
+                pwInput.value = 'Teknisi-' + rand + '#' + new Date().getFullYear();
+            };
+
+            btnGenerate.addEventListener('click', generatePassword);
+
+            btnToggle.addEventListener('click', () => {
+                const tampil = pwInput.type === 'password';
+                pwInput.type = tampil ? 'text' : 'password';
+                btnToggle.querySelector('span').textContent = tampil ? 'visibility_off' : 'visibility';
+            });
 
             const setMode = (mode) => {
                 const edit = mode === 'edit';
@@ -245,11 +277,14 @@
             const resetForm = () => {
                 form.reset();
                 form.action = form.dataset.storeAction;
+                pwInput.type = 'password';
+                btnToggle.querySelector('span').textContent = 'visibility';
                 setMode('tambah');
             };
 
             el('btn-tambah-teknisi').addEventListener('click', () => {
                 resetForm();
+                generatePassword();
                 modal.showModal();
             });
 
