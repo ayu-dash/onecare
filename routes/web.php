@@ -7,6 +7,8 @@ use App\Http\Controllers\Admin\TenantController as AdminTenantController;
 use App\Http\Controllers\Admin\UnitController as AdminUnitController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Tenant\ComplaintController as TenantComplaintController;
+use App\Http\Controllers\Tenant\DashboardController as TenantDashboardController;
 use App\Models\Complaint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +32,7 @@ Route::middleware('auth')->group(function () {
         return match ($role) {
             'admin' => app(AdminDashboardController::class)->index(),
             'teknisi' => view('teknisi.dashboard', ['title' => 'Dashboard']),
-            'tenant' => view('tenant.dashboard', ['title' => 'Dashboard']),
+            'tenant' => app(TenantDashboardController::class)->index($request),
             default => abort(403),
         };
     })->name('dashboard');
@@ -43,7 +45,7 @@ Route::middleware('auth')->group(function () {
 
         return match ($role) {
             'admin' => app(AdminComplaintController::class)->index($request),
-            'tenant' => view('tenant.keluhan', ['title' => 'Keluhan Saya']),
+            'tenant' => app(TenantComplaintController::class)->index($request),
             default => abort(403),
         };
     })->name('keluhan.index');
@@ -55,15 +57,29 @@ Route::middleware('auth')->group(function () {
 
         return match ($role) {
             'admin' => app(AdminComplaintController::class)->show(Complaint::withTrashed()->findOrFail($complaint)),
-            'tenant' => view('tenant.keluhan-detail', ['title' => 'Detail Keluhan', 'id' => $complaint]),
+            'tenant' => app(TenantComplaintController::class)->show($request, Complaint::findOrFail($complaint)),
             default => abort(403),
         };
     })->name('keluhan.show');
 
     Route::get('/__keluhan/tenant/{id}', fn ($id) => redirect()->route('keluhan.show', $id))->name('tenant.keluhan.show');
 
+    Route::middleware('role:tenant')->group(function () {
+        Route::post('/keluhan', [TenantComplaintController::class, 'store'])->name('tenant.keluhan.store');
+        Route::put('/keluhan/{complaint}', [TenantComplaintController::class, 'update'])->name('tenant.keluhan.update');
+    });
+
+    Route::delete('/keluhan/{complaint}', function (Request $request, string $complaint) {
+        $role = Auth::user()->role ?? null;
+
+        return match ($role) {
+            'admin' => app(AdminComplaintController::class)->destroy(Complaint::withTrashed()->findOrFail($complaint)),
+            'tenant' => app(TenantComplaintController::class)->destroy($request, Complaint::findOrFail($complaint)),
+            default => abort(403),
+        };
+    })->name('keluhan.destroy');
+
     Route::middleware('role:admin')->group(function () {
-        Route::delete('/keluhan/{complaint}', [AdminComplaintController::class, 'destroy'])->name('keluhan.destroy');
         Route::post('/keluhan/{complaint}/assign', [AdminComplaintController::class, 'assign'])->name('keluhan.assign');
         Route::post('/keluhan/{complaint}/reject', [AdminComplaintController::class, 'reject'])->name('keluhan.reject');
 

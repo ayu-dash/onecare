@@ -1,41 +1,30 @@
 <x-layout>
-    <x-slot:title>{{ $title ?? 'Onecare' }}</x-slot:title>
+    <x-slot:title>{{ $title ?? 'Dashboard' }}</x-slot:title>
 
     @php
-        $tenant = [
-            'nama'  => 'Sari Indah',
-            'peran' => 'Tenant Residensial',
-        ];
+        $nama = $tenant?->user?->name ?? auth()->user()->name ?? '-';
+        $unit = $tenant?->unit;
+        $akhir = $tenant?->tanggal_akhir_sewa;
+        $sisaBulan = $akhir ? max(0, (int) now()->startOfDay()->diffInMonths($akhir->startOfDay(), false)) : null;
+        $masaSewaSub = $akhir
+            ? ($akhir->isPast() ? 'Kedaluwarsa' : 'Aktif, sisa ' . $sisaBulan . ' bulan')
+            : '-';
 
-        $unit = [
-            ['icon' => 'apartment',      'label' => 'Nomor & Menara Unit', 'value' => 'Tower B - Unit 0502',      'sub' => 'Lantai 5'],
-            ['icon' => 'bed',            'label' => 'Tipe Unit',           'value' => '2 Bedroom Deluxe',         'sub' => 'Luas bersih 64 m²'],
-            ['icon' => 'calendar_month', 'label' => 'Masa Sewa Kontrak',   'value' => '01 Jan 2024 - 31 Des 2026', 'sub' => 'Aktif, sisa 10 bulan'],
+        $unitRows = [
+            ['icon' => 'apartment', 'label' => 'Nomor & Menara Unit', 'value' => $unit?->nama ?? '-', 'sub' => $unit?->lantai_label ?? '-'],
+            ['icon' => 'bed', 'label' => 'Tipe Unit', 'value' => $unit?->tipe ?? '-', 'sub' => $unit ? 'Luas bersih ' . $unit->luas_label : '-'],
+            ['icon' => 'calendar_month', 'label' => 'Masa Sewa Kontrak', 'value' => ($tenant?->tanggal_mulai_sewa?->format('d M Y') ?? '-') . ' - ' . ($akhir?->format('d M Y') ?? '-'), 'sub' => $masaSewaSub],
         ];
 
         $kontak = [
-            ['icon' => 'chat', 'bg' => 'bg-success-700', 'label' => 'WhatsApp', 'value' => '+62 812-5550-0199',  'aksi' => 'Chat',    'href' => 'https://wa.me/6281255500199', 'external' => true],
-            ['icon' => 'mail', 'bg' => 'bg-primary',     'label' => 'Email',    'value' => 'pengelola@onecare.id', 'aksi' => 'Kirim',   'href' => 'mailto:pengelola@onecare.id', 'external' => false],
-            ['icon' => 'call', 'bg' => 'bg-info-600',    'label' => 'Telepon',  'value' => '+62 21-555-0199',      'aksi' => 'Panggil', 'href' => 'tel:+62215550199',            'external' => false],
+            ['icon' => 'chat', 'bg' => 'bg-success-700', 'label' => 'WhatsApp', 'value' => '+62 812-5550-0199', 'aksi' => 'Chat', 'href' => 'https://wa.me/6281255500199', 'external' => true],
+            ['icon' => 'mail', 'bg' => 'bg-primary', 'label' => 'Email', 'value' => 'pengelola@onecare.id', 'aksi' => 'Kirim', 'href' => 'mailto:pengelola@onecare.id', 'external' => false],
+            ['icon' => 'call', 'bg' => 'bg-info-600', 'label' => 'Telepon', 'value' => '+62 21-555-0199', 'aksi' => 'Panggil', 'href' => 'tel:+62215550199', 'external' => false],
         ];
-
-        $keluhan = [
-            ['kode' => 'KLH-2023-0041', 'judul' => 'AC Mati & Bocor di Ruang Tamu',     'kategori' => 'AC & Sirkulasi',          'waktu' => 'Hari ini, 09:30 WIB',    'status' => 'Diproses'],
-            ['kode' => 'KLH-2023-0039', 'judul' => 'Kran Air Wastafel Dapur Patah',     'kategori' => 'Sanitasi & Plumbing',     'waktu' => 'Kemarin, 14:15 WIB',     'status' => 'Menunggu'],
-            ['kode' => 'KLH-2023-0032', 'judul' => 'Saklar Lampu Kamar Mandi Berkedip', 'kategori' => 'Kelistrikan',             'waktu' => '26 Feb 2026, 11:20 WIB', 'status' => 'Diproses'],
-            ['kode' => 'KLH-2023-0029', 'judul' => 'Pembersihan Saluran Talang Balkon', 'kategori' => 'Fasilitas Umum & Balkon', 'waktu' => '24 Feb 2026, 16:00 WIB', 'status' => 'Selesai'],
-        ];
-
-        $aktif = collect($keluhan)->where('status', '!=', 'Selesai')->count();
     @endphp
 
-    {{-- main container --}}
     <x-page role="tenant">
-
-        {{-- bento grid --}}
         <section class="grid gap-4 grid-cols-2 lg:grid-cols-4">
-
-            {{-- hero --}}
             <div class="relative col-span-2 lg:col-span-4 flex min-h-50 flex-col justify-end overflow-hidden rounded-3xl p-5 text-white shadow-sm sm:min-h-55 sm:p-6">
                 <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80"
                      alt="Gedung hunian"
@@ -54,14 +43,11 @@
                 </div>
             </div>
 
-            <x-stat-card label="Total Keluhan" value="12" icon="assignment" icon-class="bg-primary-50 text-primary " />
-            <x-stat-card label="Menunggu" value="1" icon="hourglass_top" icon-class="bg-warning-100 text-warning-600 " />
-            <x-stat-card label="Diproses" value="2" icon="engineering" icon-class="bg-info-50 text-info-600" />
+            <x-stat-card label="Total Keluhan" :value="$stats['total']" icon="assignment" icon-class="bg-primary-50 text-primary " />
+            <x-stat-card label="Menunggu" :value="$stats['menunggu']" icon="hourglass_top" icon-class="bg-warning-100 text-warning-600 " />
+            <x-stat-card label="Diproses" :value="$stats['diproses']" icon="engineering" icon-class="bg-info-50 text-info-600" />
+            <x-stat-card-featured label="Selesai" :value="$stats['selesai']" icon="task_alt" />
 
-            <x-stat-card-featured label="Selesai" value="91" icon="task_alt" />
-
-
-            {{-- keluhan terbaru --}}
             <div class="card shadow-sm col-span-2 lg:col-span-4">
                 <div class="flex items-start justify-between gap-3">
                     <div>
@@ -74,26 +60,26 @@
                 </div>
 
                 <div class="mt-4 flex flex-col gap-3">
-                    @foreach ($keluhan as $k)
+                    @forelse ($recentComplaints as $k)
                         <div class="rounded-2xl bg-neutral-50 p-3">
                             <div class="flex flex-wrap items-center gap-2">
-                                <p class="font-bold">{{ $k['judul'] }}</p>
-                                <x-badge type="status" :value="$k['status']" />
+                                <p class="font-bold">{{ $k->judul }}</p>
+                                <x-badge type="status" :value="$k->status->value" />
                             </div>
                             <p class="mt-1 text-sm text-neutral-500">
-                                <span class="font-semibold text-secondary">{{ $k['kode'] }}</span> • {{ $k['kategori'] }} •
-                                <span class="material-symbols-outlined align-middle text-base!">schedule</span> {{ $k['waktu'] }}
+                                <span class="font-semibold text-secondary">{{ $k->kode }}</span> • {{ $k->kategori }} •
+                                <span class="material-symbols-outlined align-middle text-base!">schedule</span> {{ $k->tanggal_lapor?->translatedFormat('d M Y, H:i') ?? '-' }}
                             </p>
-                            <a href="#" class="mt-3 block w-full rounded-xl bg-tertiary py-2 text-center text-sm font-semibold text-white hover:opacity-90">
+                            <a href="{{ route('keluhan.show', $k) }}" class="mt-3 block w-full rounded-xl bg-tertiary py-2 text-center text-sm font-semibold text-white hover:opacity-90">
                                 Lihat Detail
                             </a>
                         </div>
-                    @endforeach
+                    @empty
+                        <p class="py-6 text-center text-sm text-neutral-400">Belum ada keluhan.</p>
+                    @endforelse
                 </div>
             </div>
 
-           
-            {{-- hubungi pengelola --}}
             <div class="card shadow-sm col-span-2">
                 <h2 class="text-xl font-bold">Hubungi Pengelola</h2>
                 <p class="text-sm text-neutral-400">Pilih kanal yang paling nyaman untuk Anda</p>
@@ -118,27 +104,24 @@
                     @endforeach
                 </div>
 
-                
-
                 <p class="mt-4 flex items-center gap-2 text-sm text-neutral-400">
                     <span class="material-symbols-outlined text-base!">schedule</span>
                     Senin – Minggu, 08:00 – 20:00 WIB
                 </p>
             </div>
 
-             {{-- informasi unit --}}
             <div class="card shadow-sm col-span-2">
                 <div class="flex items-center gap-3">
-                    <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ urlencode($tenant['nama']) }}"
-                         alt="" class="size-12 rounded-full bg-neutral-100">
+                    <img src="{{ $tenant?->user?->avatar_url ?? auth()->user()->avatar_url }}"
+                         alt="" class="size-12 rounded-full bg-neutral-100 object-cover">
                     <div>
-                        <h2 class="text-xl font-bold">{{ $tenant['nama'] }}</h2>
-                        <p class="text-sm text-neutral-400">{{ $tenant['peran'] }}</p>
+                        <h2 class="text-xl font-bold">{{ $nama }}</h2>
+                        <p class="text-sm text-neutral-400">{{ $tenant?->tipe_tenant ?? 'Tenant' }}</p>
                     </div>
                 </div>
 
                 <div class="mt-4 flex flex-col gap-3">
-                    @foreach ($unit as $row)
+                    @foreach ($unitRows as $row)
                         <div class="flex items-start gap-3 rounded-2xl bg-neutral-50 p-3">
                             <div class="grid size-10 shrink-0 place-items-center rounded-full bg-primary-50 text-primary">
                                 <span class="material-symbols-outlined text-xl!">{{ $row['icon'] }}</span>
@@ -152,10 +135,8 @@
                     @endforeach
                 </div>
             </div>
-
-
         </section>
     </x-page>
 
-    <x-modal-buat-keluhan />
+    <x-modal-buat-keluhan :action="route('tenant.keluhan.store')" />
 </x-layout>

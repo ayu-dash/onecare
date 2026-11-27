@@ -1,8 +1,7 @@
 <x-layout>
-    <x-slot:title>{{ $title ?? 'Onecare' }}</x-slot:title>
+    <x-slot:title>{{ $title ?? 'Keluhan Saya' }}</x-slot:title>
 
     <x-page role="tenant">
-        
         <header class="flex flex-col gap-4 pt-6 sm:flex-row sm:items-end sm:justify-between">
             <div>
                 <p class="text-sm text-neutral-500">Kelola laporan kendala unit Anda</p>
@@ -14,22 +13,11 @@
             </button>
         </header>
 
-        @php
-            $keluhan = [
-                ['kode' => 'KLH-2026-0012', 'judul' => 'AC kamar utama tidak dingin',       'kategori' => 'AC & Sirkulasi', 'tanggal' => '25 Nov 2026', 'status' => 'Menunggu', 'prioritas' => 'Tinggi'],
-                ['kode' => 'KLH-2026-0009', 'judul' => 'Keran wastafel bocor',              'kategori' => 'Plumbing',       'tanggal' => '20 Nov 2026', 'status' => 'Diproses', 'prioritas' => 'Sedang'],
-                ['kode' => 'KLH-2026-0007', 'judul' => 'Lampu koridor mati',                'kategori' => 'Kelistrikan',    'tanggal' => '18 Nov 2026', 'status' => 'Selesai',  'prioritas' => 'Rendah'],
-                ['kode' => 'KLH-2026-0003', 'judul' => 'Pintu balkon sulit dikunci',        'kategori' => 'Fasilitas',      'tanggal' => '12 Nov 2026', 'status' => 'Selesai',  'prioritas' => 'Sedang'],
-                ['kode' => 'KLH-2026-0001', 'judul' => 'Rembesan air plafon kamar tidur',   'kategori' => 'Struktural',     'tanggal' => '05 Nov 2026', 'status' => 'Selesai',  'prioritas' => 'Tinggi'],
-            ];
-
-        @endphp
-
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <x-stat-card label="Total Keluhan" value="12" icon="assignment" icon-class="bg-primary-50 text-primary" />
-            <x-stat-card label="Menunggu" value="2" icon="hourglass_top" icon-class="bg-warning-100 text-warning-600" />
-            <x-stat-card label="Diproses" value="3" icon="engineering" icon-class="bg-info-50 text-info-600" />
-            <x-stat-card label="Selesai" value="7" icon="task_alt" icon-class="bg-success-50 text-success-700" />
+            <x-stat-card label="Total Keluhan" :value="$stats['total']" icon="assignment" icon-class="bg-primary-50 text-primary" />
+            <x-stat-card label="Menunggu" :value="$stats['menunggu']" icon="hourglass_top" icon-class="bg-warning-100 text-warning-600" />
+            <x-stat-card label="Diproses" :value="$stats['diproses']" icon="engineering" icon-class="bg-info-50 text-info-600" />
+            <x-stat-card label="Selesai" :value="$stats['selesai']" icon="task_alt" icon-class="bg-success-50 text-success-700" />
         </section>
 
         <section class="card shadow-sm">
@@ -80,68 +68,64 @@
                     <th class="table-th w-px text-right">Aksi</th>
                 </x-slot:head>
 
-                @foreach ($keluhan as $k)
+                @forelse ($complaints as $k)
                     @php
+                        $canEdit = $k->status === \App\Enums\ComplaintStatus::Menunggu;
                         $payload = [
-                            'kode' => $k['kode'],
-                            'judul' => $k['judul'],
-                            'kategori' => $k['kategori'],
-                            'prioritas' => $k['prioritas'],
-                            'deskripsi' => $k['judul'],
-                            'update_url' => '#',
+                            'kode' => $k->kode,
+                            'judul' => $k->judul,
+                            'kategori' => $k->kategori,
+                            'prioritas' => $k->prioritas->value,
+                            'deskripsi' => $k->deskripsi,
+                            'update_url' => route('tenant.keluhan.update', $k),
                         ];
                     @endphp
                     <tr class="transition hover:bg-neutral-50">
-                        <td class="table-td font-mono text-xs text-neutral-500">{{ $k['kode'] }}</td>
+                        <td class="table-td font-mono text-xs text-neutral-500">{{ $k->kode }}</td>
                         <td class="table-td max-w-65">
-                            <p class="truncate font-medium" title="{{ $k['judul'] }}">{{ $k['judul'] }}</p>
+                            <p class="truncate font-medium" title="{{ $k->judul }}">{{ $k->judul }}</p>
                         </td>
-                        <td class="table-td">{{ $k['kategori'] }}</td>
-                        <td class="table-td text-neutral-500">{{ $k['tanggal'] }}</td>
+                        <td class="table-td">{{ $k->kategori }}</td>
+                        <td class="table-td text-neutral-500">{{ $k->tanggal_lapor?->translatedFormat('d M Y') ?? '-' }}</td>
                         <td class="table-td">
-                            <x-badge type="prioritas" :value="$k['prioritas']" />
+                            <x-badge type="prioritas" :value="$k->prioritas->value" />
                         </td>
                         <td class="table-td">
-                            <x-badge type="status" :value="$k['status']" />
+                            <x-badge type="status" :value="$k->status->value" />
                         </td>
                         <td class="table-td">
                             <div class="flex items-center justify-end gap-1">
-                                <a href="{{ route('tenant.keluhan.show', $k['kode']) }}" class="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100" aria-label="Lihat detail">
+                                <a href="{{ route('keluhan.show', $k) }}" class="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100" aria-label="Lihat detail">
                                     <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                 </a>
-                                <button type="button" data-edit-keluhan='@json($payload)'
-                                        class="grid size-8 place-items-center rounded-full text-primary transition hover:bg-primary-50" aria-label="Ubah">
-                                    <span class="material-symbols-outlined text-[18px]!">edit</span>
-                                </button>
-                                <button type="button" data-delete-keluhan data-delete-name="{{ $k['judul'] }}" data-delete-url="#"
-                                        class="grid size-8 place-items-center rounded-full text-danger-500 transition hover:bg-danger-50" aria-label="Hapus">
-                                    <span class="material-symbols-outlined text-[18px]!">delete</span>
-                                </button>
+                                @if ($canEdit)
+                                    <button type="button" data-edit-keluhan='@json($payload)'
+                                            class="grid size-8 place-items-center rounded-full text-primary transition hover:bg-primary-50" aria-label="Ubah">
+                                        <span class="material-symbols-outlined text-[18px]!">edit</span>
+                                    </button>
+                                    <button type="button" data-delete-keluhan data-delete-name="{{ $k->judul }}" data-delete-url="{{ route('keluhan.destroy', $k) }}"
+                                            class="grid size-8 place-items-center rounded-full text-danger-500 transition hover:bg-danger-50" aria-label="Hapus">
+                                        <span class="material-symbols-outlined text-[18px]!">delete</span>
+                                    </button>
+                                @endif
                             </div>
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td colspan="7" class="table-td text-center text-neutral-400">Belum ada keluhan.</td>
+                    </tr>
+                @endforelse
 
                 <x-slot:footer>
-                    <x-pagination from="1" to="5" total="12" label="keluhan">
-                        <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
-                            <span class="material-symbols-outlined text-[20px]">chevron_left</span>
-                        </button>
-                        <a href="#" class="grid size-9 place-items-center rounded-full bg-secondary text-sm font-semibold text-white" aria-current="page">1</a>
-                        <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">2</a>
-                        <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">3</a>
-                        <a href="#" class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition hover:bg-neutral-200" aria-label="Berikutnya">
-                            <span class="material-symbols-outlined text-[20px]">chevron_right</span>
-                        </a>
-                    </x-pagination>
+                    <x-pagination :paginator="$complaints" label="keluhan" />
                 </x-slot:footer>
             </x-data-table>
         </section>
-    </div>
+    </x-page>
 
-    <x-modal-buat-keluhan />
+    <x-modal-buat-keluhan :action="route('tenant.keluhan.store')" />
 
-    {{-- ================= MODAL EDIT KELUHAN ================= --}}
     <dialog id="modal-edit-keluhan"
             class="m-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-3xl bg-white p-0 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">
         <form method="POST" action="#" id="form-edit-keluhan" enctype="multipart/form-data" class="flex max-h-[90vh] flex-col">
@@ -206,7 +190,6 @@
                     <input type="file" id="edit-keluhan-foto" name="foto[]" multiple accept="image/png,image/jpeg,image/webp"
                            class="block w-full rounded-xl bg-neutral-100 px-4 py-2.5 text-sm text-secondary file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-xs file:font-semibold file:text-secondary hover:file:bg-neutral-50">
                     <p class="mt-1 text-[11px] text-neutral-400">JPG, PNG, atau WebP. Bisa lebih dari satu foto.</p>
-                    <p class="mt-2 text-[11px] text-neutral-400">Catatan: penghapusan bukti yang sudah ada perlu dukungan backend (daftar bukti + penanda hapus).</p>
                 </div>
             </div>
 
@@ -219,7 +202,7 @@
                         class="inline-flex h-11 items-center gap-2 rounded-full bg-tertiary px-6 text-sm font-semibold text-white transition hover:opacity-90">
                     <span class="material-symbols-outlined text-[18px]!">save</span> Simpan Perubahan
                 </button>
-            </x-page>
+            </div>
         </form>
     </dialog>
 

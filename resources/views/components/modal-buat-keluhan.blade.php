@@ -34,11 +34,11 @@
                     <div class="relative">
                         <select id="{{ $id }}-kategori" name="kategori" required class="select">
                             <option value="" disabled selected>Pilih kategori</option>
-                            <option value="ac">AC & Sirkulasi</option>
-                            <option value="plumbing">Plumbing</option>
-                            <option value="kelistrikan">Kelistrikan</option>
-                            <option value="fasilitas">Fasilitas</option>
-                            <option value="struktural">Struktural</option>
+                            <option value="AC & Sirkulasi">AC & Sirkulasi</option>
+                            <option value="Plumbing">Plumbing</option>
+                            <option value="Kelistrikan">Kelistrikan</option>
+                            <option value="Fasilitas">Fasilitas</option>
+                            <option value="Struktural">Struktural</option>
                         </select>
                         <span class="material-symbols-outlined select-chevron">expand_more</span>
                     </div>

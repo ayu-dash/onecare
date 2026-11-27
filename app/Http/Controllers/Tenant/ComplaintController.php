@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers\Tenant;
+
+use App\Enums\ComplaintStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Tenant\StoreComplaintRequest;
+use App\Http\Requests\Tenant\UpdateComplaintRequest;
+use App\Models\Complaint;
+use App\Services\Tenant\ComplaintService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ComplaintController extends Controller
+{
+    public function __construct(private readonly ComplaintService $complaintService) {}
+
+    public function index(Request $request): View
+    {
+        $tenant = $request->user()->tenant()->firstOrFail();
+
+        $complaints = Complaint::query()
+            ->where('tenant_id', $tenant->id)
+            ->search($request->string('q')->toString())
+            ->filterStatus($request->string('status')->toString())
+            ->filterPrioritas($request->string('prioritas')->toString())
+            ->latest('tanggal_lapor')
+            ->paginate(10)
+            ->withQueryString();
+
+        $stats = [
+            'total' => Complaint::where('tenant_id', $tenant->id)->count(),
+            'menunggu' => Complaint::where('tenant_id', $tenant->id)->where('status', ComplaintStatus::Menunggu->value)->count(),
+            'diproses' => Complaint::where('tenant_id', $tenant->id)->whereIn('status', [ComplaintStatus::Diproses->value, ComplaintStatus::Ditugaskan->value])->count(),
+            'selesai' => Complaint::where('tenant_id', $tenant->id)->where('status', ComplaintStatus::Selesai->value)->count(),
+        ];
+
+        return view('tenant.keluhan', [
+            'title' => 'Keluhan Saya',
+            'complaints' => $complaints,
+            'stats' => $stats,
+        ]);
+    }
+
+    public function show(Request $request, Complaint $complaint): View
+    {
+        $tenant = $request->user()->tenant()->firstOrFail();
+        abort_unless($complaint->tenant_id === $tenant->id, 403);
+
+        $complaint->load(['unit', 'photos', 'histories.actor', 'technician.user']);
+
+        return view('tenant.keluhan-detail', [
+            'title' => 'Detail Keluhan',
+            'complaint' => $complaint,
+        ]);
+    }
+
+    public function store(StoreComplaintRequest $request): RedirectResponse
+    {
+        $tenant = $request->user()->tenant()->with('unit')->firstOrFail();
+        abort_unless($tenant->unit_id, 422, 'Tenant belum memiliki unit.');
+
+        $this->complaintService->create(
+            $tenant,
+            $request->validated(),
+            $request->file('foto', [])
+        );
+
+        return redirect()->route('keluhan.index')->with('success', 'Keluhan berhasil dikirim.');
+    }
+
+    public function update(UpdateComplaintRequest $request, Complaint $complaint): RedirectResponse
+    {
+        $tenant = $request->user()->tenant()->firstOrFail();
+        abort_unless($complaint->tenant_id === $tenant->id, 403);
+        abort_unless($complaint->status === ComplaintStatus::Menunggu, 422, 'Hanya keluhan berstatus Menunggu yang dapat diubah.');
+
+        $this->complaintService->update(
+            $complaint,
+            $request->validated(),
+            $request->file('foto', [])
+        );
+
+        return redirect()->route('keluhan.index')->with('success', 'Keluhan berhasil diperbarui.');
+    }
+
+    public function destroy(Request $request, Complaint $complaint): RedirectResponse
+    {
+        $tenant = $request->user()->tenant()->firstOrFail();
+        abort_unless($complaint->tenant_id === $tenant->id, 403);
+        abort_unless($complaint->status === ComplaintStatus::Menunggu, 422, 'Hanya keluhan berstatus Menunggu yang dapat dihapus.');
+
+        $this->complaintService->delete($complaint);
+
+        return redirect()->route('keluhan.index')->with('success', 'Keluhan berhasil dihapus.');
+    }
+}
