@@ -7,7 +7,7 @@
                 <p class="text-sm text-neutral-500">Kelola laporan kendala unit Anda</p>
                 <h1 class="text-2xl font-semibold leading-tight text-secondary">Keluhan Saya</h1>
             </div>
-            @if($hasTenantProfile ?? true)
+            @if(($hasTenantProfile ?? true) && auth()->user()->can('complaints.create'))
             <button type="button" onclick="document.getElementById('modal-buat-keluhan').showModal()"
                     class="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90">
                 <span class="material-symbols-outlined text-[18px]!">add</span> Buat Keluhan
@@ -145,7 +145,9 @@
         </section>
     </x-page>
 
+    @can('complaints.create')
     <x-modal-buat-keluhan :action="route('keluhan.store')" />
+    @endcan
 
     <dialog id="modal-edit-keluhan"
             class="m-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-3xl bg-white p-0 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">

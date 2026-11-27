@@ -36,10 +36,12 @@
                     <p class="mt-2 max-w-sm text-sm leading-relaxed text-white/85">
                         Sampaikan keluhan fasilitas atau teknis unit Anda. Tim teknisi dan pengelola gedung siap membantu secepatnya.
                     </p>
+                    @can('complaints.create')
                     <button type="button" onclick="document.getElementById('modal-buat-keluhan').showModal()"
                             class="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90">
                         <span class="material-symbols-outlined text-[18px]!">add</span> Buat Keluhan
                     </button>
+                    @endcan
                 </div>
             </div>
 
@@ -138,5 +140,7 @@
         </section>
     </x-page>
 
+    @can('complaints.create')
     <x-modal-buat-keluhan :action="route('keluhan.store')" />
+    @endcan
 </x-layout>
