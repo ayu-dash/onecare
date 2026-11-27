@@ -7,6 +7,8 @@
             $email = $tenant->user?->email ?? '-';
             $hp = $tenant->no_hp ?? '-';
             $isActive = (bool) $tenant->user?->is_active;
+            $isExpired = $tenant->tanggal_akhir_sewa?->isBefore(now()->startOfDay()) ?? false;
+            $statusLabel = $isExpired ? 'Kedaluwarsa' : ($isActive ? 'Aktif' : 'Nonaktif');
             $kode = 'TNT-' . str_pad((string) $tenant->id, 4, '0', STR_PAD_LEFT);
         @endphp
 
@@ -14,7 +16,7 @@
             <div class="card shadow-sm">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="badge bg-neutral-100 font-mono text-neutral-500">{{ $kode }}</span>
-                    <x-badge type="status" :value="$isActive ? 'Aktif' : 'Nonaktif'" />
+                    <x-badge type="status" :value="$statusLabel" />
                     <span class="badge bg-info-50 text-info-700">
                         <span class="material-symbols-outlined text-[14px]!">apartment</span> {{ $tenant->tipe_tenant ?? 'Residensial' }}
                     </span>

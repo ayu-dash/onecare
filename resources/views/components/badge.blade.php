@@ -29,6 +29,7 @@
             'aktif' => 'bg-success-50 text-success-700',
             'ditolak' => 'bg-danger-100 text-danger-600',
             'nonaktif' => 'bg-neutral-100 text-neutral-500',
+            'kedaluwarsa' => 'bg-danger-100 text-danger-600',
             'bertugas' => 'bg-warning-100 text-warning-700',
             'tersewa' => 'bg-info-50 text-info-700',
             'dalam perbaikan' => 'bg-warning-100 text-warning-700',

@@ -36,6 +36,10 @@ class TenantService
                 'foto' => $fotoPath,
             ]);
 
+            if ($tenant->tanggal_akhir_sewa?->isBefore(now()->startOfDay())) {
+                $user->update(['is_active' => false]);
+            }
+
             $this->syncUnitStatus($tenant->unit_id);
 
             return $tenant;
@@ -79,6 +83,10 @@ class TenantService
                 'foto' => $fotoPath,
             ]);
 
+            if ($tenant->tanggal_akhir_sewa?->isBefore(now()->startOfDay())) {
+                $tenant->user->update(['is_active' => false]);
+            }
+
             $this->syncUnitStatus($oldUnitId);
             $this->syncUnitStatus($tenant->unit_id);
 
@@ -121,5 +129,23 @@ class TenantService
         $unit->update([
             'status' => $hasActiveTenant ? UnitStatus::Tersewa : UnitStatus::Tersedia,
         ]);
+    }
+
+    public function deactivateExpired(): int
+    {
+        $expiredTenants = Tenant::query()
+            ->with('user')
+            ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->whereDate('tanggal_akhir_sewa', '<', now()->toDateString())
+            ->get();
+
+        foreach ($expiredTenants as $tenant) {
+            DB::transaction(function () use ($tenant) {
+                $tenant->user?->update(['is_active' => false]);
+                $this->syncUnitStatus($tenant->unit_id);
+            });
+        }
+
+        return $expiredTenants->count();
     }
 }

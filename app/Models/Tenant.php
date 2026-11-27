@@ -77,13 +77,16 @@ class Tenant extends Model
             return $query;
         }
 
-        return $query->whereHas('user', function (Builder $u) use ($status) {
-            if ($status === 'aktif') {
-                $u->where('is_active', true);
-            } elseif ($status === 'nonaktif') {
-                $u->where('is_active', false);
-            }
-        });
+        $today = now()->toDateString();
+
+        return match ($status) {
+            'aktif' => $query->whereHas('user', fn (Builder $u) => $u->where('is_active', true))
+                ->whereDate('tanggal_akhir_sewa', '>=', $today),
+            'kedaluwarsa' => $query->whereDate('tanggal_akhir_sewa', '<', $today),
+            'nonaktif' => $query->whereHas('user', fn (Builder $u) => $u->where('is_active', false))
+                ->whereDate('tanggal_akhir_sewa', '>=', $today),
+            default => $query,
+        };
     }
 
     public function scopeFilterLokasi(Builder $query, ?string $lokasi): Builder
@@ -105,14 +108,23 @@ class Tenant extends Model
         return $query->whereHas('unit', fn (Builder $u) => $u->where('gedung', $gedung));
     }
 
+    public function getIsExpiredAttribute(): bool
+    {
+        return $this->tanggal_akhir_sewa?->isBefore(now()->startOfDay()) ?? false;
+    }
+
     public function getStatusLabelAttribute(): string
     {
+        if ($this->isExpired) {
+            return 'Kedaluwarsa';
+        }
+
         return $this->user?->is_active ? 'Aktif' : 'Nonaktif';
     }
 
     public function getIsExpiringSoonAttribute(): bool
     {
-        if (! $this->tanggal_akhir_sewa || ! $this->user?->is_active) {
+        if (! $this->tanggal_akhir_sewa || ! $this->user?->is_active || $this->isExpired) {
             return false;
         }
 

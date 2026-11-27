@@ -27,13 +27,17 @@ class TenantController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $today = now()->toDateString();
+
         $stats = [
             'total' => Tenant::count(),
-            'aktif' => Tenant::whereHas('user', fn ($q) => $q->where('is_active', true))->count(),
-            'nonaktif' => Tenant::whereHas('user', fn ($q) => $q->where('is_active', false))->count(),
-            'berakhir' => Tenant::whereHas('user', fn ($q) => $q->where('is_active', true))
-                ->whereBetween('tanggal_akhir_sewa', [now()->startOfDay(), now()->addDays(30)->endOfDay()])
+            'aktif' => Tenant::whereHas('user', fn ($q) => $q->where('is_active', true))
+                ->whereDate('tanggal_akhir_sewa', '>=', $today)
                 ->count(),
+            'nonaktif' => Tenant::whereHas('user', fn ($q) => $q->where('is_active', false))
+                ->whereDate('tanggal_akhir_sewa', '>=', $today)
+                ->count(),
+            'kedaluwarsa' => Tenant::whereDate('tanggal_akhir_sewa', '<', $today)->count(),
         ];
 
         return view('admin.tenant', [

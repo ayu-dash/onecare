@@ -90,4 +90,30 @@ class TenantManagementTest extends TestCase
 
         $response->assertSessionHasErrors(['nama', 'email', 'hp', 'unit_id', 'mulai', 'akhir', 'password']);
     }
+
+    public function test_expired_tenants_are_deactivated_by_command(): void
+    {
+        $tenant = Tenant::factory()->create([
+            'tanggal_akhir_sewa' => now()->subDay()->toDateString(),
+        ]);
+        $tenant->user->update(['is_active' => true]);
+
+        $this->artisan('tenants:deactivate-expired')->assertSuccessful();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $tenant->user_id,
+            'is_active' => false,
+        ]);
+    }
+
+    public function test_kedaluwarsa_filter_returns_expired_tenants(): void
+    {
+        Tenant::factory()->create(['tanggal_akhir_sewa' => now()->subDay()->toDateString()]);
+        Tenant::factory()->create(['tanggal_akhir_sewa' => now()->addMonth()->toDateString()]);
+
+        $response = $this->actingAs($this->admin())->get(route('tenant.index', ['status' => 'kedaluwarsa']));
+
+        $response->assertOk();
+        $response->assertViewHas('tenants', fn ($tenants) => $tenants->count() === 1);
+    }
 }

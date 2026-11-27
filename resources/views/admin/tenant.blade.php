@@ -6,7 +6,7 @@
             <x-stat-card label="Total Tenant" :value="$stats['total']" icon="people" icon-class="bg-primary-50 text-primary" />
             <x-stat-card label="Tenant Aktif" :value="$stats['aktif']" icon="person_check" icon-class="bg-success-50 text-success-700" />
             <x-stat-card label="Tenant Non-Aktif" :value="$stats['nonaktif']" icon="person_off" icon-class="bg-neutral-100 text-neutral-500" />
-            <x-stat-card label="Masa Berakhir < 30 hari" :value="$stats['berakhir']" icon="person_alert" icon-class="bg-warning-100 text-warning-600" />
+            <x-stat-card label="Kedaluwarsa" :value="$stats['kedaluwarsa']" icon="event_busy" icon-class="bg-danger-50 text-danger-600" />
 
             <div class="card shadow-sm col-span-full">
                 <div class="flex flex-wrap items-center gap-3">
@@ -38,6 +38,7 @@
                                 <option value="">Semua Status</option>
                                 <option value="aktif" @selected(request('status') === 'aktif')>Aktif</option>
                                 <option value="nonaktif" @selected(request('status') === 'nonaktif')>Nonaktif</option>
+                                <option value="kedaluwarsa" @selected(request('status') === 'kedaluwarsa')>Kedaluwarsa</option>
                             </select>
                             <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
@@ -66,7 +67,9 @@
                             $nama = $t->user?->name ?? '-';
                             $email = $t->user?->email ?? '-';
                             $isActive = (bool) $t->user?->is_active;
-                            $segera = $isActive && $t->tanggal_akhir_sewa && now()->startOfDay()->diffInDays($t->tanggal_akhir_sewa->startOfDay(), false) <= 30 && now()->startOfDay()->diffInDays($t->tanggal_akhir_sewa->startOfDay(), false) >= 0;
+                            $isExpired = $t->tanggal_akhir_sewa?->isBefore(now()->startOfDay()) ?? false;
+                            $segera = $isActive && ! $isExpired && $t->tanggal_akhir_sewa && now()->startOfDay()->diffInDays($t->tanggal_akhir_sewa->startOfDay(), false) <= 30 && now()->startOfDay()->diffInDays($t->tanggal_akhir_sewa->startOfDay(), false) >= 0;
+                            $statusLabel = $isExpired ? 'Kedaluwarsa' : ($isActive ? 'Aktif' : 'Nonaktif');
                             $payload = [
                                 'nama' => $nama,
                                 'email' => $email,
@@ -79,7 +82,7 @@
                                 'update_url' => route('tenant.update', $t),
                             ];
                         @endphp
-                        <tr class="transition hover:bg-neutral-50 {{ $segera ? 'bg-warning-50/40' : '' }} {{ ! $isActive ? 'opacity-60' : '' }}">
+                        <tr class="transition hover:bg-neutral-50 {{ $segera ? 'bg-warning-50/40' : '' }} {{ (! $isActive || $isExpired) ? 'opacity-60' : '' }}">
                             <td class="table-td">
                                 <div class="flex items-center gap-3">
                                     <img src="{{ $t->foto ? asset('storage/' . $t->foto) : 'https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=' . urlencode($nama) }}"
@@ -125,7 +128,7 @@
                             </td>
 
                             <td class="table-td whitespace-nowrap">
-                                <x-badge type="status" :value="$isActive ? 'Aktif' : 'Nonaktif'" />
+                                <x-badge type="status" :value="$statusLabel" />
                             </td>
 
                             <td class="table-td">
