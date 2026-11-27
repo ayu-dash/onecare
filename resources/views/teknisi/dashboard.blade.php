@@ -70,6 +70,15 @@
                     </x-slot:head>
 
                     @foreach ($tugas as $t)
+                        @php
+                            $payload = [
+                                'kode' => $t['kode'],
+                                'judul' => $t['judul'],
+                                'status' => $t['status'],
+                                'catatan' => '',
+                                'update_url' => '#',
+                            ];
+                        @endphp
                         <tr class="transition hover:bg-gray-50">
                             <td class="table-td font-mono text-xs text-gray-500">{{ $t['kode'] }}</td>
                             <td class="table-td max-w-[240px]">
@@ -87,8 +96,12 @@
                                 <span class="{{ $badge }} {{ $statusClass[$t['status']] ?? 'bg-gray-100 text-gray-500' }}">{{ $t['status'] }}</span>
                             </td>
                             <td class="table-td">
-                                <div class="flex justify-end">
-                                    <a href="#" class="grid size-8 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100" aria-label="Lihat detail">
+                                <div class="flex items-center justify-end gap-1">
+                                    <button type="button" data-update-tugas='@json($payload)'
+                                            class="grid size-8 place-items-center rounded-full text-primary transition hover:bg-primary-50" aria-label="Perbarui status">
+                                        <span class="material-symbols-outlined text-[18px]!">edit_note</span>
+                                    </button>
+                                    <a href="{{ route('teknisi.tugas.show', $t['kode']) }}" class="grid size-8 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100" aria-label="Lihat detail">
                                         <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                     </a>
                                 </div>
@@ -172,4 +185,30 @@
 
         </div>
     </div>
+
+    <x-modal-update-status
+        id="modal-update-tugas"
+        form-id="form-update-tugas"
+        subtitle-id="update-tugas-sub"
+        status-id="update-status"
+        note-id="update-catatan"
+    />
+
+    <script>
+        (() => {
+            const modal = document.getElementById('modal-update-tugas');
+            const form = document.getElementById('form-update-tugas');
+            const sub = document.getElementById('update-tugas-sub');
+            document.querySelectorAll('[data-update-tugas]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const t = JSON.parse(btn.dataset.updateTugas);
+                    form.action = t.update_url || '#';
+                    document.getElementById('update-status').value = t.status || 'Menunggu';
+                    document.getElementById('update-catatan').value = t.catatan || '';
+                    if (sub) sub.textContent = `${t.kode} — ${t.judul}`;
+                    modal.showModal();
+                });
+            });
+        })();
+    </script>
 </x-layout>

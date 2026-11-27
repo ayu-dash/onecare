@@ -118,7 +118,7 @@
                                         class="grid size-8 place-items-center rounded-full text-primary transition hover:bg-primary-50" aria-label="Perbarui status">
                                     <span class="material-symbols-outlined text-[18px]!">edit_note</span>
                                 </button>
-                                <a href="#" class="grid size-8 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100" aria-label="Lihat detail">
+                                <a href="{{ route('teknisi.tugas.show', $t['kode']) }}" class="grid size-8 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100" aria-label="Lihat detail">
                                     <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                 </a>
                             </div>
@@ -143,60 +143,13 @@
         </section>
     </div>
 
-    {{-- ================= MODAL UPDATE STATUS TUGAS ================= --}}
-    <dialog id="modal-update-tugas"
-            class="m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-3xl bg-white p-0 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">
-        <form method="POST" action="#" id="form-update-tugas" class="flex max-h-[90vh] flex-col">
-            @csrf
-            @method('PUT')
-
-            <div class="flex items-center gap-4 border-b border-gray-100 px-6 py-5">
-                <div class="grid size-12 shrink-0 place-items-center rounded-full bg-primary-50 text-primary">
-                    <span class="material-symbols-outlined">edit_note</span>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <h3 class="text-lg font-bold">Perbarui Status Tugas</h3>
-                    <p id="update-tugas-sub" class="text-xs text-gray-500">Perbarui progres penanganan keluhan</p>
-                </div>
-                <button type="button" data-close-update
-                        class="grid size-9 shrink-0 place-items-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200" aria-label="Tutup">
-                    <span class="material-symbols-outlined text-[20px]!">close</span>
-                </button>
-            </div>
-
-            <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
-                <div>
-                    <label for="update-status" class="{{ $label }}">Status <span class="text-red-500">*</span></label>
-                    <div class="relative">
-                        <select id="update-status" name="status" required class="{{ $input }} appearance-none pr-10">
-                            <option value="Menunggu">Menunggu</option>
-                            <option value="Diproses">Diproses</option>
-                            <option value="Selesai">Selesai</option>
-                        </select>
-                        <span class="{{ $chevron }}">expand_more</span>
-                    </div>
-                </div>
-
-                <div>
-                    <label for="update-catatan" class="{{ $label }}">Catatan Penanganan <span class="font-normal text-gray-400">(Opsional)</span></label>
-                    <textarea id="update-catatan" name="catatan" rows="4"
-                              class="w-full rounded-xl bg-gray-100 px-4 py-3 text-sm text-gray-800 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
-                              placeholder="Contoh: Komponen diganti, menunggu pengecekan ulang..."></textarea>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-3 border-t border-gray-100 px-6 py-4">
-                <button type="button" data-close-update
-                        class="h-11 rounded-full bg-gray-100 px-6 text-sm font-semibold text-gray-700 transition hover:bg-gray-200">
-                    Batal
-                </button>
-                <button type="submit"
-                        class="inline-flex h-11 items-center gap-2 rounded-full bg-tertiary px-6 text-sm font-semibold text-white transition hover:opacity-90">
-                    <span class="material-symbols-outlined text-[18px]!">save</span> Simpan Status
-                </button>
-            </div>
-        </form>
-    </dialog>
+    <x-modal-update-status
+        id="modal-update-tugas"
+        form-id="form-update-tugas"
+        subtitle-id="update-tugas-sub"
+        status-id="update-status"
+        note-id="update-catatan"
+    />
 
     <script>
         (() => {

@@ -71,6 +71,13 @@ Route::get('/teknisi/tugas', function () {
     return view('teknisi.tugas', ['title' => 'Tugas Saya']);
 })->name('teknisi.tugas.index');
 
+Route::get('/teknisi/tugas/{id}', function ($id) {
+    return view('teknisi.tugas-detail', [
+        'title' => 'Detail Tugas',
+        'id' => $id,
+    ]);
+})->name('teknisi.tugas.show');
+
 Route::post('/logout', function () {
     return redirect()->route('login');
 })->name('logout');
