@@ -42,6 +42,19 @@ class User extends Authenticatable
         return $this->hasOne(Technician::class);
     }
 
+    public function getAvatarUrlAttribute(): string
+    {
+        $path = $this->foto
+            ?? $this->tenant?->foto
+            ?? $this->technician?->foto;
+
+        if ($path) {
+            return asset('storage/'.$path);
+        }
+
+        return 'https://api.dicebear.com/10.x/adventurer-neutral/svg?seed='.urlencode($this->name ?? 'User');
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

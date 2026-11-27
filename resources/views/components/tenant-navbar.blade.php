@@ -3,7 +3,7 @@
         ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard', 'tenant.dashboard']],
         ['label' => 'Keluhan Saya', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*']],
     ];
-    $avatar = 'https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=' . urlencode(auth()->user()->name ?? 'Guest');
+    $avatar = auth()->user()->avatar_url;
 @endphp
 
 <nav class="fixed inset-x-4 bottom-4 z-50 sm:bottom-4 sm:left-4 sm:right-auto sm:top-4 sm:w-16">
@@ -24,7 +24,7 @@
             <li>
                 <a href="{{ route('profile.index', ['role' => 'tenant']) }}" aria-label="Profil"
                     class="grid size-11 place-items-center rounded-full hover:bg-neutral-100">
-                    <img src="{{ $avatar }}" alt="" class="size-8 rounded-full bg-neutral-100">
+                    <img src="{{ $avatar }}" alt="" class="size-8 rounded-full bg-neutral-100 object-cover">
                 </a>
             </li>
 
@@ -60,7 +60,7 @@
 
             <li>
                 <a href="{{ route('profile.index', ['role' => 'tenant']) }}" title="Profil" aria-label="Profil">
-                    <img src="{{ $avatar }}" alt="" class="size-10 rounded-full bg-neutral-100">
+                    <img src="{{ $avatar }}" alt="" class="size-10 rounded-full bg-neutral-100 object-cover">
                 </a>
             </li>
         </ul>

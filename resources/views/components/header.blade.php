@@ -2,9 +2,9 @@
 
 <header class="flex items-center gap-4 pt-6">
     {{-- avatar --}}
-    <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ auth()->user()->name ?? 'Guest' }}"
+    <img src="{{ auth()->user()->avatar_url }}"
         alt="avatar"
-        class="size-10 shrink-0 rounded-full bg-white">
+        class="size-10 shrink-0 rounded-full bg-white object-cover">
 
     {{-- sapaan --}}
     <div class="min-w-0 flex-1">

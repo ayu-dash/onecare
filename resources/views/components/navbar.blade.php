@@ -57,8 +57,8 @@
 
             <li>
                 <a href="{{ route('profile.index', ['role' => 'admin']) }}" aria-label="Profile">
-                    <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ auth()->user()->name ?? 'Guest' }}"
-                        alt="" class="size-10 rounded-full bg-neutral-100">
+                    <img src="{{ auth()->user()->avatar_url }}"
+                        alt="" class="size-10 rounded-full bg-neutral-100 object-cover">
                 </a>
             </li>
         </ul>

@@ -30,8 +30,8 @@
             <li>
                 <a href="{{ route('profile.index', ['role' => 'teknisi']) }}" aria-label="Profil"
                     class="grid size-10 place-items-center rounded-full">
-                    <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ auth()->user()->name ?? 'Guest' }}"
-                        alt="Foto profil" class="size-10 rounded-full bg-neutral-100">
+                    <img src="{{ auth()->user()->avatar_url }}"
+                        alt="Foto profil" class="size-10 rounded-full bg-neutral-100 object-cover">
                 </a>
             </li>
         </ul>
@@ -60,8 +60,8 @@
 
             <li>
                 <a href="{{ route('profile.index', ['role' => 'teknisi']) }}" aria-label="Profil">
-                    <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ auth()->user()->name ?? 'Guest' }}"
-                        alt="Foto profil" class="size-10 rounded-full bg-neutral-100">
+                    <img src="{{ auth()->user()->avatar_url }}"
+                        alt="Foto profil" class="size-10 rounded-full bg-neutral-100 object-cover">
                 </a>
             </li>
         </ul>
