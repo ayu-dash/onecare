@@ -5,7 +5,8 @@
         $authUser = auth()->user();
         $role = $role ?? ($authUser->role ?? 'admin');
         $profile = $authUser?->tenant ?? $authUser?->technician;
-        $foto = $profile?->foto ? asset('storage/' . $profile->foto) : null;
+        $fotoPath = $profile?->foto ?? $authUser?->foto;
+        $foto = $fotoPath ? asset('storage/' . $fotoPath) : null;
         $hp = $profile?->no_hp ?? $authUser?->no_hp;
         $user = [
             'nama' => $authUser?->name ?? '-',

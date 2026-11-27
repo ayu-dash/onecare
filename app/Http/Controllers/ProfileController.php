@@ -26,22 +26,41 @@ class ProfileController extends Controller
         $hp = $validated['hp'] ?? null;
         $hp = $hp === '' ? null : $hp;
 
-        $user->update([
+        $userData = [
             'name' => $validated['nama'],
             'email' => $validated['email'],
             'no_hp' => $hp,
-        ]);
+        ];
 
         $profile = $user->tenant ?? $user->technician;
-        if ($profile) {
-            $data = ['no_hp' => $hp];
-            if ($request->hasFile('foto')) {
-                if ($profile->foto) {
-                    Storage::disk('public')->delete($profile->foto);
-                }
-                $data['foto'] = $request->file('foto')->store($user->role === 'tenant' ? 'tenants' : 'technicians', 'public');
+        $fotoPath = null;
+
+        if ($request->hasFile('foto')) {
+            $directory = match ($user->role) {
+                'tenant' => 'tenants',
+                'teknisi' => 'technicians',
+                default => 'profiles',
+            };
+            $fotoPath = $request->file('foto')->store($directory, 'public');
+
+            if ($user->foto) {
+                Storage::disk('public')->delete($user->foto);
             }
-            $profile->update($data);
+            if ($profile?->foto && $profile->foto !== $user->foto) {
+                Storage::disk('public')->delete($profile->foto);
+            }
+
+            $userData['foto'] = $fotoPath;
+        }
+
+        $user->update($userData);
+
+        if ($profile) {
+            $profileData = ['no_hp' => $hp];
+            if ($fotoPath) {
+                $profileData['foto'] = $fotoPath;
+            }
+            $profile->update($profileData);
         }
 
         return redirect()->route('profile.index')->with('success', 'Profil berhasil diperbarui.');
