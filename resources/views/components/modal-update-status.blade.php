@@ -35,18 +35,24 @@
 
         <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
             <div>
-                <label for="{{ $statusId }}" class="field-label">Status <span class="text-danger-500">*</span></label>
-                <div class="relative">
-                    <select id="{{ $statusId }}" name="status" required class="select">
-                        @php
-                            $allowedStatuses = match ($currentStatus) {
-                                'Diproses' => ['Selesai'],
-                                'Selesai', 'Ditolak', 'Dibatalkan' => [$currentStatus],
-                                default => ['Diproses'],
-                            };
-                        @endphp
+                <label class="field-label">Status <span class="text-danger-500">*</span></label>
+                @php
+                    $allowedStatuses = match ($currentStatus) {
+                        'Diproses' => ['Selesai'],
+                        'Selesai', 'Ditolak', 'Dibatalkan' => [$currentStatus],
+                        default => ['Diproses'],
+                    };
+                    $singleStatus = count($allowedStatuses) === 1;
+                    $statusValue = $allowedStatuses[0];
+                @endphp
+                <input type="hidden" id="{{ $statusId }}" name="status" value="{{ $statusValue }}">
+                <div id="{{ $statusId }}-display" class="{{ $singleStatus ? '' : 'hidden' }}">
+                    <div class="inline-flex rounded-full bg-neutral-100 px-4 py-2 text-sm font-semibold text-secondary">{{ $statusValue }}</div>
+                </div>
+                <div id="{{ $statusId }}-select-wrap" class="{{ $singleStatus ? 'hidden' : '' }} relative">
+                    <select id="{{ $statusId }}-select" class="select" onchange="document.getElementById(@js($statusId)).value=this.value">
                         @foreach ($allowedStatuses as $status)
-                            <option value="{{ $status }}" @selected($currentStatus === $status)>{{ $status }}</option>
+                            <option value="{{ $status }}" @selected($statusValue === $status)>{{ $status }}</option>
                         @endforeach
                     </select>
                     <span class="material-symbols-outlined select-chevron">expand_more</span>

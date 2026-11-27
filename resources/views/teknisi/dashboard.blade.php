@@ -152,17 +152,35 @@
             const modal = document.getElementById('modal-update-tugas');
             const form = document.getElementById('form-update-tugas');
             const sub = document.getElementById('update-tugas-sub');
+            const statusInput = document.getElementById('update-status');
+            const statusDisplay = document.getElementById('update-status-display');
+            const statusWrap = document.getElementById('update-status-select-wrap');
+            const statusSelect = document.getElementById('update-status-select');
+
+            statusSelect?.addEventListener('change', () => { statusInput.value = statusSelect.value; });
+
             document.querySelectorAll('[data-update-tugas]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     const t = JSON.parse(btn.dataset.updateTugas);
                     form.action = t.update_url || '#';
-                    const statusSelect = document.getElementById('update-status');
                     const current = t.status || 'Ditugaskan';
                     const allowed = current === 'Diproses'
                         ? ['Selesai']
                         : (['Selesai', 'Ditolak', 'Dibatalkan'].includes(current) ? [current] : ['Diproses']);
-                    statusSelect.innerHTML = allowed.map(s => `<option value="${s}">${s}</option>`).join('');
-                    statusSelect.value = allowed[0];
+                    const value = allowed[0];
+
+                    statusInput.value = value;
+                    if (allowed.length === 1) {
+                        statusDisplay.classList.remove('hidden');
+                        statusDisplay.querySelector('div').textContent = value;
+                        statusWrap.classList.add('hidden');
+                    } else {
+                        statusSelect.innerHTML = allowed.map(s => `<option value="${s}">${s}</option>`).join('');
+                        statusSelect.value = value;
+                        statusWrap.classList.remove('hidden');
+                        statusDisplay.classList.add('hidden');
+                    }
+
                     document.getElementById('update-catatan').value = t.catatan || '';
                     if (sub) sub.textContent = `${t.kode} — ${t.judul}`;
                     modal.showModal();
