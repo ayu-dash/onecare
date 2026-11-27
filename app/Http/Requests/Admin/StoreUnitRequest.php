@@ -10,7 +10,7 @@ class StoreUnitRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdmin() ?? false;
+        return $this->user()?->can('units.manage') ?? false;
     }
 
     public function rules(): array

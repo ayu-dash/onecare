@@ -8,7 +8,7 @@ class RejectComplaintRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdmin() ?? false;
+        return $this->user()?->can('complaints.manage') ?? false;
     }
 
     public function rules(): array

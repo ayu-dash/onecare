@@ -10,7 +10,7 @@ class StoreTenantRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdmin() ?? false;
+        return $this->user()?->can('tenants.manage') ?? false;
     }
 
     public function rules(): array
@@ -42,6 +42,7 @@ class StoreTenantRequest extends FormRequest
             }
         }
     }
+
     public function messages(): array
     {
         return [
