@@ -6,7 +6,7 @@
             <h2 class="text-xl font-bold">Keluhan Baru</h2>
             <p class="text-sm text-neutral-400">{{ $unassigned }} keluhan belum ditugaskan</p>
         </div>
-        <a href="#" class="flex items-center gap-1 text-sm font-medium text-primary">
+        <a href="{{ route('keluhan.index') }}" class="flex items-center gap-1 text-sm font-medium text-primary">
             Lihat Semua ({{ $total }})
             <span class="material-symbols-outlined text-base!">arrow_forward</span>
         </a>

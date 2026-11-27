@@ -25,7 +25,7 @@
         <span class="font-semibold text-secondary">{{ $complaint['unit'] }}</span> • Tenant: {{ $complaint['tenant'] }} •
         <span class="material-symbols-outlined align-middle text-base!">schedule</span> {{ $complaint['time'] }}
     </p>
-    <button type="button" class="mt-3 w-full rounded-xl bg-tertiary py-2 text-sm font-semibold text-white hover:opacity-90">
-        Tugaskan
-    </button>
+    <a href="{{ route('keluhan.show', $complaint['id']) }}" class="mt-3 block w-full rounded-xl bg-tertiary py-2 text-center text-sm font-semibold text-white hover:opacity-90">
+        Lihat Detail
+    </a>
 </div>
