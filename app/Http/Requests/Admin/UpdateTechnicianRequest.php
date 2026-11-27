@@ -21,10 +21,16 @@ class UpdateTechnicianRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
-            'hp' => ['required', 'string', 'max:30'],
+            'hp' => ['required', 'string', 'max:30', 'regex:/^(\+62|62|0)[0-9\s\-()]{8,18}$/'],
             'keahlian' => ['required', 'string', 'max:100'],
             'status' => ['required', Rule::in(TechnicianStatus::values())],
             'password' => ['nullable', 'string', 'min:8'],
+        ];
+    }
+    public function messages(): array
+    {
+        return [
+            'hp.regex' => 'Nomor HP tidak valid. Gunakan format seperti 08123456789 atau +628123456789.',
         ];
     }
 }

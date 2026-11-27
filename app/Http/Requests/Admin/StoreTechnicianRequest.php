@@ -18,7 +18,7 @@ class StoreTechnicianRequest extends FormRequest
         return [
             'nama' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'hp' => ['required', 'string', 'max:30'],
+            'hp' => ['required', 'string', 'max:30', 'regex:/^(\+62|62|0)[0-9\s\-()]{8,18}$/'],
             'keahlian' => ['required', 'string', 'max:100'],
             'status' => ['required', Rule::in(TechnicianStatus::values())],
             'password' => ['required', 'string', 'min:8'],
@@ -30,5 +30,11 @@ class StoreTechnicianRequest extends FormRequest
         if ($this->has('name') && ! $this->has('nama')) {
             $this->merge(['nama' => $this->input('name')]);
         }
+    }
+    public function messages(): array
+    {
+        return [
+            'hp.regex' => 'Nomor HP tidak valid. Gunakan format seperti 08123456789 atau +628123456789.',
+        ];
     }
 }
