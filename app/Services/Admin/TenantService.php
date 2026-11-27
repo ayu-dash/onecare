@@ -36,9 +36,8 @@ class TenantService
                 'foto' => $fotoPath,
             ]);
 
-            if ($tenant->tanggal_akhir_sewa?->isBefore(now()->startOfDay())) {
-                $user->update(['is_active' => false]);
-            }
+            $isExpired = $tenant->tanggal_akhir_sewa?->isBefore(now()->startOfDay()) ?? false;
+            $user->update(['is_active' => ! $isExpired]);
 
             $this->syncUnitStatus($tenant->unit_id);
 
@@ -83,9 +82,8 @@ class TenantService
                 'foto' => $fotoPath,
             ]);
 
-            if ($tenant->tanggal_akhir_sewa?->isBefore(now()->startOfDay())) {
-                $tenant->user->update(['is_active' => false]);
-            }
+            $isExpired = $tenant->tanggal_akhir_sewa?->isBefore(now()->startOfDay()) ?? false;
+            $tenant->user->update(['is_active' => ! $isExpired]);
 
             $this->syncUnitStatus($oldUnitId);
             $this->syncUnitStatus($tenant->unit_id);

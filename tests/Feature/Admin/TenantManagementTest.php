@@ -116,4 +116,28 @@ class TenantManagementTest extends TestCase
         $response->assertOk();
         $response->assertViewHas('tenants', fn ($tenants) => $tenants->count() === 1);
     }
+
+    public function test_extending_expired_tenant_reactivates_user_and_syncs_unit(): void
+    {
+        $unit = Unit::factory()->tersedia()->create();
+        $tenant = Tenant::factory()->create([
+            'unit_id' => $unit->id,
+            'tanggal_akhir_sewa' => now()->subDay()->toDateString(),
+        ]);
+        $tenant->user->update(['is_active' => false]);
+
+        $response = $this->actingAs($this->admin())->put(route('tenant.update', $tenant), [
+            'nama' => $tenant->user->name,
+            'email' => $tenant->user->email,
+            'hp' => $tenant->no_hp,
+            'usaha' => $tenant->nama_usaha,
+            'unit_id' => $tenant->unit_id,
+            'mulai' => $tenant->tanggal_mulai_sewa->toDateString(),
+            'akhir' => now()->addYear()->toDateString(),
+        ]);
+
+        $response->assertRedirect(route('tenant.index'));
+        $this->assertDatabaseHas('users', ['id' => $tenant->user_id, 'is_active' => true]);
+        $this->assertDatabaseHas('units', ['id' => $tenant->unit_id, 'status' => 'Tersewa']);
+    }
 }
