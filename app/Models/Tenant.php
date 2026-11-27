@@ -96,6 +96,7 @@ class Tenant extends Model
         $map = [
             'tower-a' => 'Tower A',
             'tower-b' => 'Tower B',
+            'tower-c' => 'Tower C',
             'ruko' => 'Ruko',
         ];
 

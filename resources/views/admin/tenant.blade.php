@@ -27,6 +27,7 @@
                                 <option value="">Semua Lokasi Unit</option>
                                 <option value="tower-a" @selected(request('lokasi') === 'tower-a')>Tower A</option>
                                 <option value="tower-b" @selected(request('lokasi') === 'tower-b')>Tower B</option>
+                                <option value="tower-c" @selected(request('lokasi') === 'tower-c')>Tower C</option>
                                 <option value="ruko" @selected(request('lokasi') === 'ruko')>Ruko</option>
                             </select>
                             <span class="material-symbols-outlined select-chevron">expand_more</span>
