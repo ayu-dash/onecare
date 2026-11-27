@@ -112,7 +112,8 @@ class RbacManagementTest extends TestCase
 
         $role->permissions()->sync(Permission::whereIn('slug', ['dashboard.view', 'complaints.create'])->pluck('id'));
 
-        $this->actingAs($user->fresh())->get(route('keluhan.index'))->assertForbidden();
+        $this->actingAs($user->fresh())->get(route('keluhan.index'))->assertRedirect(route('keluhan.create'));
+        $this->actingAs($user->fresh())->get(route('keluhan.create'))->assertOk();
     }
 
     public function test_tenant_create_permission_controls_store(): void
@@ -147,5 +148,16 @@ class RbacManagementTest extends TestCase
         $role->permissions()->sync(Permission::whereIn('slug', ['tasks.view', 'tasks.update-status'])->pluck('id'));
 
         $this->actingAs($user->fresh())->get(route('dashboard'))->assertRedirect(route('profile.index'));
+    }
+
+    public function test_complaint_create_only_user_can_access_create_page(): void
+    {
+        $user = User::factory()->create(['role' => 'teknisi']);
+        Technician::factory()->for($user)->create();
+        $role = Role::where('slug', 'teknisi')->firstOrFail();
+        $role->permissions()->sync(Permission::whereIn('slug', ['dashboard.view', 'complaints.create', 'tasks.view', 'tasks.update-status'])->pluck('id'));
+
+        $this->actingAs($user->fresh())->get(route('keluhan.index'))->assertRedirect(route('keluhan.create'));
+        $this->actingAs($user->fresh())->get(route('keluhan.create'))->assertOk();
     }
 }

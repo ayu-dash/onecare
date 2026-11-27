@@ -65,10 +65,18 @@ Route::middleware('auth')->group(function () {
             return app(TenantComplaintController::class)->index($request);
         }
 
+        if ($user->can('complaints.create')) {
+            return redirect()->route('keluhan.create');
+        }
+
         abort(403);
     })->name('keluhan.index');
 
     Route::get('/__keluhan/tenant', fn () => redirect()->route('keluhan.index'))->name('tenant.keluhan.index');
+
+    Route::get('/keluhan/buat', [AdminComplaintController::class, 'create'])
+        ->middleware('can:complaints.create')
+        ->name('keluhan.create');
 
     Route::get('/keluhan/{complaint}', function (Request $request, string $complaint) {
         $user = $request->user();

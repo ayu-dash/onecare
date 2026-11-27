@@ -11,6 +11,8 @@
         $links[] = ['label' => 'Kelola Keluhan', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*']];
     } elseif ($user?->can('complaints.view-own')) {
         $links[] = ['label' => 'Keluhan Saya', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*']];
+    } elseif ($user?->can('complaints.create')) {
+        $links[] = ['label' => 'Buat Keluhan', 'icon' => 'add_circle', 'route' => 'keluhan.create', 'active' => ['keluhan.create']];
     }
     if ($user?->can('tenants.view')) {
         $links[] = ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'active' => ['tenant.*']];

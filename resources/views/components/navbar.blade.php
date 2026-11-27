@@ -4,6 +4,7 @@
         ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard'], 'show' => $user?->can('dashboard.view')],
         ['label' => 'Keluhan', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*'], 'show' => $user?->can('complaints.view')],
         ['label' => 'Keluhan Saya', 'icon' => 'report', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*'], 'show' => !$user?->can('complaints.view') && $user?->can('complaints.view-own')],
+        ['label' => 'Buat Keluhan', 'icon' => 'add_circle', 'route' => 'keluhan.create', 'active' => ['keluhan.create'], 'show' => $user?->can('complaints.create') && !$user?->can('complaints.view') && !$user?->can('complaints.view-own')],
         ['label' => 'Tugas', 'icon' => 'assignment', 'route' => 'teknisi.tugas.index', 'active' => ['teknisi.tugas.*'], 'show' => $user?->can('tasks.view')],
         ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'active' => ['tenant.*'], 'show' => $user?->can('tenants.view')],
         ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'active' => ['unit.*'], 'show' => $user?->can('units.view')],

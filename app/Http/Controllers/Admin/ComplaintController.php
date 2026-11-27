@@ -49,6 +49,16 @@ class ComplaintController extends Controller
         ]);
     }
 
+    public function create(): View
+    {
+        $tenants = Tenant::with('user')->orderBy('id')->get();
+
+        return view('admin.keluhan-create', [
+            'title' => 'Buat Keluhan',
+            'tenants' => $tenants,
+        ]);
+    }
+
     public function store(StoreComplaintRequest $request): RedirectResponse
     {
         $this->complaintService->create(
