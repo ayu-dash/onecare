@@ -1,19 +1,14 @@
 <x-layout>
-    <x-slot:title>{{ $title ?? 'Teknisi' }}</x-slot:title>
+    <x-slot:title>{{ $title ?? 'Onecare' }}</x-slot:title>
 
     {{-- main container --}}
-    <div class="min-h-screen flex flex-col gap-6 px-4 pb-28 sm:pb-6 sm:pl-24">
-        {{-- navbar --}}
-        <x-navbar></x-navbar>
-
-        {{-- header --}}
-        <x-header></x-header>
+    <x-page role="admin">
 
         {{-- bento grid --}}
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <x-stat-card label="Total Teknisi" value="12" icon="engineering" icon-class="bg-primary-50 text-primary" />
-            <x-stat-card label="Tersedia" value="5" icon="person_check" icon-class="bg-emerald-50 text-emerald-600" />
-            <x-stat-card label="Bertugas" value="6" icon="handyman" icon-class="bg-amber-100 text-amber-600" />
+            <x-stat-card label="Tersedia" value="5" icon="person_check" icon-class="bg-success-50 text-success-700" />
+            <x-stat-card label="Bertugas" value="6" icon="handyman" icon-class="bg-warning-100 text-warning-600" />
             <x-stat-card label="Nonaktif" value="1" icon="person_off" icon-class="bg-neutral-100 text-neutral-500" />
 
             {{-- ================= KELOLA TEKNISI ================= --}}
@@ -27,21 +22,6 @@
                     ['id' => 6, 'nama' => 'Fajar Nugroho',    'email' => 'fajar.n@onecare.id',  'hp' => '+62 817-6600-7706', 'keahlian' => 'Kelistrikan',           'status' => 'Nonaktif', 'aktif' => 0, 'selesai' => 18, 'foto' => null],
                 ];
 
-                $statusClass = [
-                    'Tersedia' => 'bg-emerald-50 text-emerald-700',
-                    'Bertugas' => 'bg-amber-100 text-amber-700',
-                    'Nonaktif' => 'bg-gray-100 text-gray-500',
-                ];
-
-                $selectClass = 'h-11 w-full appearance-none rounded-full bg-gray-100 pl-4 pr-10 text-sm font-medium text-gray-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30';
-                $chevron     = 'material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px]! text-gray-400';
-                $aksiBtn     = 'grid size-8 place-items-center rounded-full transition';
-
-                $label     = 'mb-1.5 block text-xs font-medium text-gray-700';
-                $input     = 'h-11 w-full rounded-xl bg-gray-100 px-4 text-sm text-gray-800 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30';
-                $fieldWrap = 'relative';
-                $fieldIcon = 'material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px]! text-gray-400';
-                $inputIcon = 'h-11 w-full rounded-xl bg-gray-100 pl-10 pr-4 text-sm text-gray-800 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30';
             @endphp
 
             <div class="card shadow-sm col-span-full">
@@ -52,31 +32,31 @@
 
                     <form method="GET" class="flex w-full flex-wrap items-center gap-3">
                         <label class="relative min-w-0 basis-full lg:basis-0 lg:flex-1">
-                            <span class="material-symbols-outlined pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px]! text-gray-400">search</span>
+                            <span class="material-symbols-outlined pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px]! text-neutral-400">search</span>
                             <input type="search" name="q" value="{{ request('q') }}"
                                    placeholder="Cari nama, email, atau keahlian..."
-                                   class="h-11 w-full rounded-full bg-gray-100 pl-11 pr-4 text-sm placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30">
+                                   class="h-11 w-full rounded-full bg-neutral-100 pl-11 pr-4 text-sm placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30">
                         </label>
 
                         <div class="relative w-full sm:w-auto sm:flex-1 lg:flex-none lg:w-48">
-                            <select name="keahlian" class="{{ $selectClass }}">
+                            <select name="keahlian" class="select-filter">
                                 <option value="">Semua Keahlian</option>
                                 <option value="ac" @selected(request('keahlian') === 'ac')>AC & Pendingin</option>
                                 <option value="listrik" @selected(request('keahlian') === 'listrik')>Kelistrikan</option>
                                 <option value="plumbing" @selected(request('keahlian') === 'plumbing')>Plumbing & Sanitasi</option>
                                 <option value="struktural" @selected(request('keahlian') === 'struktural')>Struktural & Fasilitas</option>
                             </select>
-                            <span class="{{ $chevron }}">expand_more</span>
+                            <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
 
                         <div class="relative w-full sm:w-auto sm:flex-1 lg:flex-none lg:w-40">
-                            <select name="status" class="{{ $selectClass }}">
+                            <select name="status" class="select-filter">
                                 <option value="">Semua Status</option>
                                 <option value="tersedia" @selected(request('status') === 'tersedia')>Tersedia</option>
                                 <option value="bertugas" @selected(request('status') === 'bertugas')>Bertugas</option>
                                 <option value="nonaktif" @selected(request('status') === 'nonaktif')>Nonaktif</option>
                             </select>
-                            <span class="{{ $chevron }}">expand_more</span>
+                            <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
 
                         <button type="button" id="btn-tambah-teknisi"
@@ -107,16 +87,16 @@
                                 'update_url' => '#',
                             ];
                         @endphp
-                        <tr class="transition hover:bg-gray-50 {{ $t['status'] === 'Nonaktif' ? 'opacity-60' : '' }}">
+                        <tr class="transition hover:bg-neutral-50 {{ $t['status'] === 'Nonaktif' ? 'opacity-60' : '' }}">
                             <td class="table-td">
                                 <div class="flex items-center gap-3">
-                                    <img src="{{ $t['foto'] ?? 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($t['nama']) }}"
+                                    <img src="{{ $t['foto'] ?? 'https://api.dicebear.com/10.x/initials/svg?seed=' . urlencode($t['nama']) }}"
                                          alt="{{ $t['nama'] }}"
-                                         class="size-10 shrink-0 rounded-full bg-gray-200 object-cover">
+                                         class="size-10 shrink-0 rounded-full bg-neutral-200 object-cover">
                                     <div class="min-w-0">
                                         <p class="whitespace-nowrap text-sm font-bold">{{ $t['nama'] }}</p>
-                                        <p class="text-[11px] text-gray-500">{{ $t['email'] }}</p>
-                                        <p class="text-[11px] text-gray-400">{{ $t['hp'] }}</p>
+                                        <p class="text-[11px] text-neutral-500">{{ $t['email'] }}</p>
+                                        <p class="text-[11px] text-neutral-400">{{ $t['hp'] }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -124,21 +104,19 @@
                             <td class="table-td">{{ $t['aktif'] }} tugas</td>
                             <td class="table-td">{{ $t['selesai'] }} keluhan</td>
                             <td class="table-td whitespace-nowrap">
-                                <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $statusClass[$t['status']] ?? 'bg-gray-100 text-gray-500' }}">
-                                    {{ $t['status'] }}
-                                </span>
+                                <x-badge type="status" :value="$t['status']" />
                             </td>
                             <td class="table-td">
                                 <div class="flex items-center justify-end gap-1">
                                     <button type="button" data-edit-teknisi data-teknisi="{{ json_encode($payload) }}"
-                                            class="{{ $aksiBtn }} text-primary hover:bg-primary-50" aria-label="Ubah">
+                                            class="btn-icon text-primary hover:bg-primary-50" aria-label="Ubah">
                                         <span class="material-symbols-outlined text-[18px]!">edit</span>
                                     </button>
                                     <button type="button"
                                             data-delete-teknisi
                                             data-delete-name="{{ $t['nama'] }}"
                                             data-delete-url="#"
-                                            class="{{ $aksiBtn }} text-red-500 hover:bg-red-50" aria-label="Hapus">
+                                            class="btn-icon text-danger-500 hover:bg-danger-50" aria-label="Hapus">
                                         <span class="material-symbols-outlined text-[18px]!">delete</span>
                                     </button>
                                 </div>
@@ -148,12 +126,12 @@
 
                     <x-slot:footer>
                         <x-pagination from="1" to="6" total="12" label="teknisi">
-                            <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
+                            <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
                                 <span class="material-symbols-outlined text-[20px]">chevron_left</span>
                             </button>
-                            <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-900 text-sm font-semibold text-white" aria-current="page">1</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">2</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200" aria-label="Berikutnya">
+                            <a href="#" class="grid size-9 place-items-center rounded-full bg-secondary text-sm font-semibold text-white" aria-current="page">1</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">2</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition hover:bg-neutral-200" aria-label="Berikutnya">
                                 <span class="material-symbols-outlined text-[20px]">chevron_right</span>
                             </a>
                         </x-pagination>
@@ -170,16 +148,16 @@
             @csrf
             <input type="hidden" name="_method" value="PUT" id="form-teknisi-method" disabled>
 
-            <div class="flex items-center gap-4 border-b border-gray-100 px-6 py-5">
+            <div class="flex items-center gap-4 border-b border-neutral-100 px-6 py-5">
                 <div class="grid size-12 shrink-0 place-items-center rounded-full bg-primary-50 text-primary">
                     <span class="material-symbols-outlined" id="modal-teknisi-ikon">person_add</span>
                 </div>
                 <div class="min-w-0 flex-1">
                     <h3 class="text-lg font-bold" id="modal-teknisi-judul">Tambah Teknisi Baru</h3>
-                    <p class="text-xs text-gray-500" id="modal-teknisi-sub">Daftarkan teknisi baru ke dalam sistem</p>
+                    <p class="text-xs text-neutral-500" id="modal-teknisi-sub">Daftarkan teknisi baru ke dalam sistem</p>
                 </div>
                 <button type="button" data-tutup-teknisi
-                        class="grid size-9 shrink-0 place-items-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200"
+                        class="grid size-9 shrink-0 place-items-center rounded-full bg-neutral-100 text-neutral-500 transition hover:bg-neutral-200"
                         aria-label="Tutup">
                     <span class="material-symbols-outlined text-[20px]!">close</span>
                 </button>
@@ -187,58 +165,58 @@
 
             <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
                 <div>
-                    <label for="teknisi-nama" class="{{ $label }}">Nama Lengkap <span class="text-red-500">*</span></label>
-                    <input type="text" id="teknisi-nama" name="nama" required class="{{ $input }}" placeholder="Nama lengkap teknisi">
+                    <label for="teknisi-nama" class="field-label">Nama Lengkap <span class="text-danger-500">*</span></label>
+                    <input type="text" id="teknisi-nama" name="nama" required class="input" placeholder="Nama lengkap teknisi">
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="teknisi-email" class="{{ $label }}">Email <span class="text-red-500">*</span></label>
-                        <div class="{{ $fieldWrap }}">
-                            <span class="{{ $fieldIcon }}">mail</span>
-                            <input type="email" id="teknisi-email" name="email" required class="{{ $inputIcon }}" placeholder="nama@onecare.id">
-                        </div>
-                    </div>
-                    <div>
-                        <label for="teknisi-hp" class="{{ $label }}">Nomor HP <span class="text-red-500">*</span></label>
-                        <div class="{{ $fieldWrap }}">
-                            <span class="{{ $fieldIcon }}">call</span>
-                            <input type="tel" id="teknisi-hp" name="hp" required class="{{ $inputIcon }}" placeholder="0812-0000-0000">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="teknisi-keahlian" class="{{ $label }}">Keahlian <span class="text-red-500">*</span></label>
+                        <label for="teknisi-email" class="field-label">Email <span class="text-danger-500">*</span></label>
                         <div class="relative">
-                            <select id="teknisi-keahlian" name="keahlian" required class="{{ $input }} appearance-none pr-10">
+                            <span class="material-symbols-outlined input-icon">mail</span>
+                            <input type="email" id="teknisi-email" name="email" required class="input pl-10 pr-4" placeholder="nama@onecare.id">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="teknisi-hp" class="field-label">Nomor HP <span class="text-danger-500">*</span></label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined input-icon">call</span>
+                            <input type="tel" id="teknisi-hp" name="hp" required class="input pl-10 pr-4" placeholder="0812-0000-0000">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="teknisi-keahlian" class="field-label">Keahlian <span class="text-danger-500">*</span></label>
+                        <div class="relative">
+                            <select id="teknisi-keahlian" name="keahlian" required class="select">
                                 <option value="" disabled selected>Pilih keahlian</option>
                                 <option value="AC & Pendingin">AC & Pendingin</option>
                                 <option value="Kelistrikan">Kelistrikan</option>
                                 <option value="Plumbing & Sanitasi">Plumbing & Sanitasi</option>
                                 <option value="Struktural & Fasilitas">Struktural & Fasilitas</option>
                             </select>
-                            <span class="{{ $chevron }}">expand_more</span>
+                            <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
                     </div>
                     <div>
-                        <label for="teknisi-status" class="{{ $label }}">Status <span class="text-red-500">*</span></label>
+                        <label for="teknisi-status" class="field-label">Status <span class="text-danger-500">*</span></label>
                         <div class="relative">
-                            <select id="teknisi-status" name="status" required class="{{ $input }} appearance-none pr-10">
+                            <select id="teknisi-status" name="status" required class="select">
                                 <option value="Tersedia">Tersedia</option>
                                 <option value="Bertugas">Bertugas</option>
                                 <option value="Nonaktif">Nonaktif</option>
                             </select>
-                            <span class="{{ $chevron }}">expand_more</span>
+                            <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="flex items-center justify-end gap-3 border-t border-gray-100 px-6 py-4">
+            <div class="flex items-center justify-end gap-3 border-t border-neutral-100 px-6 py-4">
                 <button type="button" data-tutup-teknisi
-                        class="h-11 rounded-full bg-gray-100 px-6 text-sm font-semibold text-gray-700 transition hover:bg-gray-200">
+                        class="h-11 rounded-full bg-neutral-100 px-6 text-sm font-semibold text-secondary transition hover:bg-neutral-200">
                     Batal
                 </button>
                 <button type="submit"
@@ -246,7 +224,7 @@
                     <span class="material-symbols-outlined text-[18px]!" id="submit-teknisi-ikon">check_circle</span>
                     <span id="submit-teknisi-label">Simpan Teknisi</span>
                 </button>
-            </div>
+            </x-page>
         </form>
     </dialog>
 

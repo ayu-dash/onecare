@@ -1,9 +1,7 @@
 <x-layout>
-    <x-slot:title>{{ $title ?? 'Dashboard Teknisi' }}</x-slot:title>
+    <x-slot:title>{{ $title ?? 'Onecare' }}</x-slot:title>
 
-    <div class="min-h-screen flex flex-col gap-6 px-4 pb-28 sm:pb-6 sm:pl-24">
-        <x-teknisi-navbar></x-teknisi-navbar>
-        <x-header></x-header>
+    <x-page role="teknisi">
 
         @php
             $teknisi = ['nama' => 'Hendra Kurniawan', 'keahlian' => 'AC & Pendingin'];
@@ -25,25 +23,14 @@
             // floor => 85% (sesuai desain). Ganti ke round() kalau ingin 86%.
             $sla = (int) floor($kinerja['tepat'] / $kinerja['total'] * 100);
 
-            $badge = 'inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold';
-            $statusClass = [
-                'Menunggu' => 'bg-amber-100 text-amber-700',
-                'Diproses' => 'bg-primary-50 text-primary-700',
-                'Selesai'  => 'bg-emerald-50 text-emerald-700',
-            ];
-            $prioritasClass = [
-                'Tinggi' => 'bg-red-100 text-red-600',
-                'Sedang' => 'bg-amber-100 text-amber-600',
-                'Rendah' => 'bg-gray-100 text-gray-500',
-            ];
         @endphp
 
         {{-- Statistik --}}
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <x-stat-card label="Total Tugas" value="18" icon="assignment" icon-class="bg-primary-50 text-primary" />
-            <x-stat-card label="Menunggu" value="3" icon="hourglass_top" icon-class="bg-amber-100 text-amber-600" />
-            <x-stat-card label="Diproses" value="4" icon="engineering" icon-class="bg-blue-50 text-blue-600" />
-            <x-stat-card label="Selesai" value="11" icon="task_alt" icon-class="bg-emerald-50 text-emerald-600" />
+            <x-stat-card label="Menunggu" value="3" icon="hourglass_top" icon-class="bg-warning-100 text-warning-600" />
+            <x-stat-card label="Diproses" value="4" icon="engineering" icon-class="bg-info-50 text-info-600" />
+            <x-stat-card label="Selesai" value="11" icon="task_alt" icon-class="bg-success-50 text-success-700" />
         </section>
 
         {{-- Konten utama: tabel tugas + kartu kinerja --}}
@@ -54,7 +41,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 class="text-xl font-bold">Tugas Terbaru</h2>
-                        <p class="text-sm text-gray-500">Daftar keluhan yang ditugaskan kepada Anda.</p>
+                        <p class="text-sm text-neutral-500">Daftar keluhan yang ditugaskan kepada Anda.</p>
                     </div>
                 </div>
 
@@ -79,21 +66,21 @@
                                 'update_url' => '#',
                             ];
                         @endphp
-                        <tr class="transition hover:bg-gray-50">
-                            <td class="table-td font-mono text-xs text-gray-500">{{ $t['kode'] }}</td>
-                            <td class="table-td max-w-[240px]">
+                        <tr class="transition hover:bg-neutral-50">
+                            <td class="table-td font-mono text-xs text-neutral-500">{{ $t['kode'] }}</td>
+                            <td class="table-td max-w-60">
                                 <p class="truncate font-medium" title="{{ $t['judul'] }}">{{ $t['judul'] }}</p>
                             </td>
                             <td class="table-td">
-                                <p class="font-medium text-gray-800">{{ $t['tenant'] }}</p>
-                                <p class="text-[11px] text-gray-400">{{ $t['unit'] }}</p>
+                                <p class="font-medium text-secondary">{{ $t['tenant'] }}</p>
+                                <p class="text-[11px] text-neutral-400">{{ $t['unit'] }}</p>
                             </td>
-                            <td class="table-td text-gray-500">{{ $t['tanggal'] }}</td>
+                            <td class="table-td text-neutral-500">{{ $t['tanggal'] }}</td>
                             <td class="table-td">
-                                <span class="{{ $badge }} {{ $prioritasClass[$t['prioritas']] ?? 'bg-gray-100 text-gray-500' }}">{{ $t['prioritas'] }}</span>
+                                <x-badge type="prioritas" :value="$t['prioritas']" />
                             </td>
                             <td class="table-td">
-                                <span class="{{ $badge }} {{ $statusClass[$t['status']] ?? 'bg-gray-100 text-gray-500' }}">{{ $t['status'] }}</span>
+                                <x-badge type="status" :value="$t['status']" />
                             </td>
                             <td class="table-td">
                                 <div class="flex items-center justify-end gap-1">
@@ -101,7 +88,7 @@
                                             class="grid size-8 place-items-center rounded-full text-primary transition hover:bg-primary-50" aria-label="Perbarui status">
                                         <span class="material-symbols-outlined text-[18px]!">edit_note</span>
                                     </button>
-                                    <a href="{{ route('teknisi.tugas.show', $t['kode']) }}" class="grid size-8 place-items-center rounded-full text-gray-500 transition hover:bg-gray-100" aria-label="Lihat detail">
+                                    <a href="{{ route('teknisi.tugas.show', $t['kode']) }}" class="grid size-8 place-items-center rounded-full text-neutral-500 transition hover:bg-neutral-100" aria-label="Lihat detail">
                                         <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                     </a>
                                 </div>
@@ -111,13 +98,13 @@
 
                     <x-slot:footer>
                         <x-pagination from="1" to="4" total="18" label="tugas">
-                            <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
+                            <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
                                 <span class="material-symbols-outlined text-[20px]">chevron_left</span>
                             </button>
-                            <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-900 text-sm font-semibold text-white" aria-current="page">1</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">2</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">3</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200" aria-label="Berikutnya">
+                            <a href="#" class="grid size-9 place-items-center rounded-full bg-secondary text-sm font-semibold text-white" aria-current="page">1</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">2</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">3</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition hover:bg-neutral-200" aria-label="Berikutnya">
                                 <span class="material-symbols-outlined text-[20px]">chevron_right</span>
                             </a>
                         </x-pagination>
@@ -150,24 +137,24 @@
                     </svg>
                     <div class="absolute inset-x-0 bottom-0 text-center">
                         <p class="text-5xl font-bold leading-none">{{ $sla }}%</p>
-                        <p class="mt-1 text-sm text-gray-400">Efisiensi SLA</p>
+                        <p class="mt-1 text-sm text-neutral-400">Efisiensi SLA</p>
                     </div>
                 </div>
 
-                <p class="mx-auto mt-4 max-w-[16rem] text-center text-sm leading-relaxed text-gray-600">
+                <p class="mx-auto mt-4 max-w-[16rem] text-center text-sm leading-relaxed text-neutral-600">
                     <span class="font-medium text-primary-700">{{ $kinerja['tepat'] }}</span> dari
                     <span class="font-medium text-primary-700">{{ $kinerja['total'] }}</span>
                     tugas diselesaikan tepat waktu (&lt; 4 jam).
                 </p>
 
-                <hr class="my-5 border-gray-100">
+                <hr class="my-5 border-neutral-100">
 
                 {{-- Ketepatan waktu --}}
                 <div class="flex items-center justify-between text-sm">
-                    <span class="text-gray-500">Ketepatan Waktu</span>
+                    <span class="text-neutral-500">Ketepatan Waktu</span>
                     <span class="font-bold">{{ $kinerja['ketepatan'] }}%</span>
                 </div>
-                <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-gray-100"
+                <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-neutral-100"
                      role="progressbar" aria-valuenow="{{ $kinerja['ketepatan'] }}" aria-valuemin="0" aria-valuemax="100"
                      aria-label="Ketepatan waktu">
                     <div class="h-full rounded-full bg-primary-700" style="width: {{ $kinerja['ketepatan'] }}%"></div>
@@ -175,7 +162,7 @@
 
                 {{-- Rata-rata durasi kerja --}}
                 <div class="mt-5 flex items-center justify-between gap-3 text-sm">
-                    <span class="flex items-center gap-2 text-gray-500">
+                    <span class="flex items-center gap-2 text-neutral-500">
                         <span class="material-symbols-outlined text-[20px]!" aria-hidden="true">timer</span>
                         Rata-rata Durasi Kerja
                     </span>
@@ -184,7 +171,7 @@
             </section>
 
         </div>
-    </div>
+    </x-page>
 
     <x-modal-update-status
         id="modal-update-tugas"

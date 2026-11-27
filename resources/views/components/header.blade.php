@@ -1,4 +1,6 @@
- <header class="flex items-center gap-4 pt-6">
+@props(['greeting' => 'Halo, Admin!'])
+
+<header class="flex items-center gap-4 pt-6">
     {{-- avatar --}}
     <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ auth()->user()->name ?? 'Guest' }}"
         alt="avatar"
@@ -6,7 +8,7 @@
 
     {{-- sapaan --}}
     <div class="min-w-0 flex-1">
-        <h1 class="text-xl font-medium leading-tight">Halo, Admin!</h1>
+        <h1 class="text-xl font-medium leading-tight">{{ $greeting }}</h1>
     </div>
 
     {{-- aksi --}}

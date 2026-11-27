@@ -3,11 +3,11 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/login', function () {
-    return view('login');
+    return view('login', ['title' => 'Login']);
 })->name('login');
 
 Route::get('/admin', function () {
-    return view('admin.dashboard');
+    return view('admin.dashboard', ['title' => 'Dashboard']);
 })->name('dashboard');
 
 Route::get('/keluhan', function () {
@@ -60,7 +60,15 @@ Route::get('/pengaturan', function () {
 })->name('pengaturan.index');
 
 Route::get('/profile', function () {
-    return view('admin.profile', ['title' => 'Profil']);
+    $role = request('role', 'admin');
+    if (! in_array($role, ['admin', 'teknisi', 'tenant'], true)) {
+        $role = 'admin';
+    }
+
+    return view('profile.index', [
+        'title' => 'Profil',
+        'role' => $role,
+    ]);
 })->name('profile.index');
 
 Route::get('/teknisi/dashboard', function () {

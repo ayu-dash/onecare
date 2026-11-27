@@ -1,7 +1,5 @@
 <x-layout>
-    <x-slot:title>
-        Dashboard
-    </x-slot:title>
+    <x-slot:title>{{ $title ?? 'Onecare' }}</x-slot:title>
 
     @php
         $tenant = [
@@ -16,9 +14,9 @@
         ];
 
         $kontak = [
-            ['icon' => 'chat', 'bg' => 'bg-emerald-600', 'label' => 'WhatsApp', 'value' => '+62 812-5550-0199',  'aksi' => 'Chat',    'href' => 'https://wa.me/6281255500199', 'external' => true],
+            ['icon' => 'chat', 'bg' => 'bg-success-700', 'label' => 'WhatsApp', 'value' => '+62 812-5550-0199',  'aksi' => 'Chat',    'href' => 'https://wa.me/6281255500199', 'external' => true],
             ['icon' => 'mail', 'bg' => 'bg-primary',     'label' => 'Email',    'value' => 'pengelola@onecare.id', 'aksi' => 'Kirim',   'href' => 'mailto:pengelola@onecare.id', 'external' => false],
-            ['icon' => 'call', 'bg' => 'bg-blue-600',    'label' => 'Telepon',  'value' => '+62 21-555-0199',      'aksi' => 'Panggil', 'href' => 'tel:+62215550199',            'external' => false],
+            ['icon' => 'call', 'bg' => 'bg-info-600',    'label' => 'Telepon',  'value' => '+62 21-555-0199',      'aksi' => 'Panggil', 'href' => 'tel:+62215550199',            'external' => false],
         ];
 
         $keluhan = [
@@ -28,26 +26,17 @@
             ['kode' => 'KLH-2023-0029', 'judul' => 'Pembersihan Saluran Talang Balkon', 'kategori' => 'Fasilitas Umum & Balkon', 'waktu' => '24 Feb 2026, 16:00 WIB', 'status' => 'Selesai'],
         ];
 
-        $badge = [
-            'Menunggu' => 'bg-amber-100 text-amber-700',
-            'Diproses' => 'bg-primary-50 text-primary',
-            'Selesai'  => 'bg-emerald-50 text-emerald-700',
-        ];
-
         $aktif = collect($keluhan)->where('status', '!=', 'Selesai')->count();
     @endphp
 
     {{-- main container --}}
-    <div class="min-h-screen flex flex-col gap-6 px-4 pb-28 sm:pb-6 sm:pl-24">
-        <x-tenant-navbar></x-tenant-navbar>
-
-        <x-header></x-header>
+    <x-page role="tenant">
 
         {{-- bento grid --}}
         <section class="grid gap-4 grid-cols-2 lg:grid-cols-4">
 
             {{-- hero --}}
-            <div class="relative col-span-2 lg:col-span-4 flex min-h-[200px] flex-col justify-end overflow-hidden rounded-3xl p-5 text-white shadow-sm sm:min-h-[220px] sm:p-6">
+            <div class="relative col-span-2 lg:col-span-4 flex min-h-50 flex-col justify-end overflow-hidden rounded-3xl p-5 text-white shadow-sm sm:min-h-55 sm:p-6">
                 <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80"
                      alt="Gedung hunian"
                      class="absolute inset-0 size-full object-cover">
@@ -66,24 +55,10 @@
             </div>
 
             <x-stat-card label="Total Keluhan" value="12" icon="assignment" icon-class="bg-primary-50 text-primary " />
-            <x-stat-card label="Menunggu" value="1" icon="hourglass_top" icon-class="bg-amber-100 text-amber-600 " />
-            <x-stat-card label="Diproses" value="2" icon="engineering" icon-class="bg-primary-50 text-primary " />
+            <x-stat-card label="Menunggu" value="1" icon="hourglass_top" icon-class="bg-warning-100 text-warning-600 " />
+            <x-stat-card label="Diproses" value="2" icon="engineering" icon-class="bg-info-50 text-info-600" />
 
-             {{-- selesai --}}
-            <div class="rounded-3xl bg-linear-to-br from-tertiary to-primary-700 p-5 text-white shadow-sm">
-                <div class="flex items-start justify-between">
-                    <div class="grid size-12 place-items-center rounded-full bg-white/20">
-                        <span class="material-symbols-outlined">task_alt</span>
-                    </div>
-                </div>
-
-                <p class="mt-4 text-sm font-medium text-white/80">Selesai</p>
-                <div class="flex items-end justify-between">
-                    <div>
-                        <p class="text-3xl font-bold">91</p>
-                    </div>
-                </div>
-            </div>
+            <x-stat-card-featured label="Selesai" value="91" icon="task_alt" />
 
 
             {{-- keluhan terbaru --}}
@@ -103,13 +78,13 @@
                         <div class="rounded-2xl bg-neutral-50 p-3">
                             <div class="flex flex-wrap items-center gap-2">
                                 <p class="font-bold">{{ $k['judul'] }}</p>
-                                <span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $badge[$k['status']] }}">{{ $k['status'] }}</span>
+                                <x-badge type="status" :value="$k['status']" />
                             </div>
-                            <p class="mt-1 text-sm text-gray-500">
+                            <p class="mt-1 text-sm text-neutral-500">
                                 <span class="font-semibold text-secondary">{{ $k['kode'] }}</span> • {{ $k['kategori'] }} •
                                 <span class="material-symbols-outlined align-middle text-base!">schedule</span> {{ $k['waktu'] }}
                             </p>
-                            <a href="#" class="mt-3 block w-full rounded-xl bg-primary-500 py-2 text-center text-sm font-semibold text-white">
+                            <a href="#" class="mt-3 block w-full rounded-xl bg-tertiary py-2 text-center text-sm font-semibold text-white hover:opacity-90">
                                 Lihat Detail
                             </a>
                         </div>
@@ -121,7 +96,7 @@
             {{-- hubungi pengelola --}}
             <div class="card shadow-sm col-span-2">
                 <h2 class="text-xl font-bold">Hubungi Pengelola</h2>
-                <p class="text-sm text-gray-400">Pilih kanal yang paling nyaman untuk Anda</p>
+                <p class="text-sm text-neutral-400">Pilih kanal yang paling nyaman untuk Anda</p>
 
                 <div class="mt-4 flex flex-col gap-3">
                     @foreach ($kontak as $c)
@@ -132,11 +107,11 @@
                                 </div>
                                 <div class="min-w-0">
                                     <p class="font-bold">{{ $c['label'] }}</p>
-                                    <p class="truncate text-sm text-gray-500">{{ $c['value'] }}</p>
+                                    <p class="truncate text-sm text-neutral-500">{{ $c['value'] }}</p>
                                 </div>
                             </div>
                             <a href="{{ $c['href'] }}" @if ($c['external']) target="_blank" rel="noopener noreferrer" @endif
-                               class="shrink-0 rounded-xl bg-primary-500 px-4 py-2 text-sm font-semibold text-white">
+                               class="shrink-0 rounded-xl bg-tertiary px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
                                 {{ $c['aksi'] }}
                             </a>
                         </div>
@@ -145,7 +120,7 @@
 
                 
 
-                <p class="mt-4 flex items-center gap-2 text-sm text-gray-400">
+                <p class="mt-4 flex items-center gap-2 text-sm text-neutral-400">
                     <span class="material-symbols-outlined text-base!">schedule</span>
                     Senin – Minggu, 08:00 – 20:00 WIB
                 </p>
@@ -154,11 +129,11 @@
              {{-- informasi unit --}}
             <div class="card shadow-sm col-span-2">
                 <div class="flex items-center gap-3">
-                    <img src="https://api.dicebear.com/9.x/adventurer-neutral/svg?seed={{ urlencode($tenant['nama']) }}"
+                    <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ urlencode($tenant['nama']) }}"
                          alt="" class="size-12 rounded-full bg-neutral-100">
                     <div>
                         <h2 class="text-xl font-bold">{{ $tenant['nama'] }}</h2>
-                        <p class="text-sm text-gray-400">{{ $tenant['peran'] }}</p>
+                        <p class="text-sm text-neutral-400">{{ $tenant['peran'] }}</p>
                     </div>
                 </div>
 
@@ -169,9 +144,9 @@
                                 <span class="material-symbols-outlined text-xl!">{{ $row['icon'] }}</span>
                             </div>
                             <div>
-                                <p class="text-sm text-gray-400">{{ $row['label'] }}</p>
+                                <p class="text-sm text-neutral-400">{{ $row['label'] }}</p>
                                 <p class="font-bold">{{ $row['value'] }}</p>
-                                <p class="text-sm text-gray-500">{{ $row['sub'] }}</p>
+                                <p class="text-sm text-neutral-500">{{ $row['sub'] }}</p>
                             </div>
                         </div>
                     @endforeach
@@ -180,7 +155,7 @@
 
 
         </section>
-    </div>
+    </x-page>
 
     <x-modal-buat-keluhan />
 </x-layout>

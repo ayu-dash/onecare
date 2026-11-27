@@ -1,20 +1,15 @@
 <x-layout>
-    <x-slot:title>{{ $title ?? 'Tenant' }}</x-slot:title>
+    <x-slot:title>{{ $title ?? 'Onecare' }}</x-slot:title>
 
     {{-- main container --}}
-    <div class="min-h-screen flex flex-col gap-6 px-4 pb-28 sm:pb-6 sm:pl-24">
-        {{-- navbar --}}
-        <x-navbar></x-navbar>
-
-        {{-- header --}}
-        <x-header></x-header>
+    <x-page role="admin">
 
           {{-- bento grid --}}
         <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <x-stat-card label="Total Tenant" value="128" icon="people" icon-class="bg-blue-50 text-blue-500" />
-            <x-stat-card label="Tenant Aktif" value="14" icon="person_check" icon-class="bg-primary-50 text-primary" />
-            <x-stat-card label="Tenant Non-Aktif" value="23" icon="person_off" icon-class="bg-neutral-50 text-neutral-500" />
-            <x-stat-card label="Masa Berakhir < 30 hari" value="91" icon="person_alert" icon-class="bg-yellow-50 text-yellow-500" />
+            <x-stat-card label="Total Tenant" value="128" icon="people" icon-class="bg-primary-50 text-primary" />
+            <x-stat-card label="Tenant Aktif" value="14" icon="person_check" icon-class="bg-success-50 text-success-700" />
+            <x-stat-card label="Tenant Non-Aktif" value="23" icon="person_off" icon-class="bg-neutral-100 text-neutral-500" />
+            <x-stat-card label="Masa Berakhir < 30 hari" value="91" icon="person_alert" icon-class="bg-warning-100 text-warning-600" />
 
 
             {{-- ================= KELOLA TENANT ================= --}}
@@ -30,23 +25,9 @@
                     ['id' => 7, 'nama' => 'Ir. Bambang Suryono', 'hp' => '+62 815-4422-9010', 'email' => 'bambang.s@mitrakonstruksi.com', 'usaha' => 'Mitra Solusi Konstruksi',   'tipe' => null,          'unit' => 'Tower B – 1505', 'unit_kode' => 'B-1505', 'lantai' => 'Lt. 15',    'ikon' => 'apartment',  'mulai' => '01 Jan 2025', 'mulai_iso' => '2025-01-01', 'akhir' => '31 Des 2025', 'akhir_iso' => '2025-12-31', 'status' => 'Aktif',    'segera' => false, 'foto' => null],
                 ];
 
-                $statusClass = [
-                    'Aktif'    => 'bg-primary-50 text-primary-700',
-                    'Nonaktif' => 'bg-gray-100 text-gray-500',
-                ];
-
-                $selectClass = 'h-11 w-full appearance-none rounded-full bg-gray-100 pl-4 pr-10 text-sm font-medium text-gray-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30';
-                $chevron     = 'material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px]! text-gray-400';
-                $th = 'px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 whitespace-nowrap';
-                $td = 'px-3 py-4 text-sm text-gray-800 align-middle';
-                $aksiBtn = 'grid size-8 place-items-center rounded-full transition';
-
+                $th = 'px-3 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-neutral-500 whitespace-nowrap';
+                $td = 'px-3 py-4 text-sm text-secondary align-middle';
                 // style field untuk modal tambah / edit tenant
-                $label     = 'mb-1.5 block text-xs font-medium text-gray-700';
-                $fieldWrap = 'relative';
-                $fieldIcon = 'material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px]! text-gray-400';
-                $input     = 'h-11 w-full rounded-xl bg-gray-100 px-4 text-sm text-gray-800 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30';
-                $inputIcon = 'h-11 w-full rounded-xl bg-gray-100 pl-10 pr-4 text-sm text-gray-800 placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30';
             @endphp
 
             <div class="card shadow-sm col-span-full">
@@ -59,31 +40,31 @@
                     <form method="GET" class="flex w-full flex-wrap items-center gap-3">
                         {{-- search --}}
                         <label class="relative min-w-0 basis-full lg:basis-0 lg:flex-1">
-                            <span class="material-symbols-outlined pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px]! text-gray-400">search</span>
+                            <span class="material-symbols-outlined pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[20px]! text-neutral-400">search</span>
                             <input type="search" name="q" value="{{ request('q') }}"
                                    placeholder="Cari nama, email, unit..."
-                                   class="h-11 w-full rounded-full bg-gray-100 pl-11 pr-4 text-sm placeholder:text-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30">
+                                   class="h-11 w-full rounded-full bg-neutral-100 pl-11 pr-4 text-sm placeholder:text-neutral-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/30">
                         </label>
 
                         {{-- lokasi unit --}}
                         <div class="relative w-full sm:w-auto sm:flex-1 lg:flex-none lg:w-48">
-                            <select name="lokasi" class="{{ $selectClass }}">
+                            <select name="lokasi" class="select-filter">
                                 <option value="">Semua Lokasi Unit</option>
                                 <option value="tower-a" @selected(request('lokasi') === 'tower-a')>Tower A</option>
                                 <option value="tower-b" @selected(request('lokasi') === 'tower-b')>Tower B</option>
                                 <option value="ruko"    @selected(request('lokasi') === 'ruko')>Ruko</option>
                             </select>
-                            <span class="{{ $chevron }}">expand_more</span>
+                            <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
 
                         {{-- status --}}
                         <div class="relative w-full sm:w-auto sm:flex-1 lg:flex-none lg:w-40">
-                            <select name="status" class="{{ $selectClass }}">
+                            <select name="status" class="select-filter">
                                 <option value="">Semua Status</option>
                                 <option value="aktif"    @selected(request('status') === 'aktif')>Aktif</option>
                                 <option value="nonaktif" @selected(request('status') === 'nonaktif')>Nonaktif</option>
                             </select>
-                            <span class="{{ $chevron }}">expand_more</span>
+                            <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
 
                         {{-- tambah tenant (buka modal) --}}
@@ -122,18 +103,18 @@
                                 'update_url' => '#', // ganti: route('tenant.update', $t['id'])
                             ];
                         @endphp
-                        <tr class="transition hover:bg-gray-50 {{ $t['segera'] ? 'bg-amber-50/40' : '' }} {{ $nonaktif ? 'opacity-60' : '' }}">
+                        <tr class="transition hover:bg-neutral-50 {{ $t['segera'] ? 'bg-warning-50/40' : '' }} {{ $nonaktif ? 'opacity-60' : '' }}">
                             {{-- nama, email & kontak --}}
                             <td class="table-td">
                                 <div class="flex items-center gap-3">
                                     {{-- foto, fallback DiceBear (inisial) --}}
-                                    <img src="{{ $t['foto'] ?? 'https://api.dicebear.com/9.x/initials/svg?seed=' . urlencode($t['nama']) }}"
+                                    <img src="{{ $t['foto'] ?? 'https://api.dicebear.com/10.x/initials/svg?seed=' . urlencode($t['nama']) }}"
                                          alt="{{ $t['nama'] }}"
-                                         class="size-10 shrink-0 rounded-full bg-gray-200 object-cover">
+                                         class="size-10 shrink-0 rounded-full bg-neutral-200 object-cover">
                                     <div class="min-w-0">
                                         <p class="whitespace-nowrap text-sm font-bold">{{ $t['nama'] }}</p>
-                                        <p class="text-[11px] text-gray-500">{{ $t['email'] }}</p>
-                                        <p class="text-[11px] text-gray-400">{{ $t['hp'] }}</p>
+                                        <p class="text-[11px] text-neutral-500">{{ $t['email'] }}</p>
+                                        <p class="text-[11px] text-neutral-400">{{ $t['hp'] }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -143,8 +124,8 @@
                                 @if ($t['usaha'])
                                     <p class="text-sm font-bold leading-snug">{{ $t['usaha'] }}</p>
                                 @else
-                                    <p class="text-gray-400">-</p>
-                                    <p class="text-[11px] italic text-gray-400">({{ $t['tipe'] }})</p>
+                                    <p class="text-neutral-400">-</p>
+                                    <p class="text-[11px] italic text-neutral-400">({{ $t['tipe'] }})</p>
                                 @endif
                             </td>
 
@@ -155,17 +136,17 @@
                                     <span class="leading-tight">
                                         {{ $t['unit'] }}
                                         @if ($t['lantai'])
-                                            <span class="block text-gray-400">({{ $t['lantai'] }})</span>
+                                            <span class="block text-neutral-400">({{ $t['lantai'] }})</span>
                                         @endif
                                     </span>
                                 </div>
                             </td>
 
                             {{-- masa sewa (satu baris) --}}
-                            <td class="table-td whitespace-nowrap text-xs text-gray-600">
+                            <td class="table-td whitespace-nowrap text-xs text-neutral-600">
                                 <p>{{ $t['mulai'] }} – {{ $t['akhir'] }}</p>
                                 @if ($t['segera'])
-                                    <p class="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                                    <p class="mt-1 inline-flex items-center gap-1 rounded-full bg-warning-100 px-2 py-0.5 text-[10px] font-semibold text-warning-700">
                                         <span class="material-symbols-outlined text-[12px]!">hourglass_top</span>
                                         Segera Berakhir (&lt; 30 hr)
                                     </p>
@@ -174,26 +155,24 @@
 
                             {{-- status (tanpa dot) --}}
                             <td class="table-td whitespace-nowrap">
-                                <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $statusClass[$t['status']] }}">
-                                    {{ $t['status'] }}
-                                </span>
+                                <x-badge type="status" :value="$t['status']" />
                             </td>
 
                             {{-- aksi (tanpa kunci) --}}
                             <td class="table-td">
                                 <div class="flex items-center justify-end gap-1">
-                                    <a href="{{ route('tenant.show', $loop->iteration) }}" class="{{ $aksiBtn }} text-gray-500 hover:bg-gray-100" aria-label="Lihat">
+                                    <a href="{{ route('tenant.show', $loop->iteration) }}" class="btn-icon text-neutral-500 hover:bg-neutral-100" aria-label="Lihat">
                                         <span class="material-symbols-outlined text-[18px]!">visibility</span>
                                     </a>
                                     <button type="button" data-edit-tenant data-tenant="{{ json_encode($payload) }}"
-                                            class="{{ $aksiBtn }} text-primary hover:bg-primary-50" aria-label="Ubah">
+                                            class="btn-icon text-primary hover:bg-primary-50" aria-label="Ubah">
                                         <span class="material-symbols-outlined text-[18px]!">edit</span>
                                     </button>
                                     <button type="button"
                                             data-delete-tenant
                                             data-delete-name="{{ $t['nama'] }}"
                                             data-delete-url="#"
-                                            class="{{ $aksiBtn }} text-red-500 hover:bg-red-50" aria-label="Hapus">
+                                            class="btn-icon text-danger-500 hover:bg-danger-50" aria-label="Hapus">
                                         <span class="material-symbols-outlined text-[18px]!">delete</span>
                                     </button>
                                 </div>
@@ -203,15 +182,15 @@
 
                     <x-slot:footer>
                         <x-pagination from="1" to="7" total="148" label="tenant">
-                            <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
+                            <button type="button" disabled class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-400 disabled:cursor-not-allowed" aria-label="Sebelumnya">
                                 <span class="material-symbols-outlined text-[20px]">chevron_left</span>
                             </button>
-                            <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-900 text-sm font-semibold text-white" aria-current="page">1</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">2</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">3</a>
-                            <span class="grid size-9 place-items-center text-sm text-gray-400">…</span>
-                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-gray-700 transition hover:bg-gray-100">22</a>
-                            <a href="#" class="grid size-9 place-items-center rounded-full bg-gray-100 text-gray-600 transition hover:bg-gray-200" aria-label="Berikutnya">
+                            <a href="#" class="grid size-9 place-items-center rounded-full bg-secondary text-sm font-semibold text-white" aria-current="page">1</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">2</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">3</a>
+                            <span class="grid size-9 place-items-center text-sm text-neutral-400">…</span>
+                            <a href="#" class="grid size-9 place-items-center rounded-full text-sm font-medium text-secondary transition hover:bg-neutral-100">22</a>
+                            <a href="#" class="grid size-9 place-items-center rounded-full bg-neutral-100 text-neutral-600 transition hover:bg-neutral-200" aria-label="Berikutnya">
                                 <span class="material-symbols-outlined text-[20px]">chevron_right</span>
                             </a>
                         </x-pagination>
@@ -234,16 +213,16 @@
             <input type="hidden" name="hapus_foto" value="0" id="hapus-foto">
 
             {{-- header modal --}}
-            <div class="flex items-center gap-4 border-b border-gray-100 px-6 py-5">
+            <div class="flex items-center gap-4 border-b border-neutral-100 px-6 py-5">
                 <div class="grid size-12 shrink-0 place-items-center rounded-full bg-primary-50 text-primary">
                     <span class="material-symbols-outlined" id="modal-ikon">person_add</span>
                 </div>
                 <div class="min-w-0 flex-1">
                     <h3 class="text-lg font-bold" id="modal-judul">Tambah Tenant Baru</h3>
-                    <p class="text-xs text-gray-500" id="modal-sub">Daftarkan tenant baru dan hubungkan langsung dengan unit gedung</p>
+                    <p class="text-xs text-neutral-500" id="modal-sub">Daftarkan tenant baru dan hubungkan langsung dengan unit gedung</p>
                 </div>
                 <button type="button" data-tutup-modal
-                        class="grid size-9 shrink-0 place-items-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200"
+                        class="grid size-9 shrink-0 place-items-center rounded-full bg-neutral-100 text-neutral-500 transition hover:bg-neutral-200"
                         aria-label="Tutup">
                     <span class="material-symbols-outlined text-[20px]!">close</span>
                 </button>
@@ -255,49 +234,49 @@
                 {{-- foto profil --}}
                 <div class="flex items-center gap-4">
                     <img id="foto-preview"
-                         src="https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Tenant"
+                         src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=Tenant"
                          alt="Foto profil"
-                         class="size-20 shrink-0 rounded-full bg-gray-100 object-cover">
+                         class="size-20 shrink-0 rounded-full bg-neutral-100 object-cover">
 
                     <div>
-                        <p class="text-xs font-medium text-gray-700">Foto Profil <span class="text-gray-400">(Opsional)</span></p>
+                        <p class="text-xs font-medium text-secondary">Foto Profil <span class="text-neutral-400">(Opsional)</span></p>
 
                         <div class="mt-2 flex items-center gap-2">
-                            <label class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full bg-gray-100 px-4 text-xs font-semibold text-gray-700 transition hover:bg-gray-200">
+                            <label class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full bg-neutral-100 px-4 text-xs font-semibold text-secondary transition hover:bg-neutral-200">
                                 <span class="material-symbols-outlined text-[18px]!">upload</span>
                                 Unggah Foto
                                 <input type="file" name="foto" id="foto-input" accept="image/png,image/jpeg,image/webp" class="sr-only">
                             </label>
                             <button type="button" id="foto-hapus"
-                                    class="hidden h-9 rounded-full px-3 text-xs font-semibold text-red-500 transition hover:bg-red-50">
+                                    class="hidden h-9 rounded-full px-3 text-xs font-semibold text-danger-500 transition hover:bg-danger-50">
                                 Hapus
                             </button>
                         </div>
 
-                        <p class="mt-1 text-[11px] text-gray-400">JPG, PNG, WebP. Maks 2 MB. Kosongkan untuk avatar otomatis.</p>
+                        <p class="mt-1 text-[11px] text-neutral-400">JPG, PNG, WebP. Maks 2 MB. Kosongkan untuk avatar otomatis.</p>
                     </div>
                 </div>
 
                 {{-- nama lengkap --}}
                 <div>
-                    <label for="tenant-nama" class="{{ $label }}">Nama Lengkap / PIC <span class="text-red-500">*</span></label>
-                    <input type="text" id="tenant-nama" name="nama" required class="{{ $input }}" placeholder="Nama lengkap penanggung jawab">
+                    <label for="tenant-nama" class="field-label">Nama Lengkap / PIC <span class="text-danger-500">*</span></label>
+                    <input type="text" id="tenant-nama" name="nama" required class="input" placeholder="Nama lengkap penanggung jawab">
                 </div>
 
                 {{-- email + hp --}}
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="tenant-email" class="{{ $label }}">Email <span class="text-red-500">*</span></label>
-                        <div class="{{ $fieldWrap }}">
-                            <span class="{{ $fieldIcon }}">mail</span>
-                            <input type="email" id="tenant-email" name="email" required class="{{ $inputIcon }}" placeholder="nama@email.com">
+                        <label for="tenant-email" class="field-label">Email <span class="text-danger-500">*</span></label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined input-icon">mail</span>
+                            <input type="email" id="tenant-email" name="email" required class="input pl-10 pr-4" placeholder="nama@email.com">
                         </div>
                     </div>
                     <div>
-                        <label for="tenant-hp" class="{{ $label }}">Nomor HP / WhatsApp <span class="text-red-500">*</span></label>
-                        <div class="{{ $fieldWrap }}">
-                            <span class="{{ $fieldIcon }}">call</span>
-                            <input type="tel" id="tenant-hp" name="hp" required class="{{ $inputIcon }}" placeholder="0812-0000-0000">
+                        <label for="tenant-hp" class="field-label">Nomor HP / WhatsApp <span class="text-danger-500">*</span></label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined input-icon">call</span>
+                            <input type="tel" id="tenant-hp" name="hp" required class="input pl-10 pr-4" placeholder="0812-0000-0000">
                         </div>
                     </div>
                 </div>
@@ -305,13 +284,13 @@
                 {{-- usaha + unit --}}
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="tenant-usaha" class="{{ $label }}">Nama Usaha <span class="font-normal text-gray-400">(Opsional)</span></label>
-                        <input type="text" id="tenant-usaha" name="usaha" class="{{ $input }}" placeholder="PT / CV / nama usaha">
+                        <label for="tenant-usaha" class="field-label">Nama Usaha <span class="font-normal text-neutral-400">(Opsional)</span></label>
+                        <input type="text" id="tenant-usaha" name="usaha" class="input" placeholder="PT / CV / nama usaha">
                     </div>
                     <div>
-                        <label for="tenant-unit" class="{{ $label }}">Unit Gedung <span class="text-red-500">*</span></label>
+                        <label for="tenant-unit" class="field-label">Unit Gedung <span class="text-danger-500">*</span></label>
                         <div class="relative">
-                            <select id="tenant-unit" name="unit" required class="{{ $input }} appearance-none pr-10">
+                            <select id="tenant-unit" name="unit" required class="select">
                                 <option value="" disabled selected>Pilih unit</option>
                                 <optgroup label="Tower A">
                                     <option value="A-0310">Tower A - Unit 0310 (Lt. 3)</option>
@@ -327,7 +306,7 @@
                                     <option value="RK-C08">Ruko Blok C-08</option>
                                 </optgroup>
                             </select>
-                            <span class="{{ $chevron }}">expand_more</span>
+                            <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
                     </div>
                 </div>
@@ -335,17 +314,17 @@
                 {{-- tanggal sewa --}}
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="tenant-mulai" class="{{ $label }}">Tanggal Mulai Sewa <span class="text-red-500">*</span></label>
-                        <div class="{{ $fieldWrap }}">
-                            <span class="{{ $fieldIcon }}">calendar_month</span>
-                            <input type="date" id="tenant-mulai" name="mulai" required class="{{ $inputIcon }}">
+                        <label for="tenant-mulai" class="field-label">Tanggal Mulai Sewa <span class="text-danger-500">*</span></label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined input-icon">calendar_month</span>
+                            <input type="date" id="tenant-mulai" name="mulai" required class="input pl-10 pr-4">
                         </div>
                     </div>
                     <div>
-                        <label for="tenant-akhir" class="{{ $label }}">Tanggal Akhir Sewa <span class="text-red-500">*</span></label>
-                        <div class="{{ $fieldWrap }}">
-                            <span class="{{ $fieldIcon }}">event</span>
-                            <input type="date" id="tenant-akhir" name="akhir" required class="{{ $inputIcon }}">
+                        <label for="tenant-akhir" class="field-label">Tanggal Akhir Sewa <span class="text-danger-500">*</span></label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined input-icon">event</span>
+                            <input type="date" id="tenant-akhir" name="akhir" required class="input pl-10 pr-4">
                         </div>
                     </div>
                 </div>
@@ -353,21 +332,21 @@
                 {{-- password --}}
                 <div>
                     <div class="mb-1.5 flex items-center justify-between">
-                        <label for="tenant-password" class="text-xs font-medium text-gray-700">
+                        <label for="tenant-password" class="text-xs font-medium text-secondary">
                             <span id="password-label">Password Awal Akun</span>
-                            <span id="password-wajib" class="text-red-500">*</span>
+                            <span id="password-wajib" class="text-danger-500">*</span>
                         </label>
                         <button type="button" id="btn-generate-password"
                                 class="inline-flex items-center gap-1 text-xs font-semibold text-primary transition hover:opacity-80">
                             <span class="material-symbols-outlined text-[16px]!">auto_fix_high</span> Buat Otomatis
                         </button>
                     </div>
-                    <div class="{{ $fieldWrap }}">
-                        <span class="{{ $fieldIcon }}">key</span>
+                    <div class="relative">
+                        <span class="material-symbols-outlined input-icon">key</span>
                         <input type="password" id="tenant-password" name="password" required minlength="8"
-                               class="{{ $inputIcon }} pr-11 font-semibold" autocomplete="new-password">
+                               class="input pl-10 pr-11 font-semibold" autocomplete="new-password">
                         <button type="button" id="btn-toggle-password"
-                                class="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-gray-400 transition hover:bg-gray-200"
+                                class="absolute right-3 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-neutral-400 transition hover:bg-neutral-200"
                                 aria-label="Tampilkan password">
                             <span class="material-symbols-outlined text-[18px]!">visibility</span>
                         </button>
@@ -376,9 +355,9 @@
             </div>
 
             {{-- footer modal --}}
-            <div class="flex items-center justify-end gap-3 border-t border-gray-100 px-6 py-4">
+            <div class="flex items-center justify-end gap-3 border-t border-neutral-100 px-6 py-4">
                 <button type="button" data-tutup-modal
-                        class="h-11 rounded-full bg-gray-100 px-6 text-sm font-semibold text-gray-700 transition hover:bg-gray-200">
+                        class="h-11 rounded-full bg-neutral-100 px-6 text-sm font-semibold text-secondary transition hover:bg-neutral-200">
                     Batal
                 </button>
                 <button type="submit"
@@ -386,7 +365,7 @@
                     <span class="material-symbols-outlined text-[18px]!" id="submit-ikon">check_circle</span>
                     <span id="submit-label">Simpan Tenant</span>
                 </button>
-            </div>
+            </x-page>
         </form>
     </dialog>
 
@@ -419,7 +398,7 @@
 
             // ---------- avatar (DiceBear sebagai fallback) ----------
             const dicebear = (seed) =>
-                'https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=' + encodeURIComponent(seed || 'Tenant');
+                'https://api.dicebear.com/10.x/adventurer-neutral/svg?seed=' + encodeURIComponent(seed || 'Tenant');
 
             const resetAvatar = () => { fotoPreview.src = dicebear(namaInput.value.trim()); };
 

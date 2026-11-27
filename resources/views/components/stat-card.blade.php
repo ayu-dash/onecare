@@ -3,7 +3,7 @@
     'value',
     'icon',
     'iconClass' => 'bg-primary-50 text-primary',
-    'labelClass' => 'text-gray-500',
+    'labelClass' => 'text-neutral-500',
     'valueClass' => '',
 ])
 

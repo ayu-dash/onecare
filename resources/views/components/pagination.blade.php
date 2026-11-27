@@ -6,9 +6,9 @@
 ])
 
 <div {{ $attributes->merge(['class' => 'mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row']) }}>
-    <p class="text-xs text-gray-500">
-        Menampilkan <span class="font-semibold text-gray-700">{{ $from }}–{{ $to }}</span> dari
-        <span class="font-semibold text-gray-700">{{ $total }}</span> {{ $label }}
+    <p class="text-xs text-neutral-500">
+        Menampilkan <span class="font-semibold text-secondary">{{ $from }}–{{ $to }}</span> dari
+        <span class="font-semibold text-secondary">{{ $total }}</span> {{ $label }}
     </p>
 
     <nav class="flex items-center gap-1" aria-label="Pagination">
