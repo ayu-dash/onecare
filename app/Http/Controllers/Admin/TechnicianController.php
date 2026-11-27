@@ -19,7 +19,7 @@ class TechnicianController extends Controller
 
     public function index(Request $request): View
     {
-        $canView = $request->user()->can('technicians.view');
+        $canView = $request->user()->can('technicians.view') || $request->user()->can('technicians.update') || $request->user()->can('technicians.delete');
         abort_unless($canView || $request->user()->can('technicians.create'), 403);
 
         if (! $canView) {

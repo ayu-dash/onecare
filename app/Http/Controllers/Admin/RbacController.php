@@ -13,6 +13,7 @@ class RbacController extends Controller
 {
     public function index(): View
     {
+        abort_unless(auth()->user()?->can('rbac.view') || auth()->user()?->can('rbac.update'), 403);
         $roles = Role::with('permissions:id,slug')->orderByRaw("CASE slug WHEN 'admin' THEN 0 WHEN 'teknisi' THEN 1 WHEN 'tenant' THEN 2 ELSE 3 END")->get();
         $permissions = Permission::orderBy('group')->orderBy('name')->get()->groupBy('group');
 

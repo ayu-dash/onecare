@@ -18,7 +18,7 @@ class TenantController extends Controller
 
     public function index(Request $request): View
     {
-        $canView = $request->user()->can('tenants.view');
+        $canView = $request->user()->can('tenants.view') || $request->user()->can('tenants.update') || $request->user()->can('tenants.delete');
         abort_unless($canView || $request->user()->can('tenants.create'), 403);
 
         if (! $canView) {
@@ -71,6 +71,7 @@ class TenantController extends Controller
 
     public function show(Tenant $tenant): View
     {
+        abort_unless(auth()->user()?->can('tenants.view') || auth()->user()?->can('tenants.update') || auth()->user()?->can('tenants.delete'), 403);
         $tenant->load(['user', 'unit', 'complaints' => fn ($q) => $q->latest('tanggal_lapor')]);
 
         $stats = [

@@ -2,17 +2,17 @@
     $user = auth()->user();
     $links = array_values(array_filter([
         ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard'], 'show' => $user?->can('dashboard.view')],
-        ['label' => 'Keluhan', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*'], 'show' => $user?->can('complaints.view')],
-        ['label' => 'Keluhan Saya', 'icon' => 'report', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*'], 'show' => !$user?->can('complaints.view') && $user?->can('complaints.view-own')],
-        ['label' => 'Buat Keluhan', 'icon' => 'add_circle', 'route' => 'keluhan.create', 'active' => ['keluhan.create'], 'show' => $user?->can('complaints.create') && !$user?->can('complaints.view') && !$user?->can('complaints.view-own')],
+        ['label' => 'Keluhan', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*'], 'show' => $user?->can('complaints.view') || $user?->can('complaints.update') || $user?->can('complaints.delete')],
+        ['label' => 'Keluhan Saya', 'icon' => 'report', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*'], 'show' => !$user?->can('complaints.view') && !$user?->can('complaints.update') && !$user?->can('complaints.delete') && $user?->can('complaints.view-own')],
+        ['label' => 'Buat Keluhan', 'icon' => 'add_circle', 'route' => 'keluhan.create', 'active' => ['keluhan.create'], 'show' => $user?->can('complaints.create') && !$user?->can('complaints.view') && !$user?->can('complaints.update') && !$user?->can('complaints.delete') && !$user?->can('complaints.view-own')],
         ['label' => 'Tugas', 'icon' => 'assignment', 'route' => 'teknisi.tugas.index', 'active' => ['teknisi.tugas.*'], 'show' => $user?->can('tasks.view')],
-        ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'active' => ['tenant.*'], 'show' => $user?->can('tenants.view')],
-        ['label' => 'Buat Tenant', 'icon' => 'person_add', 'route' => 'tenant.index', 'active' => ['tenant.*'], 'show' => !$user?->can('tenants.view') && $user?->can('tenants.create')],
-        ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'active' => ['unit.*'], 'show' => $user?->can('units.view')],
-        ['label' => 'Buat Unit', 'icon' => 'add_home', 'route' => 'unit.index', 'active' => ['unit.*'], 'show' => !$user?->can('units.view') && $user?->can('units.create')],
-        ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index', 'active' => ['teknisi.*'], 'show' => $user?->can('technicians.view')],
-        ['label' => 'Buat Teknisi', 'icon' => 'engineering', 'route' => 'teknisi.index', 'active' => ['teknisi.*'], 'show' => !$user?->can('technicians.view') && $user?->can('technicians.create')],
-        ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'active' => ['rbac.*'], 'show' => $user?->can('rbac.view')],
+        ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'active' => ['tenant.*'], 'show' => $user?->can('tenants.view') || $user?->can('tenants.update') || $user?->can('tenants.delete')],
+        ['label' => 'Buat Tenant', 'icon' => 'person_add', 'route' => 'tenant.index', 'active' => ['tenant.*'], 'show' => !$user?->can('tenants.view') && !$user?->can('tenants.update') && !$user?->can('tenants.delete') && $user?->can('tenants.create')],
+        ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'active' => ['unit.*'], 'show' => $user?->can('units.view') || $user?->can('units.update') || $user?->can('units.delete')],
+        ['label' => 'Buat Unit', 'icon' => 'add_home', 'route' => 'unit.index', 'active' => ['unit.*'], 'show' => !$user?->can('units.view') && !$user?->can('units.update') && !$user?->can('units.delete') && $user?->can('units.create')],
+        ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index', 'active' => ['teknisi.*'], 'show' => $user?->can('technicians.view') || $user?->can('technicians.update') || $user?->can('technicians.delete')],
+        ['label' => 'Buat Teknisi', 'icon' => 'engineering', 'route' => 'teknisi.index', 'active' => ['teknisi.*'], 'show' => !$user?->can('technicians.view') && !$user?->can('technicians.update') && !$user?->can('technicians.delete') && $user?->can('technicians.create')],
+        ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'active' => ['rbac.*'], 'show' => $user?->can('rbac.view') || $user?->can('rbac.update')],
     ], fn ($l) => $l['show']));
     $mobilePrimary = array_slice($links, 0, 4);
     $mobileOverflow = array_slice($links, 4);

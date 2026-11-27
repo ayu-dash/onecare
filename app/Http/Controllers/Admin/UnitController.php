@@ -15,7 +15,7 @@ class UnitController extends Controller
 {
     public function index(Request $request): View
     {
-        $canView = $request->user()->can('units.view');
+        $canView = $request->user()->can('units.view') || $request->user()->can('units.update') || $request->user()->can('units.delete');
         abort_unless($canView || $request->user()->can('units.create'), 403);
 
         if (! $canView) {

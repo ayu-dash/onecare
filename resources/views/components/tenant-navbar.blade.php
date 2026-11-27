@@ -4,7 +4,7 @@
     if ($user?->can('dashboard.view')) {
         $links[] = ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard', 'tenant.dashboard']];
     }
-    if ($user?->can('complaints.view')) {
+    if ($user?->can('complaints.view') || $user?->can('complaints.update') || $user?->can('complaints.delete')) {
         $links[] = ['label' => 'Kelola Keluhan', 'icon' => 'assignment', 'route' => 'keluhan.index', 'active' => ['keluhan.*']];
     } elseif ($user?->can('complaints.view-own')) {
         $links[] = ['label' => 'Keluhan Saya', 'icon' => 'warning', 'route' => 'keluhan.index', 'active' => ['keluhan.*', 'tenant.keluhan.*']];
@@ -14,22 +14,22 @@
     if ($user?->can('tasks.view')) {
         $links[] = ['label' => 'Tugas Saya', 'icon' => 'task', 'route' => 'teknisi.tugas.index', 'active' => ['teknisi.tugas.*']];
     }
-    if ($user?->can('tenants.view')) {
+    if ($user?->can('tenants.view') || $user?->can('tenants.update') || $user?->can('tenants.delete')) {
         $links[] = ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'active' => ['tenant.*']];
     } elseif ($user?->can('tenants.create')) {
         $links[] = ['label' => 'Buat Tenant', 'icon' => 'person_add', 'route' => 'tenant.index', 'active' => ['tenant.*']];
     }
-    if ($user?->can('units.view')) {
+    if ($user?->can('units.view') || $user?->can('units.update') || $user?->can('units.delete')) {
         $links[] = ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'active' => ['unit.*']];
     } elseif ($user?->can('units.create')) {
         $links[] = ['label' => 'Buat Unit', 'icon' => 'add_home', 'route' => 'unit.index', 'active' => ['unit.*']];
     }
-    if ($user?->can('technicians.view')) {
+    if ($user?->can('technicians.view') || $user?->can('technicians.update') || $user?->can('technicians.delete')) {
         $links[] = ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index', 'active' => ['teknisi.*']];
     } elseif ($user?->can('technicians.create')) {
         $links[] = ['label' => 'Buat Teknisi', 'icon' => 'engineering', 'route' => 'teknisi.index', 'active' => ['teknisi.*']];
     }
-    if ($user?->can('rbac.view')) {
+    if ($user?->can('rbac.view') || $user?->can('rbac.update')) {
         $links[] = ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'active' => ['rbac.*']];
     }
     $avatar = $user?->avatar_url;

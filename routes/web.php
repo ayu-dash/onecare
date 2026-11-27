@@ -69,6 +69,10 @@ Route::middleware('auth')->group(function () {
             return redirect()->route('keluhan.create');
         }
 
+        if ($user->can('complaints.update') || $user->can('complaints.delete')) {
+            return app(AdminComplaintController::class)->index($request);
+        }
+
         abort(403);
     })->name('keluhan.index');
 
@@ -81,7 +85,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/keluhan/{complaint}', function (Request $request, string $complaint) {
         $user = $request->user();
 
-        if ($user->can('complaints.view')) {
+        if ($user->can('complaints.view') || $user->can('complaints.update') || $user->can('complaints.delete')) {
             return app(AdminComplaintController::class)->show(Complaint::withTrashed()->findOrFail($complaint));
         }
 
@@ -146,7 +150,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/tenant', [AdminTenantController::class, 'index'])->name('tenant.index');
-    Route::get('/tenant/{tenant}', [AdminTenantController::class, 'show'])->middleware('can:tenants.view')->name('tenant.show');
+    Route::get('/tenant/{tenant}', [AdminTenantController::class, 'show'])->name('tenant.show');
     Route::post('/tenant', [AdminTenantController::class, 'store'])->middleware('can:tenants.create')->name('tenant.store');
     Route::put('/tenant/{tenant}', [AdminTenantController::class, 'update'])->middleware('can:tenants.update')->name('tenant.update');
     Route::delete('/tenant/{tenant}', [AdminTenantController::class, 'destroy'])->middleware('can:tenants.delete')->name('tenant.destroy');
@@ -161,7 +165,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/teknisi/{technician}', [AdminTechnicianController::class, 'update'])->middleware('can:technicians.update')->name('teknisi.update');
     Route::delete('/teknisi/{technician}', [AdminTechnicianController::class, 'destroy'])->middleware('can:technicians.delete')->name('teknisi.destroy');
 
-    Route::get('/rbac', [RbacController::class, 'index'])->middleware('can:rbac.view')->name('rbac.index');
+    Route::get('/rbac', [RbacController::class, 'index'])->name('rbac.index');
     Route::put('/rbac/{role}', [RbacController::class, 'update'])->middleware('can:rbac.update')->name('rbac.update');
 
     Route::middleware('can:tasks.view')->group(function () {
