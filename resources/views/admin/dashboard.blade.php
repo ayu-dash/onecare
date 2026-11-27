@@ -10,7 +10,7 @@
             <x-stat-card label="Diproses" :value="$stats['diproses']" icon="engineering" icon-class="bg-info-50 text-info-600" />
             <x-stat-card-featured label="Selesai" :value="$stats['selesai']" icon="task_alt" />
 
-            <x-dashboard.complaint-chart class="col-span-2 lg:col-span-3" />
+            <x-dashboard.complaint-chart class="col-span-2 lg:col-span-3" :chart="$complaintChart" />
 
             <x-dashboard.resolution-gauge
                 class="col-span-2 lg:col-span-1"

@@ -1,6 +1,17 @@
+@props(['chart' => []])
+
+@php
+    $points = $chart['points'] ?? [];
+    $linePath = $chart['linePath'] ?? '';
+    $areaPath = $chart['areaPath'] ?? '';
+    $average = $chart['average'] ?? 0;
+    $peak = $chart['peak'] ?? ['label' => '-', 'count' => 0];
+    $maxCount = max(1, collect($points)->max('count'));
+@endphp
+
 <div {{ $attributes->class(['card shadow-sm']) }}>
     <h2 class="text-xl font-bold">Keluhan per Bulan</h2>
-    <p class="text-sm text-neutral-400">Tren laporan 6 bulan terakhir</p>
+    <p class="text-sm text-neutral-400">Tren laporan {{ count($points) }} bulan terakhir</p>
 
     <select class="mt-3 rounded-full bg-neutral-50 px-4 py-1.5 text-sm font-medium focus:outline-none">
         <option>Bulanan</option>
@@ -21,38 +32,33 @@
             <line x1="0" y1="92" x2="300" y2="92" />
         </g>
 
-        <path fill="url(#area)"
-            d="M25,92 C50,92 50,68 75,68 C100,68 100,60 125,60 C150,60 150,52 175,52 C200,52 200,28 225,28 C250,28 250,36 275,36 L275,120 L25,120 Z" />
-        <path fill="none" stroke="currentColor" stroke-width="2"
-            d="M25,92 C50,92 50,68 75,68 C100,68 100,60 125,60 C150,60 150,52 175,52 C200,52 200,28 225,28 C250,28 250,36 275,36" />
-
-        <g fill="white" stroke="currentColor" stroke-width="1.5">
-            <circle cx="25" cy="92" r="3.5" />
-            <circle cx="75" cy="68" r="3.5" />
-            <circle cx="125" cy="60" r="3.5" />
-            <circle cx="175" cy="52" r="3.5" />
-            <circle cx="225" cy="28" r="3.5" />
-            <circle cx="275" cy="36" r="3.5" />
-        </g>
+        @if ($linePath && $areaPath)
+            <path fill="url(#area)" d="{{ $areaPath }}" />
+            <path fill="none" stroke="currentColor" stroke-width="2" d="{{ $linePath }}" />
+            <g fill="white" stroke="currentColor" stroke-width="1.5">
+                @foreach ($points as $p)
+                    <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="3.5" />
+                @endforeach
+            </g>
+        @endif
     </svg>
 
-    <div class="grid grid-cols-6 text-center text-xs text-neutral-400">
-        <span>Mei</span>
-        <span>Jun</span>
-        <span>Jul</span>
-        <span>Agu</span>
-        <span class="font-medium text-secondary">Sep (Puncak)</span>
-        <span>Okt</span>
+    <div class="grid text-center text-xs text-neutral-400" style="grid-template-columns: repeat({{ count($points) ?: 6 }}, minmax(0, 1fr));">
+        @foreach ($points as $p)
+            <span class="{{ ($p['label'] === ($peak['label'] ?? '') && ($p['count'] ?? 0) === ($peak['count'] ?? -1) && $maxCount > 0) ? 'font-medium text-secondary' : '' }}">
+                {{ $p['label'] }}{{ ($p['label'] === ($peak['label'] ?? '') && ($p['count'] ?? 0) === ($peak['count'] ?? -1) && ($peak['count'] ?? 0) > 0) ? ' (Puncak)' : '' }}
+            </span>
+        @endforeach
     </div>
 
     <div class="mt-4 flex flex-wrap gap-2">
         <span class="inline-flex items-center gap-2 rounded-full bg-neutral-50 px-4 py-2 text-sm font-medium">
             <span class="size-2 rounded-full bg-primary"></span>
-            Rata-rata 21 keluhan/bulan
+            Rata-rata {{ $average }} keluhan/bulan
         </span>
         <span class="inline-flex items-center gap-2 rounded-full bg-primary-50 px-4 py-2 text-sm font-medium text-primary">
             <span class="material-symbols-outlined text-base!">show_chart</span>
-            Puncak: Sep (28 keluhan)
+            Puncak: {{ $peak['label'] ?? '-' }} ({{ $peak['count'] ?? 0 }} keluhan)
         </span>
     </div>
 </div>

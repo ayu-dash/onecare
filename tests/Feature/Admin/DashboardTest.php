@@ -23,6 +23,7 @@ class DashboardTest extends TestCase
         $response->assertViewHas('newComplaints');
         $response->assertViewHas('activities');
         $response->assertViewHas('resolution');
+        $response->assertViewHas('complaintChart');
     }
 
     public function test_non_admin_gets_their_dashboard(): void

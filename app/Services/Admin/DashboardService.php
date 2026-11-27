@@ -76,4 +76,65 @@ class DashboardService
             'total' => $totalSelesai,
         ];
     }
+
+    public function monthlyComplaints(int $months = 6): array
+    {
+        $start = now()->startOfMonth()->subMonths($months - 1);
+        $labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        $rows = [];
+        for ($i = 0; $i < $months; $i++) {
+            $month = $start->copy()->addMonths($i);
+            $count = Complaint::whereBetween('tanggal_lapor', [
+                $month->copy()->startOfMonth(),
+                $month->copy()->endOfMonth(),
+            ])->count();
+
+            $rows[] = [
+                'label' => $labels[$month->month - 1],
+                'count' => $count,
+            ];
+        }
+
+        $max = max(1, collect($rows)->max('count'));
+        $avg = (int) round(collect($rows)->avg('count'));
+        $peakIndex = collect($rows)->search(fn ($r) => $r['count'] === collect($rows)->max('count'));
+        $peakIndex = $peakIndex === false ? 0 : $peakIndex;
+
+        $xs = [25, 75, 125, 175, 225, 275];
+        $points = [];
+        foreach ($rows as $i => $row) {
+            $x = $xs[$i] ?? (25 + ($i * 50));
+            $y = 92 - (($row['count'] / $max) * 64); // 92 bottom, 28 top range
+            $points[] = ['x' => $x, 'y' => round($y, 2), 'count' => $row['count'], 'label' => $row['label']];
+        }
+
+        $line = $this->smoothPath($points);
+        $area = $line.' L'.end($points)['x'].',120 L'.$points[0]['x'].',120 Z';
+
+        return [
+            'points' => $points,
+            'linePath' => $line,
+            'areaPath' => $area,
+            'average' => $avg,
+            'peak' => $rows[$peakIndex],
+        ];
+    }
+
+    private function smoothPath(array $points): string
+    {
+        if (count($points) === 0) {
+            return '';
+        }
+
+        $d = 'M'.$points[0]['x'].','.$points[0]['y'];
+        for ($i = 1; $i < count($points); $i++) {
+            $prev = $points[$i - 1];
+            $curr = $points[$i];
+            $cx = ($prev['x'] + $curr['x']) / 2;
+            $d .= ' C'.$cx.','.$prev['y'].' '.$cx.','.$curr['y'].' '.$curr['x'].','.$curr['y'];
+        }
+
+        return $d;
+    }
 }

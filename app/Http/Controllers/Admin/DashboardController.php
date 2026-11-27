@@ -18,6 +18,7 @@ class DashboardController extends Controller
             'newComplaints' => $this->dashboardService->newComplaints(),
             'activities' => $this->dashboardService->recentActivities(),
             'resolution' => $this->dashboardService->resolution(),
+            'complaintChart' => $this->dashboardService->monthlyComplaints(),
         ]);
     }
 }
