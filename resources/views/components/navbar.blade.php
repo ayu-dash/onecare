@@ -1,12 +1,13 @@
 @php
-    $links = [
-        ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard'],
-        ['label' => 'Keluhan', 'icon' => 'warning', 'route' => 'keluhan.index'],
-        ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index'],
-        ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index'],
-        ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index'],
-        ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index'],
-    ];
+    $user = auth()->user();
+    $links = array_values(array_filter([
+        ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'show' => true],
+        ['label' => 'Keluhan', 'icon' => 'warning', 'route' => 'keluhan.index', 'show' => $user?->can('complaints.manage')],
+        ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'show' => $user?->can('tenants.manage')],
+        ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'show' => $user?->can('units.manage')],
+        ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index', 'show' => $user?->can('technicians.manage')],
+        ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index', 'show' => $user?->can('rbac.manage')],
+    ], fn ($l) => $l['show']));
     $mobilePrimary = array_slice($links, 0, 4);
     $mobileOverflow = array_slice($links, 4);
 @endphp

@@ -5,12 +5,54 @@ namespace App\Services\Admin;
 use App\Enums\ComplaintPriority;
 use App\Enums\ComplaintStatus;
 use App\Models\Complaint;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\ComplaintNotification;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ComplaintService
 {
+    public function create(array $data, array $photos = [], ?User $actor = null): Complaint
+    {
+        return DB::transaction(function () use ($data, $photos, $actor) {
+            $tenant = Tenant::with('user')->findOrFail($data['tenant_id']);
+
+            $complaint = Complaint::create([
+                'kode' => $this->generateKode(),
+                'tenant_id' => $tenant->id,
+                'unit_id' => $tenant->unit_id,
+                'judul' => $data['judul'],
+                'deskripsi' => $data['deskripsi'],
+                'kategori' => $data['kategori'],
+                'prioritas' => $data['prioritas'],
+                'status' => ComplaintStatus::Menunggu->value,
+                'tanggal_lapor' => now(),
+            ]);
+
+            $this->storePhotos($complaint, $photos);
+
+            $complaint->histories()->create([
+                'actor_id' => $actor?->id,
+                'status' => ComplaintStatus::Menunggu->value,
+                'judul' => 'Keluhan Diajukan',
+                'keterangan' => 'Keluhan dibuat oleh admin.',
+            ]);
+
+            if ($tenant->user) {
+                $tenant->user->notify(new ComplaintNotification(
+                    'Keluhan Baru Dibuat',
+                    'Admin membuat keluhan untuk Anda: '.$complaint->judul,
+                    route('keluhan.show', $complaint),
+                    ComplaintStatus::Menunggu->value,
+                ));
+            }
+
+            return $complaint;
+        });
+    }
+
     public function assign(Complaint $complaint, int $technicianId, string $prioritas, ?User $actor = null): Complaint
     {
         return DB::transaction(function () use ($complaint, $technicianId, $prioritas, $actor) {
@@ -142,5 +184,32 @@ class ComplaintService
             'rendah' => ComplaintPriority::Rendah,
             default => ComplaintPriority::from($prioritas),
         };
+    }
+
+    /**
+     * @param  array<int, UploadedFile>  $photos
+     */
+    private function storePhotos(Complaint $complaint, array $photos): void
+    {
+        foreach ($photos as $photo) {
+            if (! $photo instanceof UploadedFile) {
+                continue;
+            }
+
+            $path = $photo->store('complaints', 'public');
+            $complaint->photos()->create([
+                'path' => $path,
+                'nama_asli' => $photo->getClientOriginalName(),
+            ]);
+        }
+    }
+
+    private function generateKode(): string
+    {
+        do {
+            $kode = 'KLH-'.now()->format('Ymd').'-'.Str::upper(Str::random(4));
+        } while (Complaint::withTrashed()->where('kode', $kode)->exists());
+
+        return $kode;
     }
 }

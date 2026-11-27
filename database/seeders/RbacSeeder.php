@@ -13,8 +13,9 @@ class RbacSeeder extends Seeder
         $permissions = [
             ['name' => 'Lihat Dashboard', 'slug' => 'dashboard.view', 'group' => 'Dashboard', 'description' => 'Melihat halaman dashboard'],
             ['name' => 'Kelola Keluhan', 'slug' => 'complaints.manage', 'group' => 'Keluhan', 'description' => 'Melihat, menugaskan, menolak, membatalkan, dan menghapus keluhan'],
-            ['name' => 'Lihat Keluhan Sendiri', 'slug' => 'complaints.view-own', 'group' => 'Keluhan', 'description' => 'Melihat keluhan milik sendiri'],
             ['name' => 'Buat Keluhan', 'slug' => 'complaints.create', 'group' => 'Keluhan', 'description' => 'Membuat keluhan baru'],
+            ['name' => 'Lihat Keluhan Sendiri', 'slug' => 'complaints.view-own', 'group' => 'Keluhan', 'description' => 'Melihat keluhan milik sendiri'],
+            ['name' => 'Lihat Tugas', 'slug' => 'tasks.view', 'group' => 'Tugas', 'description' => 'Melihat daftar dan detail tugas'],
             ['name' => 'Perbarui Status Tugas', 'slug' => 'tasks.update-status', 'group' => 'Tugas', 'description' => 'Memperbarui status tugas yang ditugaskan'],
             ['name' => 'Kelola Tenant', 'slug' => 'tenants.manage', 'group' => 'Tenant', 'description' => 'Mengelola data tenant'],
             ['name' => 'Kelola Unit', 'slug' => 'units.manage', 'group' => 'Unit', 'description' => 'Mengelola data unit'],
@@ -33,7 +34,7 @@ class RbacSeeder extends Seeder
                 'description' => 'Akses penuh ke seluruh fitur administrasi.',
                 'is_system' => true,
                 'permissions' => [
-                    'dashboard.view', 'complaints.manage', 'tenants.manage',
+                    'dashboard.view', 'complaints.manage', 'complaints.create', 'tenants.manage',
                     'units.manage', 'technicians.manage', 'rbac.manage',
                 ],
             ],
@@ -42,7 +43,7 @@ class RbacSeeder extends Seeder
                 'slug' => 'teknisi',
                 'description' => 'Menangani tugas keluhan yang ditugaskan.',
                 'is_system' => true,
-                'permissions' => ['dashboard.view', 'tasks.update-status'],
+                'permissions' => ['dashboard.view', 'tasks.view', 'tasks.update-status'],
             ],
             [
                 'name' => 'Tenant',

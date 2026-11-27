@@ -48,7 +48,7 @@ class ComplaintManagementTest extends TestCase
     {
         [$user, $tenant] = $this->tenantUser();
 
-        $response = $this->actingAs($user)->post(route('tenant.keluhan.store'), [
+        $response = $this->actingAs($user)->post(route('keluhan.store'), [
             'judul' => 'AC rusak',
             'kategori' => 'AC & Sirkulasi',
             'prioritas' => 'Tinggi',

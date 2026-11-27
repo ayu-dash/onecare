@@ -1,7 +1,13 @@
 @props([
     'id' => 'modal-buat-keluhan',
     'action' => '#',
+    'tenants' => collect(),
+    'subtitle' => 'Laporkan kendala pada unit Anda',
 ])
+
+@php
+    $tenants = collect($tenants);
+@endphp
 
 <dialog id="{{ $id }}"
         class="m-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-3xl bg-white p-0 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">
@@ -14,7 +20,7 @@
             </div>
             <div class="min-w-0 flex-1">
                 <h3 class="text-lg font-bold">Buat Keluhan Baru</h3>
-                <p class="text-xs text-neutral-500">Laporkan kendala pada unit Anda</p>
+                <p class="text-xs text-neutral-500">{{ $subtitle }}</p>
             </div>
             <button type="button" data-close-modal
                     class="grid size-9 shrink-0 place-items-center rounded-full bg-neutral-100 text-neutral-500 transition hover:bg-neutral-200" aria-label="Tutup">
@@ -23,6 +29,23 @@
         </div>
 
         <div class="flex-1 space-y-4 overflow-y-auto px-6 py-5">
+            @if ($tenants->isNotEmpty())
+                <div>
+                    <label for="{{ $id }}-tenant" class="field-label">Tenant <span class="text-danger-500">*</span></label>
+                    <div class="relative">
+                        <select id="{{ $id }}-tenant" name="tenant_id" required class="select">
+                            <option value="" disabled selected>Pilih tenant</option>
+                            @foreach ($tenants as $tenant)
+                                <option value="{{ $tenant->id }}">
+                                    {{ $tenant->user?->name ?? 'Tenant #'.$tenant->id }}{{ $tenant->unit ? ' — '.$tenant->unit->nama : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <span class="material-symbols-outlined select-chevron">expand_more</span>
+                    </div>
+                </div>
+            @endif
+
             <div>
                 <label for="{{ $id }}-judul" class="field-label">Judul Keluhan <span class="text-danger-500">*</span></label>
                 <input type="text" id="{{ $id }}-judul" name="judul" required class="input" placeholder="Contoh: AC kamar utama tidak dingin">

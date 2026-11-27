@@ -138,5 +138,5 @@
         </section>
     </x-page>
 
-    <x-modal-buat-keluhan :action="route('tenant.keluhan.store')" />
+    <x-modal-buat-keluhan :action="route('keluhan.store')" />
 </x-layout>

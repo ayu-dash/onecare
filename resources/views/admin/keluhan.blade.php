@@ -9,7 +9,15 @@
             <x-stat-card-featured label="Selesai" :value="$stats['selesai']" icon="task_alt" />
 
             <div class="card shadow-sm col-span-full">
-                <h2 class="text-xl font-bold">Kelola Keluhan</h2>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="text-xl font-bold">Kelola Keluhan</h2>
+                    @can('complaints.create')
+                        <button type="button" onclick="document.getElementById('modal-buat-keluhan').showModal()"
+                                class="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90">
+                            <span class="material-symbols-outlined text-[18px]!">add_circle</span> Buat Keluhan
+                        </button>
+                    @endcan
+                </div>
 
                 @php
                     $active = request('status', '');
@@ -135,6 +143,9 @@
         </section>
 
         <x-modal-delete id="modal-hapus-keluhan" title="Hapus Keluhan" message="Apakah Anda yakin ingin menghapus keluhan ini? Tindakan ini tidak dapat dibatalkan." action="#" />
+        @can('complaints.create')
+            <x-modal-buat-keluhan :action="route('keluhan.store')" :tenants="$tenants" subtitle="Buat keluhan baru atas nama tenant" />
+        @endcan
     </x-page>
 
     <script>

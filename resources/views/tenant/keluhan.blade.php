@@ -137,7 +137,7 @@
         </section>
     </x-page>
 
-    <x-modal-buat-keluhan :action="route('tenant.keluhan.store')" />
+    <x-modal-buat-keluhan :action="route('keluhan.store')" />
 
     <dialog id="modal-edit-keluhan"
             class="m-auto w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-3xl bg-white p-0 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">

@@ -6,8 +6,10 @@ use App\Enums\ComplaintStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AssignComplaintRequest;
 use App\Http\Requests\Admin\RejectComplaintRequest;
+use App\Http\Requests\Admin\StoreComplaintRequest;
 use App\Models\Complaint;
 use App\Models\Technician;
+use App\Models\Tenant;
 use App\Services\Admin\ComplaintService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,11 +39,25 @@ class ComplaintController extends Controller
             'selesai' => Complaint::where('status', ComplaintStatus::Selesai->value)->count(),
         ];
 
+        $tenants = Tenant::with('user')->orderBy('id')->get();
+
         return view('admin.keluhan', [
             'title' => 'Keluhan',
             'complaints' => $complaints,
             'stats' => $stats,
+            'tenants' => $tenants,
         ]);
+    }
+
+    public function store(StoreComplaintRequest $request): RedirectResponse
+    {
+        $this->complaintService->create(
+            $request->validated(),
+            $request->file('foto', []),
+            $request->user(),
+        );
+
+        return redirect()->route('keluhan.index')->with('success', 'Keluhan berhasil dibuat.');
     }
 
     public function show(Complaint $complaint): View

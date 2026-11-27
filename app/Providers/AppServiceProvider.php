@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Permission;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -25,11 +26,23 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::before(function ($user, string $ability) {
-            if (method_exists($user, 'hasPermission') && $user->hasPermission($ability)) {
-                return true;
+            if (! method_exists($user, 'hasPermission')) {
+                return null;
             }
 
-            return null;
+            try {
+                if (! Permission::query()->exists()) {
+                    return null;
+                }
+
+                if ($user->hasPermission($ability)) {
+                    return true;
+                }
+
+                return Permission::where('slug', $ability)->exists() ? false : null;
+            } catch (\Throwable) {
+                return null;
+            }
         });
 
         RateLimiter::for('login', function (Request $request) {
