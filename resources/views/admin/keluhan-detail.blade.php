@@ -59,7 +59,7 @@
 
                 <x-detail.unit-lokasi
                     :unit="$unit?->nama ?? '-'"
-                    :lokasi="$unit?->lantai ?? '-'"
+                    :lokasi="$unit?->lantai_label ?? '-'"
                     :tipe-hunian="$unit?->tipe"
                     class="mt-5"
                 />

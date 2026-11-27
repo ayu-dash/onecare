@@ -19,8 +19,8 @@ class StoreUnitRequest extends FormRequest
             'kode' => ['required', 'string', 'max:50', 'unique:units,kode'],
             'nama' => ['required', 'string', 'max:255'],
             'tipe' => ['required', 'string', 'max:50'],
-            'lantai' => ['required', 'string', 'max:50'],
-            'luas' => ['required', 'string', 'max:50'],
+            'lantai' => ['required', 'integer', 'min:0'],
+            'luas' => ['required', 'integer', 'min:0'],
             'harga_sewa' => ['required', 'numeric', 'min:0'],
             'status' => ['required', Rule::in(UnitStatus::values())],
         ];

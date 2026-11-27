@@ -106,8 +106,8 @@
                                     <span class="material-symbols-outlined text-[18px]! text-primary">apartment</span>
                                     <span class="leading-tight">
                                         {{ $t->unit?->nama ?? '-' }}
-                                        @if ($t->unit?->lantai)
-                                            <span class="block text-neutral-400">({{ $t->unit->lantai }})</span>
+                                        @if ($t->unit)
+                                            <span class="block text-neutral-400">({{ $t->unit->lantai_label }})</span>
                                         @endif
                                     </span>
                                 </div>
@@ -240,7 +240,7 @@
                                 <select id="tenant-unit" name="unit" required class="select">
                                     <option value="" disabled selected>Pilih unit</option>
                                     @foreach ($units as $unit)
-                                        <option value="{{ $unit->id }}">{{ $unit->nama }} ({{ $unit->lantai }})</option>
+                                        <option value="{{ $unit->id }}">{{ $unit->nama }} ({{ $unit->lantai_label }})</option>
                                     @endforeach
                                 </select>
                                 <span class="material-symbols-outlined select-chevron">expand_more</span>

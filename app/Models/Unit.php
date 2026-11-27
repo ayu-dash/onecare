@@ -28,6 +28,8 @@ class Unit extends Model
     protected function casts(): array
     {
         return [
+            'lantai' => 'integer',
+            'luas' => 'integer',
             'harga_sewa' => 'integer',
             'status' => UnitStatus::class,
         ];
@@ -46,6 +48,16 @@ class Unit extends Model
     public function activeTenant()
     {
         return $this->hasOne(Tenant::class)->latestOfMany();
+    }
+
+    public function getLantaiLabelAttribute(): string
+    {
+        return $this->lantai === 0 ? 'Ground' : 'Lt. '.$this->lantai;
+    }
+
+    public function getLuasLabelAttribute(): string
+    {
+        return $this->luas.' m²';
     }
 
     public function scopeSearch(Builder $query, ?string $term): Builder
@@ -89,16 +101,17 @@ class Unit extends Model
         }
 
         $map = [
-            'ground' => 'Ground',
-            'lt-3' => 'Lt. 3',
-            'lt-5' => 'Lt. 5',
-            'lt-8' => 'Lt. 8',
-            'lt-12' => 'Lt. 12',
-            'lt-15' => 'Lt. 15',
+            'ground' => 0,
+            'lt-3' => 3,
+            'lt-5' => 5,
+            'lt-8' => 8,
+            'lt-12' => 12,
+            'lt-15' => 15,
         ];
 
-        $value = $map[mb_strtolower($lantai)] ?? $lantai;
+        $key = mb_strtolower($lantai);
+        $value = array_key_exists($key, $map) ? $map[$key] : (is_numeric($lantai) ? (int) $lantai : null);
 
-        return $query->where('lantai', $value);
+        return $value === null ? $query : $query->where('lantai', $value);
     }
 }

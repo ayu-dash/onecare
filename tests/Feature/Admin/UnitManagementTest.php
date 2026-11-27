@@ -44,8 +44,8 @@ class UnitManagementTest extends TestCase
             'kode' => 'A-0101',
             'nama' => 'Tower A - 0101',
             'tipe' => '2BR',
-            'lantai' => 'Lt. 1',
-            'luas' => '54 m²',
+            'lantai' => 1,
+            'luas' => 54,
             'harga' => '8000000',
             'status' => UnitStatus::Tersedia->value,
         ]);
@@ -54,6 +54,8 @@ class UnitManagementTest extends TestCase
         $this->assertDatabaseHas('units', [
             'kode' => 'A-0101',
             'nama' => 'Tower A - 0101',
+            'lantai' => 1,
+            'luas' => 54,
             'status' => UnitStatus::Tersedia->value,
         ]);
     }
@@ -66,8 +68,8 @@ class UnitManagementTest extends TestCase
             'kode' => 'B-0202',
             'nama' => 'Tower B - 0202 Updated',
             'tipe' => '1BR',
-            'lantai' => 'Lt. 2',
-            'luas' => '36 m²',
+            'lantai' => 2,
+            'luas' => 36,
             'harga' => '5000000',
             'status' => UnitStatus::DalamPerbaikan->value,
         ]);
@@ -76,6 +78,8 @@ class UnitManagementTest extends TestCase
         $this->assertDatabaseHas('units', [
             'id' => $unit->id,
             'nama' => 'Tower B - 0202 Updated',
+            'lantai' => 2,
+            'luas' => 36,
             'status' => UnitStatus::DalamPerbaikan->value,
         ]);
     }

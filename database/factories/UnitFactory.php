@@ -17,8 +17,8 @@ class UnitFactory extends Factory
             'kode' => strtoupper(fake()->unique()->bothify('?-####')),
             'nama' => 'Tower '.fake()->randomElement(['A', 'B', 'C']).' - '.fake()->numerify('####'),
             'tipe' => fake()->randomElement(['Studio', '1BR', '2BR', '3BR', 'Ruko']),
-            'lantai' => 'Lt. '.fake()->numberBetween(1, 20),
-            'luas' => fake()->numberBetween(24, 80).' m²',
+            'lantai' => fake()->numberBetween(0, 20),
+            'luas' => fake()->numberBetween(24, 80),
             'harga_sewa' => fake()->numberBetween(3_000_000, 15_000_000),
             'status' => fake()->randomElement(UnitStatus::cases())->value,
         ];

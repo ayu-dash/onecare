@@ -86,8 +86,8 @@
                                 <p class="text-sm font-bold text-secondary">{{ $u->nama }}</p>
                             </td>
                             <td class="table-td">{{ $u->tipe }}</td>
-                            <td class="table-td">{{ $u->lantai }}</td>
-                            <td class="table-td">{{ $u->luas }}</td>
+                            <td class="table-td">{{ $u->lantai_label }}</td>
+                            <td class="table-td">{{ $u->luas_label }}</td>
                             <td class="table-td whitespace-nowrap">Rp {{ number_format($u->harga_sewa, 0, ',', '.') }}</td>
                             <td class="table-td">
                                 @if ($penyewa)
@@ -178,14 +178,14 @@
                         </div>
                         <div>
                             <label for="unit-lantai" class="field-label">Lantai <span class="text-danger-500">*</span></label>
-                            <input type="text" id="unit-lantai" name="lantai" required class="input" placeholder="Contoh: Lt. 5">
+                            <input type="number" id="unit-lantai" name="lantai" required min="0" step="1" class="input" placeholder="Contoh: 5">
                         </div>
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div>
-                            <label for="unit-luas" class="field-label">Luas <span class="text-danger-500">*</span></label>
-                            <input type="text" id="unit-luas" name="luas" required class="input" placeholder="Contoh: 54 m²">
+                            <label for="unit-luas" class="field-label">Luas (m²) <span class="text-danger-500">*</span></label>
+                            <input type="number" id="unit-luas" name="luas" required min="0" step="1" class="input" placeholder="Contoh: 54">
                         </div>
                         <div>
                             <label for="unit-harga" class="field-label">Harga Sewa <span class="text-danger-500">*</span></label>

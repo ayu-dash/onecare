@@ -67,7 +67,7 @@
                             <span class="material-symbols-outlined text-neutral-500">apartment</span>
                             <div>
                                 <p class="font-bold">{{ $tenant->unit?->nama ?? '-' }}</p>
-                                <p class="text-xs text-neutral-500">{{ $tenant->unit?->lantai ?? '-' }}</p>
+                                <p class="text-xs text-neutral-500">{{ $tenant->unit?->lantai_label ?? '-' }}</p>
                             </div>
                         </div>
                         <div class="text-right">
