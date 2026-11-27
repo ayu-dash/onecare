@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ComplaintController as AdminComplaintController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\RbacController;
 use App\Http\Controllers\Admin\TechnicianController as AdminTechnicianController;
 use App\Http\Controllers\Admin\TenantController as AdminTenantController;
 use App\Http\Controllers\Admin\UnitController as AdminUnitController;
@@ -111,6 +112,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/teknisi', [AdminTechnicianController::class, 'store'])->name('teknisi.store');
         Route::put('/teknisi/{technician}', [AdminTechnicianController::class, 'update'])->name('teknisi.update');
         Route::delete('/teknisi/{technician}', [AdminTechnicianController::class, 'destroy'])->name('teknisi.destroy');
+
+        Route::get('/rbac', [RbacController::class, 'index'])->name('rbac.index');
+        Route::put('/rbac/{role}', [RbacController::class, 'update'])->name('rbac.update');
     });
 
     Route::middleware('role:teknisi')->group(function () {

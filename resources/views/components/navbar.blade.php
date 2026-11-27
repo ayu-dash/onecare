@@ -5,6 +5,7 @@
         ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index'],
         ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index'],
         ['label' => 'Teknisi', 'icon' => 'build', 'route' => 'teknisi.index'],
+        ['label' => 'RBAC', 'icon' => 'admin_panel_settings', 'route' => 'rbac.index'],
     ];
     $mobilePrimary = array_slice($links, 0, 4);
     $mobileOverflow = array_slice($links, 4);
