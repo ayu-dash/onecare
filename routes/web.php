@@ -31,9 +31,13 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
 
 Route::middleware('auth')->group(function () {
     Route::get('/', function (Request $request) {
-        $role = Auth::user()->role ?? null;
+        $user = $request->user();
 
-        return match ($role) {
+        if (! $user->can('dashboard.view')) {
+            return redirect()->route('profile.index');
+        }
+
+        return match ($user->role ?? null) {
             'admin' => app(AdminDashboardController::class)->index(),
             'teknisi' => app(TeknisiDashboardController::class)->index($request),
             'tenant' => app(TenantDashboardController::class)->index($request),

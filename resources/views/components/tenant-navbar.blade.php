@@ -1,7 +1,7 @@
 @php
     $user = auth()->user();
     $links = [
-        ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard', 'tenant.dashboard']],
+        ...( $user?->can('dashboard.view') ? [['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'active' => ['dashboard', 'tenant.dashboard']]] : []),
     ];
     if ($user?->can('complaints.manage')) {
         $links[] = ['label' => 'Kelola Keluhan', 'icon' => 'assignment', 'route' => 'keluhan.index', 'active' => ['keluhan.*']];

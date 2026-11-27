@@ -133,4 +133,17 @@ class RbacManagementTest extends TestCase
 
         $this->actingAs($user->fresh())->post(route('keluhan.store'), $payload)->assertForbidden();
     }
+
+    public function test_dashboard_view_permission_is_enforced(): void
+    {
+        $user = User::factory()->technician()->create();
+        Technician::factory()->for($user)->create();
+        $role = Role::where('slug', 'teknisi')->firstOrFail();
+
+        $this->actingAs($user)->get(route('dashboard'))->assertOk();
+
+        $role->permissions()->sync(Permission::whereIn('slug', ['tasks.view', 'tasks.update-status'])->pluck('id'));
+
+        $this->actingAs($user->fresh())->get(route('dashboard'))->assertRedirect(route('profile.index'));
+    }
 }

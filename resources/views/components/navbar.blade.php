@@ -1,7 +1,7 @@
 @php
     $user = auth()->user();
     $links = array_values(array_filter([
-        ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'show' => true],
+        ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'dashboard', 'show' => $user?->can('dashboard.view')],
         ['label' => 'Keluhan', 'icon' => 'warning', 'route' => 'keluhan.index', 'show' => $user?->can('complaints.manage')],
         ['label' => 'Tenant', 'icon' => 'group', 'route' => 'tenant.index', 'show' => $user?->can('tenants.manage')],
         ['label' => 'Unit', 'icon' => 'apartment', 'route' => 'unit.index', 'show' => $user?->can('units.manage')],
