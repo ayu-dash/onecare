@@ -3,15 +3,13 @@
         ['label' => 'Beranda', 'icon' => 'dashboard', 'route' => 'teknisi.dashboard'],
         ['label' => 'Tugas Saya', 'icon' => 'assignment', 'route' => 'teknisi.tugas.index'],
     ];
-    $mobilePrimary = array_slice($links, 0, 2);
-    $mobileOverflow = array_slice($links, 2);
 @endphp
 
 <nav class="fixed inset-x-4 bottom-4 z-50 sm:bottom-4 sm:left-4 sm:right-auto sm:top-4 sm:w-16">
     {{-- Mobile bar --}}
     <div class="rounded-full bg-white px-4 py-3 shadow-lg sm:hidden">
         <ul class="flex items-center justify-between gap-1">
-            @foreach ($mobilePrimary as $link)
+            @foreach ($links as $link)
                 @php $active = request()->routeIs($link['route']); @endphp
                 <li>
                     <a href="{{ route($link['route']) }}" aria-label="{{ $link['label'] }}"
@@ -23,10 +21,18 @@
             @endforeach
 
             <li>
-                <button type="button" data-nav-drawer-toggle aria-label="Menu lainnya" aria-expanded="false" aria-controls="teknisi-nav-drawer"
+                <button type="button" data-logout-open aria-label="Logout"
                     class="grid size-10 place-items-center rounded-full text-gray-500 hover:bg-neutral-100">
-                    <span class="material-symbols-outlined">more_horiz</span>
+                    <span class="material-symbols-outlined">logout</span>
                 </button>
+            </li>
+
+            <li>
+                <a href="{{ route('profile.index') }}" aria-label="Profil"
+                    class="grid size-10 place-items-center rounded-full">
+                    <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ auth()->user()->name ?? 'Guest' }}"
+                        alt="Foto profil" class="size-10 rounded-full bg-neutral-100">
+                </a>
             </li>
         </ul>
     </div>
@@ -62,51 +68,6 @@
     </div>
 </nav>
 
-{{-- Mobile drawer --}}
-<div id="teknisi-nav-drawer" class="hidden sm:hidden">
-    <div data-nav-drawer-close class="fixed inset-0 z-40 bg-secondary/20"></div>
-    <div class="fixed inset-x-4 bottom-24 z-50 rounded-3xl bg-white p-4 shadow-lg">
-        <div class="mb-3 flex items-center justify-between">
-            <p class="text-sm font-medium text-gray-500">Menu lainnya</p>
-            <button type="button" data-nav-drawer-close aria-label="Tutup menu"
-                class="grid size-8 place-items-center rounded-full text-gray-500 hover:bg-neutral-100">
-                <span class="material-symbols-outlined text-xl!">close</span>
-            </button>
-        </div>
-
-        <ul class="flex flex-col gap-1">
-            @foreach ($mobileOverflow as $link)
-                @php $active = request()->routeIs($link['route']); @endphp
-                <li>
-                    <a href="{{ route($link['route']) }}"
-                        class="flex items-center gap-3 rounded-2xl px-3 py-2
-                            {{ $active ? 'bg-secondary text-white' : 'text-gray-700 hover:bg-neutral-100' }}">
-                        <span class="material-symbols-outlined">{{ $link['icon'] }}</span>
-                        <span class="text-sm font-medium">{{ $link['label'] }}</span>
-                    </a>
-                </li>
-            @endforeach
-
-            <li>
-                <button type="button" data-logout-open
-                    class="flex w-full items-center gap-3 rounded-2xl px-3 py-2 text-gray-700 hover:bg-neutral-100">
-                    <span class="material-symbols-outlined">logout</span>
-                    <span class="text-sm font-medium">Keluar</span>
-                </button>
-            </li>
-
-            <li>
-                <a href="{{ route('profile.index') }}"
-                    class="flex items-center gap-3 rounded-2xl px-3 py-2 text-gray-700 hover:bg-neutral-100">
-                    <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ auth()->user()->name ?? 'Guest' }}"
-                        alt="Foto profil" class="size-6 rounded-full bg-neutral-100">
-                    <span class="text-sm font-medium">Profil</span>
-                </a>
-            </li>
-        </ul>
-    </div>
-</div>
-
 <dialog id="modal-logout"
         class="m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl bg-white p-0 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">
     <div class="p-6 text-center">
@@ -134,24 +95,10 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const drawer = document.getElementById('teknisi-nav-drawer');
-        const toggle = document.querySelector('[data-nav-drawer-toggle]');
-        if (drawer && toggle) {
-            const closeButtons = drawer.querySelectorAll('[data-nav-drawer-close]');
-            const setOpen = (open) => {
-                drawer.classList.toggle('hidden', !open);
-                toggle.setAttribute('aria-expanded', String(open));
-            };
-            toggle.addEventListener('click', () => setOpen(drawer.classList.contains('hidden')));
-            closeButtons.forEach((btn) => btn.addEventListener('click', () => setOpen(false)));
-            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-        }
-
         const logoutModal = document.getElementById('modal-logout');
-        if (logoutModal) {
-            document.querySelectorAll('[data-logout-open]').forEach((btn) => btn.addEventListener('click', () => logoutModal.showModal()));
-            logoutModal.querySelectorAll('[data-logout-close]').forEach((btn) => btn.addEventListener('click', () => logoutModal.close()));
-            logoutModal.addEventListener('click', (e) => { if (e.target === logoutModal) logoutModal.close(); });
-        }
+        if (!logoutModal) return;
+        document.querySelectorAll('[data-logout-open]').forEach((btn) => btn.addEventListener('click', () => logoutModal.showModal()));
+        logoutModal.querySelectorAll('[data-logout-close]').forEach((btn) => btn.addEventListener('click', () => logoutModal.close()));
+        logoutModal.addEventListener('click', (e) => { if (e.target === logoutModal) logoutModal.close(); });
     });
 </script>
