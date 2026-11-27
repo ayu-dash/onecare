@@ -28,7 +28,7 @@
             </li>
 
             <li>
-                <a href="{{ route('profile.index', ['role' => 'teknisi']) }}" aria-label="Profil"
+                <a href="{{ route('profile.index') }}" aria-label="Profil"
                     class="grid size-10 place-items-center rounded-full">
                     <img src="{{ auth()->user()->avatar_url }}"
                         alt="Foto profil" class="size-10 rounded-full bg-neutral-100 object-cover">
@@ -59,7 +59,7 @@
             </li>
 
             <li>
-                <a href="{{ route('profile.index', ['role' => 'teknisi']) }}" aria-label="Profil">
+                <a href="{{ route('profile.index') }}" aria-label="Profil">
                     <img src="{{ auth()->user()->avatar_url }}"
                         alt="Foto profil" class="size-10 rounded-full bg-neutral-100 object-cover">
                 </a>

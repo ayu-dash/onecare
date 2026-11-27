@@ -56,7 +56,7 @@
             </li>
 
             <li>
-                <a href="{{ route('profile.index', ['role' => 'admin']) }}" aria-label="Profile">
+                <a href="{{ route('profile.index') }}" aria-label="Profile">
                     <img src="{{ auth()->user()->avatar_url }}"
                         alt="" class="size-10 rounded-full bg-neutral-100 object-cover">
                 </a>
@@ -91,7 +91,7 @@
             @endforeach
 
             <li>
-                <a href="{{ route('profile.index', ['role' => 'admin']) }}"
+                <a href="{{ route('profile.index') }}"
                     class="flex items-center gap-3 rounded-2xl px-3 py-2 text-secondary hover:bg-neutral-100">
                     <img src="https://api.dicebear.com/10.x/adventurer-neutral/svg?seed={{ auth()->user()->name ?? 'Guest' }}"
                         alt="" class="size-6 rounded-full bg-neutral-100">

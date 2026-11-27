@@ -22,7 +22,7 @@
             @endforeach
 
             <li>
-                <a href="{{ route('profile.index', ['role' => 'tenant']) }}" aria-label="Profil"
+                <a href="{{ route('profile.index') }}" aria-label="Profil"
                     class="grid size-11 place-items-center rounded-full hover:bg-neutral-100">
                     <img src="{{ $avatar }}" alt="" class="size-8 rounded-full bg-neutral-100 object-cover">
                 </a>
@@ -59,7 +59,7 @@
             </li>
 
             <li>
-                <a href="{{ route('profile.index', ['role' => 'tenant']) }}" title="Profil" aria-label="Profil">
+                <a href="{{ route('profile.index') }}" title="Profil" aria-label="Profil">
                     <img src="{{ $avatar }}" alt="" class="size-10 rounded-full bg-neutral-100 object-cover">
                 </a>
             </li>
