@@ -90,11 +90,9 @@ Route::middleware('auth')->group(function () {
         return app()->call([app(AdminComplaintController::class), 'store']);
     })->name('keluhan.store');
 
-    Route::middleware('role:tenant')->group(function () {
-        Route::put('/keluhan/{complaint}', [TenantComplaintController::class, 'update'])
-            ->middleware('can:complaints.view-own')
-            ->name('tenant.keluhan.update');
-    });
+    Route::put('/keluhan/{complaint}', [TenantComplaintController::class, 'update'])
+        ->middleware('can:complaints.view-own')
+        ->name('tenant.keluhan.update');
 
     Route::delete('/keluhan/{complaint}', function (Request $request, string $complaint) {
         $user = $request->user();
@@ -172,13 +170,11 @@ Route::middleware('auth')->group(function () {
             'user' => $user,
             'role' => $user->role,
         ]);
-    })->middleware('role:admin,teknisi,tenant')->name('profile.index');
+    })->name('profile.index');
 
     Route::put('/profile', [ProfileController::class, 'update'])
-        ->middleware('role:admin,teknisi,tenant')
         ->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])
-        ->middleware('role:admin,teknisi,tenant')
         ->name('profile.password');
 
     Route::get('/notifications', [NotificationController::class, 'index'])
