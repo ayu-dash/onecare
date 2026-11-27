@@ -83,7 +83,7 @@
                     <div class="mt-5 grid grid-cols-1 gap-2 {{ $canAssignReject ? 'sm:grid-cols-3' : '' }}">
                         <form method="POST" action="{{ route('keluhan.cancel', $complaint) }}" onsubmit="return confirm('Batalkan keluhan ini?')">
                             @csrf
-                            <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-neutral-100 px-4 text-sm font-semibold text-secondary transition hover:bg-neutral-200">
+                            <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-200">
                                 <span class="material-symbols-outlined text-[18px]!">cancel</span> Batalkan
                             </button>
                         </form>

@@ -110,7 +110,7 @@
                                 @if ($canCancel)
                                     <form method="POST" action="{{ route('keluhan.cancel', $k) }}" class="inline" onsubmit="return confirm('Batalkan keluhan ini?')">
                                         @csrf
-                                        <button type="submit" class="grid size-8 place-items-center rounded-full text-warning-600 transition hover:bg-warning-50" aria-label="Batalkan">
+                                        <button type="submit" class="grid size-8 place-items-center rounded-full text-danger-500 transition hover:bg-danger-50" aria-label="Batalkan">
                                             <span class="material-symbols-outlined text-[18px]!">cancel</span>
                                         </button>
                                     </form>
