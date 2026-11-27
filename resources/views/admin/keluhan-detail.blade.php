@@ -78,17 +78,19 @@
                     :hp-digits="$hpDigits"
                 />
 
-                <div class="mt-5 grid grid-cols-2 gap-2 sm:flex sm:items-center">
-                    <form method="POST" action="{{ route('keluhan.reject', $complaint) }}" class="sm:flex-1" onsubmit="return confirm('Tolak laporan keluhan ini?')">
-                        @csrf
-                        <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-100">
-                            <span class="material-symbols-outlined text-[18px]!">close</span> Tolak Laporan
+                @if (! in_array($complaint->status->value, ['Ditolak', 'Selesai']))
+                    <div class="mt-5 grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                        <form method="POST" action="{{ route('keluhan.reject', $complaint) }}" class="sm:flex-1" onsubmit="return confirm('Tolak laporan keluhan ini?')">
+                            @csrf
+                            <button type="submit" class="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-danger-100 px-4 text-sm font-semibold text-danger-600 transition hover:bg-danger-100">
+                                <span class="material-symbols-outlined text-[18px]!">close</span> Tolak Laporan
+                            </button>
+                        </form>
+                        <button type="button" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:flex-1" onclick="document.getElementById('modal-tugaskan').showModal()">
+                            <span class="material-symbols-outlined text-[18px]!">engineering</span> Tugaskan Teknisi
                         </button>
-                    </form>
-                    <button type="button" class="inline-flex h-11 items-center justify-center gap-1.5 rounded-full bg-tertiary px-5 text-sm font-semibold text-white transition hover:opacity-90 sm:flex-1" onclick="document.getElementById('modal-tugaskan').showModal()">
-                        <span class="material-symbols-outlined text-[18px]!">engineering</span> Tugaskan Teknisi
-                    </button>
-                </div>
+                    </div>
+                @endif
             </div>
 
             <div class="flex flex-col gap-4 lg:sticky lg:top-4">

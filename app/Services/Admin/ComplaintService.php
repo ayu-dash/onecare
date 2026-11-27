@@ -12,6 +12,10 @@ class ComplaintService
 {
     public function assign(Complaint $complaint, int $technicianId, string $prioritas, ?User $actor = null): Complaint
     {
+        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai], true)) {
+            abort(422, 'Keluhan yang sudah ditolak atau selesai tidak dapat ditugaskan.');
+        }
+
         return DB::transaction(function () use ($complaint, $technicianId, $prioritas, $actor) {
             $priority = $this->mapPriority($prioritas);
 
@@ -34,6 +38,10 @@ class ComplaintService
 
     public function reject(Complaint $complaint, ?string $alasan = null, ?User $actor = null): Complaint
     {
+        if (in_array($complaint->status, [ComplaintStatus::Ditolak, ComplaintStatus::Selesai], true)) {
+            abort(422, 'Keluhan yang sudah ditolak atau selesai tidak dapat ditolak lagi.');
+        }
+
         return DB::transaction(function () use ($complaint, $alasan, $actor) {
             $complaint->update([
                 'status' => ComplaintStatus::Ditolak,
