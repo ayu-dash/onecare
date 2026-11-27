@@ -189,7 +189,7 @@
                         </div>
                         <div>
                             <label for="unit-harga" class="field-label">Harga Sewa <span class="text-danger-500">*</span></label>
-                            <input type="text" id="unit-harga" name="harga" required class="input" placeholder="Contoh: 8000000">
+                            <input type="text" id="unit-harga" name="harga" required inputmode="numeric" class="input" placeholder="Contoh: 8.000.000">
                         </div>
                     </div>
 
@@ -229,6 +229,20 @@
             const form = document.getElementById('form-unit');
             const methodInput = document.getElementById('form-unit-method');
             const el = (id) => document.getElementById(id);
+            const hargaInput = el('unit-harga');
+
+            const formatRupiah = (value) => {
+                const digits = String(value ?? '').replace(/\D/g, '');
+                if (!digits) return '';
+                return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            };
+
+            hargaInput.addEventListener('input', (e) => {
+                const posFromEnd = e.target.value.length - e.target.selectionStart;
+                e.target.value = formatRupiah(e.target.value);
+                const newPos = Math.max(0, e.target.value.length - posFromEnd);
+                e.target.setSelectionRange(newPos, newPos);
+            });
 
             const setMode = (mode) => {
                 const edit = mode === 'edit';
@@ -262,7 +276,7 @@
                     el('unit-tipe').value = u.tipe || '';
                     el('unit-lantai').value = u.lantai || '';
                     el('unit-luas').value = u.luas || '';
-                    el('unit-harga').value = u.harga || '';
+                    el('unit-harga').value = formatRupiah(u.harga || '');
                     el('unit-status').value = u.status || 'Tersedia';
                     modal.showModal();
                 });
