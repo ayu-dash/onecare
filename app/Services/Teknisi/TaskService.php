@@ -16,6 +16,22 @@ class TaskService
         }
 
         $statusEnum = ComplaintStatus::from($status);
+        $allowed = match ($complaint->status) {
+            ComplaintStatus::Ditugaskan, ComplaintStatus::Menunggu => [
+                ComplaintStatus::Ditugaskan,
+                ComplaintStatus::Diproses,
+                ComplaintStatus::Selesai,
+            ],
+            ComplaintStatus::Diproses => [
+                ComplaintStatus::Diproses,
+                ComplaintStatus::Selesai,
+            ],
+            default => [$complaint->status],
+        };
+
+        if (! in_array($statusEnum, $allowed, true)) {
+            abort(422, 'Transisi status tidak diizinkan.');
+        }
 
         return DB::transaction(function () use ($complaint, $statusEnum, $catatan, $actor) {
             $complaint->update(['status' => $statusEnum]);

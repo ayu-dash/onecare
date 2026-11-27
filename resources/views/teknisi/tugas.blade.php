@@ -129,7 +129,13 @@
                 btn.addEventListener('click', () => {
                     const t = JSON.parse(btn.dataset.updateTugas);
                     form.action = t.update_url || '#';
-                    document.getElementById('update-status').value = t.status || 'Menunggu';
+                    const statusSelect = document.getElementById('update-status');
+                    const current = t.status || 'Ditugaskan';
+                    const allowed = current === 'Diproses'
+                        ? ['Diproses', 'Selesai']
+                        : (['Selesai', 'Ditolak', 'Dibatalkan'].includes(current) ? [current] : ['Ditugaskan', 'Diproses', 'Selesai']);
+                    statusSelect.innerHTML = allowed.map(s => `<option value="${s}">${s}</option>`).join('');
+                    statusSelect.value = current;
                     document.getElementById('update-catatan').value = t.catatan || '';
                     if (sub) sub.textContent = `${t.kode} — ${t.judul}`;
                     modal.showModal();

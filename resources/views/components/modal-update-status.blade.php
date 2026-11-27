@@ -38,7 +38,14 @@
                 <label for="{{ $statusId }}" class="field-label">Status <span class="text-danger-500">*</span></label>
                 <div class="relative">
                     <select id="{{ $statusId }}" name="status" required class="select">
-                        @foreach (['Ditugaskan', 'Diproses', 'Selesai'] as $status)
+                        @php
+                            $allowedStatuses = match ($currentStatus) {
+                                'Diproses' => ['Diproses', 'Selesai'],
+                                'Selesai', 'Ditolak', 'Dibatalkan' => [$currentStatus],
+                                default => ['Ditugaskan', 'Diproses', 'Selesai'],
+                            };
+                        @endphp
+                        @foreach ($allowedStatuses as $status)
                             <option value="{{ $status }}" @selected($currentStatus === $status)>{{ $status }}</option>
                         @endforeach
                     </select>

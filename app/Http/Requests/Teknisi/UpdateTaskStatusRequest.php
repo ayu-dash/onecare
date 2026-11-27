@@ -15,12 +15,24 @@ class UpdateTaskStatusRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
-            'status' => ['required', Rule::in([
+        $complaint = $this->route('complaint');
+        $current = $complaint?->status;
+
+        $allowed = match ($current) {
+            ComplaintStatus::Ditugaskan, ComplaintStatus::Menunggu => [
                 ComplaintStatus::Ditugaskan->value,
                 ComplaintStatus::Diproses->value,
                 ComplaintStatus::Selesai->value,
-            ])],
+            ],
+            ComplaintStatus::Diproses => [
+                ComplaintStatus::Diproses->value,
+                ComplaintStatus::Selesai->value,
+            ],
+            default => $current ? [$current->value] : [],
+        };
+
+        return [
+            'status' => ['required', Rule::in($allowed)],
             'catatan' => ['nullable', 'string', 'max:1000'],
         ];
     }
