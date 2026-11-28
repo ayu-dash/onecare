@@ -32,4 +32,9 @@ class TechnicianFactory extends Factory
     {
         return $this->state(fn () => ['status' => TechnicianStatus::Tersedia->value]);
     }
+
+    public function nonaktif(): static
+    {
+        return $this->state(fn () => ['status' => TechnicianStatus::Nonaktif->value]);
+    }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\ComplaintStatus;
+use App\Enums\TechnicianStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AssignComplaintRequest;
 use App\Http\Requests\Admin\RejectComplaintRequest;
@@ -75,6 +76,8 @@ class ComplaintController extends Controller
         $complaint->load(['tenant.user', 'unit', 'technician.user', 'photos', 'histories.actor']);
 
         $technicians = Technician::with('user')
+            ->where('status', '!=', TechnicianStatus::Nonaktif->value)
+            ->whereHas('user', fn ($q) => $q->where('is_active', true))
             ->withCount(['complaints as aktif_count' => fn ($q) => $q->whereIn('status', [
                 ComplaintStatus::Menunggu->value,
                 ComplaintStatus::Diproses->value,

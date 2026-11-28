@@ -102,4 +102,22 @@ class ComplaintManagementTest extends TestCase
 
         $response->assertForbidden();
     }
+
+    public function test_admin_cannot_assign_inactive_technician(): void
+    {
+        $complaint = Complaint::factory()->create(['status' => ComplaintStatus::Menunggu->value]);
+        $technician = Technician::factory()->nonaktif()->create();
+
+        $response = $this->actingAs($this->admin())->post(route('keluhan.assign', $complaint), [
+            'technician_id' => $technician->id,
+            'prioritas' => 'tinggi',
+        ]);
+
+        $response->assertSessionHasErrors(['technician_id']);
+        $this->assertDatabaseHas('complaints', [
+            'id' => $complaint->id,
+            'technician_id' => null,
+            'status' => ComplaintStatus::Menunggu->value,
+        ]);
+    }
 }

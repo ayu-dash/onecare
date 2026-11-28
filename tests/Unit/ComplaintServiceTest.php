@@ -16,7 +16,7 @@ class ComplaintServiceTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
         $complaint = Complaint::factory()->create(['status' => ComplaintStatus::Menunggu->value]);
-        $technician = Technician::factory()->create();
+        $technician = Technician::factory()->tersedia()->create();
 
         $service = new ComplaintService;
         $updated = $service->assign($complaint, $technician->id, 'tinggi', $admin);
@@ -44,5 +44,17 @@ class ComplaintServiceTest extends TestCase
             'status' => ComplaintStatus::Ditolak->value,
             'keterangan' => 'Data kurang',
         ]);
+    }
+
+    public function test_assign_rejects_inactive_technician(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $complaint = Complaint::factory()->create(['status' => ComplaintStatus::Menunggu->value]);
+        $technician = Technician::factory()->nonaktif()->create();
+
+        $service = new ComplaintService;
+
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $service->assign($complaint, $technician->id, 'tinggi', $admin);
     }
 }
