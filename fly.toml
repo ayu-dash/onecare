@@ -2,7 +2,7 @@
 # See https://fly.io/docs/reference/configuration/
 
 app = "onecare"
-primary_region = "sin"
+primary_region = "cdg"
 
 [build]
   dockerfile = "Dockerfile"
