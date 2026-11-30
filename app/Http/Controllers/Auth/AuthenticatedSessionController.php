@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -30,7 +30,6 @@ class AuthenticatedSessionController extends Controller
         $authenticated = Auth::attempt([
             'email' => $email,
             'password' => $credentials['password'],
-            'is_active' => true,
         ], $request->boolean('remember'));
 
         if (! $authenticated) {
@@ -41,11 +40,27 @@ class AuthenticatedSessionController extends Controller
                 ->onlyInput('email');
         }
 
+        $user = $request->user();
+
+        // Tolak akun dinonaktifkan. Kredensial sudah terverifikasi di sini,
+        // jadi informasi ini tidak bocor ke pihak yang tidak berhak.
+        if (! $user->is_active) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors([
+                    'email' => 'Akun telah dinonaktifkan.',
+                ])
+                ->onlyInput('email');
+        }
+
         // Mencegah session fixation.
         $request->session()->regenerate();
 
         // Redirect berdasarkan role dari database.
-        $destination = match ($request->user()->role) {
+        $destination = match ($user->role) {
             'admin' => 'dashboard',
             'teknisi' => 'teknisi.dashboard',
             'tenant' => 'tenant.dashboard',

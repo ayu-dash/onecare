@@ -34,6 +34,12 @@
                     <input type="password" id="password" name="password" placeholder="Masukkan password" autocomplete="current-password"
                         class="w-full pl-11 pr-4 py-2 bg-neutral-50 rounded focus:outline-none focus:ring-2 focus:ring-primary"
                         required>
+
+                    @error('password')
+                        <p class="text-sm text-red-600">
+                            {{ $message }}
+                        </p>
+                    @enderror
                 </div>
 
                 {{-- remember me --}}

@@ -4,7 +4,9 @@ namespace App\Services\Admin;
 
 use App\Enums\ComplaintPriority;
 use App\Enums\ComplaintStatus;
+use App\Enums\TechnicianStatus;
 use App\Models\Complaint;
+use App\Models\Technician;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\ComplaintNotification;
@@ -60,6 +62,11 @@ class ComplaintService
 
             if (in_array($complaint->status, [ComplaintStatus::Diproses, ComplaintStatus::Ditolak, ComplaintStatus::Selesai, ComplaintStatus::Ditugaskan, ComplaintStatus::Dibatalkan], true)) {
                 abort(422, 'Keluhan yang sedang diproses atau sudah ditutup tidak dapat ditugaskan.');
+            }
+
+            $technician = Technician::query()->findOrFail($technicianId);
+            if ($technician->status === TechnicianStatus::Nonaktif || ! $technician->user?->is_active) {
+                abort(422, 'Teknisi nonaktif tidak dapat ditugaskan.');
             }
 
             $priority = $this->mapPriority($prioritas);
