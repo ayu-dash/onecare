@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\ComplaintPriority;
 use App\Enums\ComplaintStatus;
 use App\Models\Complaint;
+use App\Models\ComplaintCategory;
 use App\Models\Tenant;
 use App\Models\Unit;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -23,7 +24,7 @@ class ComplaintFactory extends Factory
             'technician_id' => null,
             'judul' => fake()->sentence(4),
             'deskripsi' => fake()->paragraph(),
-            'kategori' => fake()->randomElement(['AC & Sirkulasi', 'Plumbing', 'Kelistrikan', 'Fasilitas', 'Struktural']),
+            'kategori' => fake()->randomElement(ComplaintCategory::values()),
             'prioritas' => fake()->randomElement(ComplaintPriority::cases())->value,
             'status' => ComplaintStatus::Menunggu->value,
             'tanggal_lapor' => fake()->dateTimeBetween('-1 month', 'now'),

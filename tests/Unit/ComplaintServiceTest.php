@@ -8,6 +8,7 @@ use App\Models\Complaint;
 use App\Models\Technician;
 use App\Models\User;
 use App\Services\Admin\ComplaintService;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class ComplaintServiceTest extends TestCase
@@ -15,8 +16,8 @@ class ComplaintServiceTest extends TestCase
     public function test_assign_sets_status_priority_and_creates_history(): void
     {
         $admin = User::factory()->admin()->create();
-        $complaint = Complaint::factory()->create(['status' => ComplaintStatus::Menunggu->value]);
-        $technician = Technician::factory()->tersedia()->create();
+        $complaint = Complaint::factory()->create(['kategori' => 'Kelistrikan', 'status' => ComplaintStatus::Menunggu->value]);
+        $technician = Technician::factory()->tersedia()->create(['keahlian' => 'Kelistrikan']);
 
         $service = new ComplaintService;
         $updated = $service->assign($complaint, $technician->id, 'tinggi', $admin);
@@ -28,6 +29,31 @@ class ComplaintServiceTest extends TestCase
             'complaint_id' => $complaint->id,
             'status' => ComplaintStatus::Ditugaskan->value,
         ]);
+    }
+
+    public function test_assign_rejects_nonaktif_technician(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $complaint = Complaint::factory()->create(['status' => ComplaintStatus::Menunggu->value]);
+        $technician = Technician::factory()->nonaktif()->create();
+
+        $service = new ComplaintService;
+
+        $this->expectException(HttpException::class);
+        $service->assign($complaint, $technician->id, 'tinggi', $admin);
+    }
+
+    public function test_assign_rejects_technician_with_inactive_user(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $complaint = Complaint::factory()->create(['status' => ComplaintStatus::Menunggu->value]);
+        $technician = Technician::factory()->tersedia()->create();
+        $technician->user->update(['is_active' => false]);
+
+        $service = new ComplaintService;
+
+        $this->expectException(HttpException::class);
+        $service->assign($complaint, $technician->id, 'tinggi', $admin);
     }
 
     public function test_reject_sets_status_and_creates_history(): void
@@ -54,7 +80,7 @@ class ComplaintServiceTest extends TestCase
 
         $service = new ComplaintService;
 
-        $this->expectException(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+        $this->expectException(HttpException::class);
         $service->assign($complaint, $technician->id, 'tinggi', $admin);
     }
 }

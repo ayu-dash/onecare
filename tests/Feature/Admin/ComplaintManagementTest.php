@@ -37,10 +37,69 @@ class ComplaintManagementTest extends TestCase
         $response->assertViewHas('complaint');
     }
 
+    public function test_keluhan_detail_only_lists_technicians_matching_complaint_category(): void
+    {
+        $complaint = Complaint::factory()->create([
+            'kategori' => 'Kelistrikan',
+            'status' => ComplaintStatus::Menunggu->value,
+        ]);
+        $matching = Technician::factory()->tersedia()->create(['keahlian' => 'Kelistrikan']);
+        $matching->user->update(['name' => 'Teknisi Listrik']);
+        $nonMatching = Technician::factory()->tersedia()->create(['keahlian' => 'Plumbing & Sanitasi']);
+        $nonMatching->user->update(['name' => 'Teknisi Plumbing']);
+
+        $response = $this->actingAs($this->admin())->get(route('keluhan.show', $complaint));
+
+        $response->assertOk();
+        $response->assertViewHas('technicians', function ($technicians) use ($matching, $nonMatching) {
+            return $technicians->contains('id', $matching->id)
+                && ! $technicians->contains('id', $nonMatching->id);
+        });
+        $response->assertSee('Teknisi Listrik');
+        $response->assertDontSee('Teknisi Plumbing');
+    }
+
+    public function test_ac_sirkulasi_category_lists_ac_technician(): void
+    {
+        $complaint = Complaint::factory()->create([
+            'kategori' => 'AC & Sirkulasi',
+            'status' => ComplaintStatus::Menunggu->value,
+        ]);
+        $matching = Technician::factory()->tersedia()->create(['keahlian' => 'AC & Sirkulasi']);
+        $matching->user->update(['name' => 'Teknisi AC']);
+
+        $response = $this->actingAs($this->admin())->get(route('keluhan.show', $complaint));
+
+        $response->assertOk();
+        $response->assertViewHas('technicians', fn ($technicians) => $technicians->contains('id', $matching->id));
+        $response->assertSee('Teknisi AC');
+    }
+
+    public function test_admin_cannot_assign_technician_with_mismatched_keahlian(): void
+    {
+        $complaint = Complaint::factory()->create([
+            'kategori' => 'Kelistrikan',
+            'status' => ComplaintStatus::Menunggu->value,
+        ]);
+        $technician = Technician::factory()->tersedia()->create(['keahlian' => 'Plumbing']);
+
+        $response = $this->actingAs($this->admin())->post(route('keluhan.assign', $complaint), [
+            'technician_id' => $technician->id,
+            'prioritas' => 'tinggi',
+        ]);
+
+        $response->assertSessionHasErrors(['technician_id']);
+        $this->assertDatabaseHas('complaints', [
+            'id' => $complaint->id,
+            'technician_id' => null,
+            'status' => ComplaintStatus::Menunggu->value,
+        ]);
+    }
+
     public function test_admin_can_assign_technician(): void
     {
-        $complaint = Complaint::factory()->create(['status' => ComplaintStatus::Menunggu->value]);
-        $technician = Technician::factory()->tersedia()->create();
+        $complaint = Complaint::factory()->create(['kategori' => 'Kelistrikan', 'status' => ComplaintStatus::Menunggu->value]);
+        $technician = Technician::factory()->tersedia()->create(['keahlian' => 'Kelistrikan']);
 
         $response = $this->actingAs($this->admin())->post(route('keluhan.assign', $complaint), [
             'technician_id' => $technician->id,
@@ -110,6 +169,61 @@ class ComplaintManagementTest extends TestCase
 
         $response = $this->actingAs($this->admin())->post(route('keluhan.assign', $complaint), [
             'technician_id' => $technician->id,
+            'prioritas' => 'tinggi',
+        ]);
+
+        $response->assertSessionHasErrors(['technician_id']);
+        $this->assertDatabaseHas('complaints', [
+            'id' => $complaint->id,
+            'technician_id' => null,
+            'status' => ComplaintStatus::Menunggu->value,
+        ]);
+    }
+
+    public function test_admin_cannot_assign_technician_with_inactive_user(): void
+    {
+        $complaint = Complaint::factory()->create(['kategori' => 'Kelistrikan', 'status' => ComplaintStatus::Menunggu->value]);
+        $technician = Technician::factory()->tersedia()->create(['keahlian' => 'Kelistrikan']);
+        $technician->user->update(['is_active' => false]);
+
+        $response = $this->actingAs($this->admin())->post(route('keluhan.assign', $complaint), [
+            'technician_id' => $technician->id,
+            'prioritas' => 'tinggi',
+        ]);
+
+        $response->assertSessionHas('error', 'Teknisi nonaktif tidak dapat ditugaskan.');
+        $this->assertDatabaseHas('complaints', [
+            'id' => $complaint->id,
+            'technician_id' => null,
+            'status' => ComplaintStatus::Menunggu->value,
+        ]);
+    }
+
+    public function test_admin_cannot_assign_soft_deleted_technician(): void
+    {
+        $complaint = Complaint::factory()->create(['status' => ComplaintStatus::Menunggu->value]);
+        $technician = Technician::factory()->tersedia()->create();
+        $technician->delete();
+
+        $response = $this->actingAs($this->admin())->post(route('keluhan.assign', $complaint), [
+            'technician_id' => $technician->id,
+            'prioritas' => 'tinggi',
+        ]);
+
+        $response->assertSessionHasErrors(['technician_id']);
+        $this->assertDatabaseHas('complaints', [
+            'id' => $complaint->id,
+            'technician_id' => null,
+            'status' => ComplaintStatus::Menunggu->value,
+        ]);
+    }
+
+    public function test_admin_cannot_assign_unknown_technician(): void
+    {
+        $complaint = Complaint::factory()->create(['status' => ComplaintStatus::Menunggu->value]);
+
+        $response = $this->actingAs($this->admin())->post(route('keluhan.assign', $complaint), [
+            'technician_id' => 999999,
             'prioritas' => 'tinggi',
         ]);
 

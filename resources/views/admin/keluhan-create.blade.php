@@ -42,8 +42,8 @@
                         <div class="relative">
                             <select id="kategori" name="kategori" required class="select">
                                 <option value="" disabled @selected(!old('kategori'))>Pilih kategori</option>
-                                @foreach (['AC & Sirkulasi','Plumbing','Kelistrikan','Fasilitas','Struktural'] as $k)
-                                    <option value="{{ $k }}" @selected(old('kategori') === $k)>{{ $k }}</option>
+                                @foreach ($categories as $category)
+                                    <option value="{{ $category->name }}" @selected(old('kategori') === $category->name)>{{ $category->name }}</option>
                                 @endforeach
                             </select>
                             <span class="material-symbols-outlined select-chevron">expand_more</span>
