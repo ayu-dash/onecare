@@ -66,10 +66,11 @@ class Technician extends Model
         }
 
         $map = [
-            'ac' => 'AC & Pendingin',
+            'ac' => 'AC & Sirkulasi',
             'listrik' => 'Kelistrikan',
-            'plumbing' => 'Plumbing & Sanitasi',
-            'struktural' => 'Struktural & Fasilitas',
+            'plumbing' => 'Plumbing',
+            'fasilitas' => 'Fasilitas',
+            'struktural' => 'Struktural',
         ];
 
         return $query->where('keahlian', $map[mb_strtolower($keahlian)] ?? $keahlian);

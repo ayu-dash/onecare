@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\TechnicianStatus;
+use App\Models\ComplaintCategory;
 use App\Models\Technician;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -17,12 +18,7 @@ class TechnicianFactory extends Factory
         return [
             'user_id' => User::factory()->technician(),
             'no_hp' => fake()->numerify('08##########'),
-            'keahlian' => fake()->randomElement([
-                'AC & Pendingin',
-                'Kelistrikan',
-                'Plumbing & Sanitasi',
-                'Struktural & Fasilitas',
-            ]),
+            'keahlian' => fake()->randomElement(ComplaintCategory::values()),
             'status' => fake()->randomElement(TechnicianStatus::cases())->value,
             'foto' => null,
         ];

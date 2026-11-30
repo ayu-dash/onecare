@@ -7,6 +7,7 @@
 
 @php
     $tenants = collect($tenants);
+    $categories = \App\Models\ComplaintCategory::query()->orderBy('name')->get();
 @endphp
 
 <dialog id="{{ $id }}"
@@ -57,11 +58,9 @@
                     <div class="relative">
                         <select id="{{ $id }}-kategori" name="kategori" required class="select">
                             <option value="" disabled selected>Pilih kategori</option>
-                            <option value="AC & Sirkulasi">AC & Sirkulasi</option>
-                            <option value="Plumbing">Plumbing</option>
-                            <option value="Kelistrikan">Kelistrikan</option>
-                            <option value="Fasilitas">Fasilitas</option>
-                            <option value="Struktural">Struktural</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->name }}">{{ $category->name }}</option>
+                            @endforeach
                         </select>
                         <span class="material-symbols-outlined select-chevron">expand_more</span>
                     </div>

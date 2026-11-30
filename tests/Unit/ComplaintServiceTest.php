@@ -16,8 +16,8 @@ class ComplaintServiceTest extends TestCase
     public function test_assign_sets_status_priority_and_creates_history(): void
     {
         $admin = User::factory()->admin()->create();
-        $complaint = Complaint::factory()->create(['status' => ComplaintStatus::Menunggu->value]);
-        $technician = Technician::factory()->tersedia()->create();
+        $complaint = Complaint::factory()->create(['kategori' => 'Kelistrikan', 'status' => ComplaintStatus::Menunggu->value]);
+        $technician = Technician::factory()->tersedia()->create(['keahlian' => 'Kelistrikan']);
 
         $service = new ComplaintService;
         $updated = $service->assign($complaint, $technician->id, 'tinggi', $admin);

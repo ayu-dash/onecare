@@ -26,10 +26,9 @@
                         <div class="relative w-full sm:w-auto sm:flex-1 lg:flex-none lg:w-48">
                             <select name="keahlian" class="select-filter">
                                 <option value="">Semua Keahlian</option>
-                                <option value="ac" @selected(request('keahlian') === 'ac')>AC & Pendingin</option>
-                                <option value="listrik" @selected(request('keahlian') === 'listrik')>Kelistrikan</option>
-                                <option value="plumbing" @selected(request('keahlian') === 'plumbing')>Plumbing & Sanitasi</option>
-                                <option value="struktural" @selected(request('keahlian') === 'struktural')>Struktural & Fasilitas</option>
+                                @foreach (\App\Models\ComplaintCategory::query()->orderBy('name')->get() as $category)
+                                    <option value="{{ $category->name }}" @selected(request('keahlian') === $category->name)>{{ $category->name }}</option>
+                                @endforeach
                             </select>
                             <span class="material-symbols-outlined select-chevron">expand_more</span>
                         </div>
@@ -195,10 +194,9 @@
                             <div class="relative">
                                 <select id="teknisi-keahlian" name="keahlian" required class="select">
                                     <option value="" disabled selected>Pilih keahlian</option>
-                                    <option value="AC & Pendingin">AC & Pendingin</option>
-                                    <option value="Kelistrikan">Kelistrikan</option>
-                                    <option value="Plumbing & Sanitasi">Plumbing & Sanitasi</option>
-                                    <option value="Struktural & Fasilitas">Struktural & Fasilitas</option>
+                                    @foreach (\App\Models\ComplaintCategory::query()->orderBy('name')->get() as $category)
+                                        <option value="{{ $category->name }}">{{ $category->name }}</option>
+                                    @endforeach
                                 </select>
                                 <span class="material-symbols-outlined select-chevron">expand_more</span>
                             </div>

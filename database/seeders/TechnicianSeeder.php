@@ -19,14 +19,14 @@ class TechnicianSeeder extends Seeder
                 'email' => 'teknisi@onecare.test',
                 'name' => $demo?->name ?? 'Teknisi OneCare',
                 'no_hp' => '081234567801',
-                'keahlian' => 'AC & Pendingin',
+                'keahlian' => 'AC & Sirkulasi',
                 'status' => TechnicianStatus::Tersedia->value,
             ],
             [
                 'email' => 'budi.teknisi@onecare.test',
                 'name' => 'Budi Santoso',
                 'no_hp' => '081234567802',
-                'keahlian' => 'Plumbing & Sanitasi',
+                'keahlian' => 'Plumbing',
                 'status' => TechnicianStatus::Tersedia->value,
             ],
             [
@@ -40,7 +40,7 @@ class TechnicianSeeder extends Seeder
                 'email' => 'andi.teknisi@onecare.test',
                 'name' => 'Andi Pratama',
                 'no_hp' => '081234567804',
-                'keahlian' => 'Struktural & Fasilitas',
+                'keahlian' => 'Struktural',
                 'status' => TechnicianStatus::Nonaktif->value,
             ],
         ];

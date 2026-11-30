@@ -40,6 +40,21 @@ class TechnicianManagementTest extends TestCase
         $this->assertDatabaseHas('technicians', ['keahlian' => 'Kelistrikan', 'status' => TechnicianStatus::Tersedia->value]);
     }
 
+    public function test_admin_cannot_create_technician_with_noncanonical_keahlian(): void
+    {
+        $response = $this->actingAs($this->admin())->post(route('teknisi.store'), [
+            'nama' => 'Budi Teknisi',
+            'email' => 'budi2@onecare.test',
+            'hp' => '08123456789',
+            'keahlian' => 'AC & Pendingin',
+            'status' => TechnicianStatus::Tersedia->value,
+            'password' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors(['keahlian']);
+        $this->assertDatabaseMissing('technicians', ['keahlian' => 'AC & Pendingin']);
+    }
+
     public function test_admin_can_update_technician(): void
     {
         $technician = Technician::factory()->create(['status' => TechnicianStatus::Tersedia->value]);
@@ -48,7 +63,7 @@ class TechnicianManagementTest extends TestCase
             'nama' => 'Nama Baru',
             'email' => $technician->user->email,
             'hp' => '08999999999',
-            'keahlian' => 'AC & Pendingin',
+            'keahlian' => 'AC & Sirkulasi',
             'status' => TechnicianStatus::Bertugas->value,
         ]);
 

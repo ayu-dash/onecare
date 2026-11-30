@@ -27,7 +27,7 @@ class StoreComplaintRequest extends FormRequest
         return [
             'tenant_id' => ['required', 'integer', Rule::exists('tenants', 'id')],
             'judul' => ['required', 'string', 'max:255'],
-            'kategori' => ['required', 'string', Rule::in(['AC & Sirkulasi', 'Plumbing', 'Kelistrikan', 'Fasilitas', 'Struktural'])],
+            'kategori' => ['required', 'string', Rule::exists('complaint_categories', 'name')],
             'prioritas' => ['required', Rule::in(ComplaintPriority::values())],
             'deskripsi' => ['required', 'string'],
             'foto' => ['nullable', 'array'],

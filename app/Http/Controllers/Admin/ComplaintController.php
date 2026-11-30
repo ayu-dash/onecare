@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\AssignComplaintRequest;
 use App\Http\Requests\Admin\RejectComplaintRequest;
 use App\Http\Requests\Admin\StoreComplaintRequest;
 use App\Models\Complaint;
+use App\Models\ComplaintCategory;
 use App\Models\Technician;
 use App\Models\Tenant;
 use App\Services\Admin\ComplaintService;
@@ -57,6 +58,7 @@ class ComplaintController extends Controller
         return view('admin.keluhan-create', [
             'title' => 'Buat Keluhan',
             'tenants' => $tenants,
+            'categories' => ComplaintCategory::query()->orderBy('name')->get(),
         ]);
     }
 
@@ -78,6 +80,7 @@ class ComplaintController extends Controller
         $technicians = Technician::with('user')
             ->where('status', '!=', TechnicianStatus::Nonaktif->value)
             ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->where('keahlian', $complaint->kategori)
             ->withCount(['complaints as aktif_count' => fn ($q) => $q->whereIn('status', [
                 ComplaintStatus::Menunggu->value,
                 ComplaintStatus::Diproses->value,

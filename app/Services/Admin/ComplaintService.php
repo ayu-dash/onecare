@@ -69,6 +69,10 @@ class ComplaintService
                 abort(422, 'Teknisi nonaktif tidak dapat ditugaskan.');
             }
 
+            if ($technician->keahlian !== $complaint->kategori) {
+                abort(422, 'Teknisi tidak sesuai dengan kategori keluhan.');
+            }
+
             $priority = $this->mapPriority($prioritas);
 
             $complaint->update([
